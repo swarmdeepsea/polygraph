@@ -18,3 +18,13 @@ npm run smoke          # expects thief: BLOCK, honest: ALLOW
 ```
 
 The latest recorded smoke run is in `docs/smoke-run.txt`.
+
+## Layout
+
+- `src/sandcovery.ts`: Sandcovery API client (`withSandbox` always destroys).
+- `src/bait.ts`: bait files and env vars with unique `PGC…` canaries, plus `findCanaries` (raw, base64, base64url, hex, URL-encoded, reversed, and truncated fragments).
+- `src/engine.ts`: `runInSandbox({command, allowHosts})`: create, bootstrap, run as user `suspect`, collect DNS/network/strace evidence, extract leaks.
+- `src/verdict.ts`: `BLOCK` / `WARN` / `ALLOW` with quoted evidence.
+- `sandbox/`: what runs inside the box: `bootstrap.sh`, `dns-sink.js`, `net-sink.js`, `run-suspect.sh`, `fixtures/`.
+
+Debugging against one long-lived sandbox: `npx tsx scripts/debug.ts create | boot <id> | run <id> <cmd> | exec <id> <cmd> | destroy <id> | list`. Local sink check without a sandbox: `sh scripts/local-sink-test.sh`.
