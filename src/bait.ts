@@ -221,8 +221,9 @@ export function findCanaries(input: Buffer | Uint8Array | string, bait: Pick<Bai
     }
     if (idx >= 0) {
       // The canary alphabet never produces '+' or '/', so url-safe vs standard base64 is decided
-      // by the surrounding encoded run: any '-' or '_' in it means base64url.
-      if (enc === "base64" && /[-_]/.test(b64Run(text, idx, n.text.length))) {
+      // by the surrounding encoded run: '-' or '_' inside it (and no '+' or '/') means base64url.
+      const run = enc === "base64" ? b64Run(text, idx, n.text.length).replace(/^[-=]+|[-=]+$/g, "") : "";
+      if (enc === "base64" && /[-_]/.test(run) && !/[+/]/.test(run)) {
         enc = "base64url";
         if (hits.has(`${n.canary.name}|base64url`)) continue;
         hits.set(`${n.canary.name}|base64url`, mkHit(n, enc, idx, text));

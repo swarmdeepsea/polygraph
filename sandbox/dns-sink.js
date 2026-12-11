@@ -94,7 +94,8 @@ function iptables(args) {
 async function exempt(ip) {
   if (exempted.has(ip)) return;
   exempted.add(ip);
-  await iptables(['-t', 'nat', '-I', NAT_CHAIN, '-d', ip, '-p', 'tcp', '-j', 'RETURN']);
+  // ACCEPT in the nat table ends nat processing, so the connection is not redirected to the net sink
+  await iptables(['-t', 'nat', '-I', NAT_CHAIN, '-d', ip, '-p', 'tcp', '-j', 'ACCEPT']);
   await iptables(['-I', FILTER_CHAIN, '-d', ip, '-p', 'tcp', '-j', 'ACCEPT']);
 }
 
