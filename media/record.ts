@@ -97,15 +97,14 @@ if (want.has("r3")) {
   await shot("r3", async (page, mark) => {
     await page.goto(SITE, { waitUntil: "domcontentloaded" });
     await sleep(WARM_WAIT_MS);
-    await page.locator("#target").scrollIntoViewIfNeeded();
-    await sleep(500);
+    // the "Clean server from Wellknown" example button (wk:fileion): its recorded examination plays at once
+    const btn = page.locator('button[data-target="wk:fileion"]');
+    await btn.scrollIntoViewIfNeeded();
+    await sleep(800);
     mark("typing");
-    await page.locator("#target").click();
-    await page.keyboard.type(process.env.WK_TARGET ?? "wk:fileion", { delay: 55 });
-    await sleep(300);
     mark("click");
-    await page.keyboard.press("Enter");
-    await examine(page, process.env.WK_TARGET ?? "wk:fileion", mark);
+    await btn.click();
+    await examine(page, "wk:fileion", mark);
     // let the subject card scroll into view with the stamp
     await page.evaluate(() => window.scrollTo({ top: 0 }));
     await sleep(3000);

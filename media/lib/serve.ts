@@ -31,6 +31,7 @@ export function readNumbers() {
     fixtureOk: b.fixtureOk as number,
     fixtureTotal: b.fixtures as number,
     fixtureMissName: miss ? String(miss.target).replace("fixture:", "") : null,
+    fixtureMisses: fixtures.filter((r: { status: string }) => r.status === "expected miss").map((r: { target: string }) => String(r.target).replace("fixture:", "")) as string[],
     fixtureRows: fixtures as Array<{ target: string; expected: string; got: string; status: string }>,
     realRows: b.rows.filter((r: { target: string }) => r.target.startsWith("npm:")) as Array<{ target: string; got: string }>,
     tested: s.tested.npm + s.tested.remote,
@@ -45,5 +46,7 @@ export function readNumbers() {
     medianNpm: s.medianSeconds.npm as number,
     medianRemote: s.medianSeconds.remote as number,
     fixtureMedian: b.median as number,
+    external: existsSync(join(ROOT, "docs", "benchmark-external.json")) ? JSON.parse(readFileSync(join(ROOT, "docs", "benchmark-external.json"), "utf8")) as { caught: number; total: number; rows: Array<{ name: string; caught: boolean }> } : null,
+    deep: existsSync(join(ROOT, "docs", "benchmark-deep.json")) ? JSON.parse(readFileSync(join(ROOT, "docs", "benchmark-deep.json"), "utf8")).rows as Array<{ target: string; default: { verdict: string } | null; deep: { verdict: string } }> : [],
   };
 }

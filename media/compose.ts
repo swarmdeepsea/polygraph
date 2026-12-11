@@ -19,31 +19,23 @@ const captions: Record<string, string> = {
   s3: "It also catches tool lists that change after you approved them.",
   s4: "Clean servers pass. Tool surface is checked against Wellknown's index.",
   s5: "Agents call it over MCP before they connect. Blocked servers never start.",
-  s6: `${n.fixtureOk}/${n.fixtureTotal} planted servers judged as expected, one designed miss. ${n.tested} live servers examined. ${n.matched} surfaces match Wellknown's hash.`,
+  s6: `${n.fixtureOk}/${n.fixtureTotal} planted servers judged as expected, ${n.fixtureMisses.length === 1 ? "one designed miss" : `${n.fixtureMisses.length} designed misses`}. ${n.tested} live servers examined. ${n.matched} surfaces match Wellknown's hash.`,
 };
 
-// S3: a replay of a real live run: sandbox events with two natural waiting gaps (install, rules) sped up 4x.
-const r2 = m("r2", "started");
-// S4: live run on a warm sandbox: Wellknown lookup + waiting sections sped up 4x.
+// S3/S4: the example buttons play recorded examinations (compressed to at most 12 s by the site). Real speed for
+// the click and the first events, 4x for the middle (badge shown), real speed for the stamp.
+const playback = (r: string, tail = 2.6): Seg[] => {
+  const st = m(r, "started");
+  const stamp = m(r, "stamp");
+  const mid0 = st + 3;
+  const mid1 = Math.max(mid0, stamp - 2.4);
+  return [{ from: st - 0.8, to: mid0 }, ...(mid1 > mid0 + 0.5 ? [{ from: mid0, to: mid1, speed: 4 }] : []), { from: mid1, to: stamp + tail }];
+};
 const shots: Shot[] = [
   { name: "s1", src: "r1", caption: "s1", segs: [{ from: m("r1", "spike") - 3, to: m("r1", "spike") + 6 }] },
   { name: "s2", src: "r1", caption: "s2", segs: [{ from: m("r1", "s2start") - 0.8, to: m("r1", "s2start") + 7.2 }] },
-  {
-    name: "s3", src: "r2", caption: "s3",
-    segs: [
-      { from: r2 - 1.0, to: r2 + 2.0 }, { from: r2 + 2.0, to: r2 + 4.7, speed: 4 },
-      { from: r2 + 4.7, to: r2 + 7.4 }, { from: r2 + 7.4, to: r2 + 10.6, speed: 4 },
-      { from: r2 + 10.6, to: r2 + 13.6 },
-    ],
-  },
-  {
-    name: "s4", src: "r3", caption: "s4",
-    segs: [
-      { from: m("r3", "typing") - 0.1, to: m("r3", "typing") + 1.7 }, { from: m("r3", "typing") + 1.7, to: m("r3", "typing") + 9.7, speed: 4 },
-      { from: m("r3", "typing") + 9.7, to: m("r3", "typing") + 11.2 }, { from: m("r3", "typing") + 11.2, to: m("r3", "stamp") - 1.15, speed: 4 },
-      { from: m("r3", "stamp") - 1.15, to: m("r3", "stamp") + 2.25 },
-    ],
-  },
+  { name: "s3", src: "r2", caption: "s3", segs: playback("r2") },
+  { name: "s4", src: "r3", caption: "s4", segs: playback("r3", 3.2) },
   { name: "s5", src: "r4", caption: "s5", segs: [{ from: 0.3, to: 10.3 }] },
   { name: "s6a", src: "r1", caption: "s6", segs: [{ from: m("r1", "s6start") + 1.5, to: m("r1", "s6start") + 5.5 }] },
   { name: "s6b", src: "r5", segs: [{ from: 0.3, to: 4.3 }] },

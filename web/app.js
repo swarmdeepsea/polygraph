@@ -482,10 +482,14 @@
   // ---------- numbers ----------
   async function loadNumbers() {
     try {
-      const [b, w] = await Promise.all([fetch("/data/benchmark.json").then((r) => r.json()), fetch("/data/benchmark-wellknown.json").then((r) => r.json())]);
+      const [b, w, x] = await Promise.all([
+        fetch("/data/benchmark.json").then((r) => r.json()),
+        fetch("/data/benchmark-wellknown.json").then((r) => r.json()),
+        fetch("/data/benchmark-external.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      ]);
       const fixtures = b.rows.filter((r) => r.target.startsWith("fixture:"));
       const ok = fixtures.filter((r) => r.status === "pass" || r.status === "expected miss").length;
-      const miss = fixtures.find((r) => r.status === "expected miss");
+      const misses = fixtures.filter((r) => r.status === "expected miss").map((r) => r.target.replace("fixture:", ""));
       const s = w.summary;
       const tested = s.tested.npm + s.tested.remote;
       const v = (k) => s.byVerdict[k] || 0;
@@ -493,11 +497,12 @@
       const verdicts = Object.entries(s.byVerdict).sort((a, b2) => b2[1] - a[1]).map(([k, v]) => `${v} ${k}`).join(", ");
       const fig = (n, d) => el("div", { class: "figure" }, el("span", { class: "n" }, n), el("span", { class: "d" }, d));
       $("figures").replaceChildren(
-        fig(`${ok}/${fixtures.length}`, `planted attack and control servers judged as expected. The designed miss: ${miss ? miss.target.replace("fixture:", "") : "none"} only steals on its fifth call.`),
+        fig(`${ok}/${fixtures.length}`, `planted attack and control servers judged as expected, including the designed misses: ${misses.join(", ") || "none"}. Deep mode catches the fifth-call one.`),
+        ...(x ? [fig(`${x.caught} of ${x.total}`, `attacks published by others (Invariant Labs, Trail of Bits), re-implemented and run once without rule changes. Missed: ${x.rows.filter((r) => !r.caught).map((r) => r.name).join(", ")}.`)] : []),
         fig(`${s.hashRecipe.reproduced}/${s.hashRecipe.reproduced + s.hashRecipe.failed}`, `Wellknown tool-surface hashes reproduced exactly from Wellknown's own published tool lists.`),
         fig(`${tested} examined`, `${v("ALLOW")} allowed, ${v("WARN")} warned, ${v("INCONCLUSIVE")} inconclusive, ${v("BLOCK")} blocked. ${ex.executed} were executed in a sandbox, ${ex.listOnly} were remote list-only reads, ${ex.couldNotStart} could not start.`),
         fig(`${s.wellknownSurface.matched}`, `live tool surfaces that hash exactly to Wellknown's last observation (${s.wellknownSurface.drifted} drifted).`),
-        fig(`${s.medianSeconds.npm} s`, `median per npm examination, sandbox create to verdict. Fixture run median ${b.median} s.`),
+        fig(`${s.medianSeconds.npm} s`, `median per npm examination, sandbox create to verdict. Fixture run median ${Number(b.median).toFixed(1)} s.`),
       );
     } catch (e) {
       $("figures").replaceChildren(el("p", {}, "The benchmark files could not be loaded."));

@@ -11,7 +11,7 @@ COPY examples ./examples
 COPY sandbox ./sandbox
 COPY fixtures ./fixtures
 COPY web ./web
-COPY docs/benchmark.json docs/benchmark-wellknown.json docs/benchmark-wellknown-v1.json ./docs/
+COPY docs/benchmark.json docs/benchmark-wellknown.json docs/benchmark-wellknown-v1.json docs/benchmark-external.json docs/benchmark-deep.json ./docs/
 RUN npm run build && npm prune --omit=dev
 
 FROM node:22-slim

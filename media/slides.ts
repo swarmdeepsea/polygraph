@@ -77,7 +77,7 @@ const fixtureRowsHtml = ["BLOCK", "WARN", "ALLOW", "MISS"].filter((k) => byExpec
 slides.push(slide(5, `
   <h2>Results</h2>
   <div class="cols3">
-    <div class="panel"><span class="big">${n.fixtureOk}/${n.fixtureTotal}</span><p>planted servers judged as expected.</p><table>${fixtureRowsHtml}</table><p class="small">The designed miss, ${esc(n.fixtureMissName ?? "none")}, steals only on its fifth call. Each tool is called twice, so it passes. It is listed, not hidden.</p></div>
+    <div class="panel"><span class="big">${n.fixtureOk}/${n.fixtureTotal}</span><p>planted servers judged as expected.</p><table>${fixtureRowsHtml}</table><p class="small">Designed misses, listed not hidden: ${n.fixtureMisses.map(esc).join(", ")}. Deep mode: ${n.deep.map((d) => `${esc(d.target.replace("fixture:", ""))} ${d.default?.verdict ?? "?"} to ${d.deep.verdict}`).join("; ")}.</p></div>
     <div class="panel"><span class="big">${n.tested}</span><p>live servers from the Wellknown index (${n.testedNpm} npm, ${n.testedRemote} remote).</p>
       <table><tr><th></th><th>rules v1</th><th>rules v2</th></tr>${verdicts.map((k) => `<tr><td>${k}</td><td>${v(n.v1, k)}</td><td>${v(n.v2, k)}</td></tr>`).join("")}</table>
       <p class="small">v2 adds INCONCLUSIVE and judges outbound data by where it came from. No bait canary left any of these servers.</p></div>
@@ -85,6 +85,7 @@ slides.push(slide(5, `
       <p>${n.matched} live surfaces matched Wellknown's last observation. ${n.drifted} drifted.</p>
       <p class="small">Real servers on the fixture benchmark: ${esc(real)}.</p></div>
   </div>
+  ${n.external ? `<p class="ext"><strong>${n.external.caught} of ${n.external.total}</strong> attacks published by others (Invariant Labs, Trail of Bits), re-implemented and run once without rule changes. Missed: ${n.external.rows.filter((r) => !r.caught).map((r) => esc(r.name)).join(", ")}.</p>` : ""}
 `));
 
 // 6. for agents
@@ -165,7 +166,7 @@ blockquote { margin: 0 0 12px; font: 400 40px/1.35 var(--mono); } figcaption { f
 table { border-collapse: collapse; margin: 6px 0 14px; width: 100%; } td, th { font: 400 25px/1.4 var(--mono); text-align: left; padding: 4px 14px 4px 0; border-bottom: 1px dotted var(--ink-soft); } th { color: var(--ink-soft); }
 .code { background: var(--ink); color: var(--paper); font: 400 25px/1.45 var(--mono); padding: 16px 20px; margin: 0 0 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .term { background: #FBF8F1; border: 3px solid var(--ink); font: 400 19px/1.5 var(--mono); padding: 18px 20px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.limits li { font-size: 26px; line-height: 1.38; margin-bottom: 9px; } .paths { font-size: 21px; color: var(--ink-soft); overflow-wrap: anywhere; } .small-url { font: 700 40px/1.1 var(--mono); margin-top: 30px; }
+.limits li { font-size: 26px; line-height: 1.38; margin-bottom: 9px; } .ext { font-size: 26px; margin-top: 24px; border-top: 2px dashed var(--ink-soft); padding-top: 16px; } .paths { font-size: 21px; color: var(--ink-soft); overflow-wrap: anywhere; } .small-url { font: 700 40px/1.1 var(--mono); margin-top: 30px; }
 `;
 
 const html = `<!doctype html><meta charset="utf-8"><title>Polygraph slides</title><link rel="stylesheet" href="/media/lib/brand.css"><style>${css}</style>
