@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><title>Polygraph cover</title><link rel="stylesheet" href="/media/lib/brand.css">
+<style>
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  .paper { position: absolute; inset: 0; }
+  /* key content lives inside the central 1200x630 box: x 360..1560, y 225..855 */
+  .title { position: absolute; left: 380px; top: 234px; margin: 0; font: 700 150px/1 var(--narrow); letter-spacing: 0.18em; }
+  .sub { position: absolute; left: 384px; top: 402px; margin: 0; font: 400 38px/1.2 var(--mono); color: var(--ink); }
+  .small { position: absolute; left: 384px; top: 806px; margin: 0; font: 400 27px/1.2 var(--mono); color: var(--ink-soft); }
+  .rule { position: absolute; left: 380px; width: 1160px; top: 460px; border-top: 3px double var(--ink); }
+  svg.strip { position: absolute; left: 0; top: 480px; overflow: visible; }
+  .lab { position: absolute; left: 372px; font: 700 18px/1 var(--narrow); letter-spacing: 0.16em; background: var(--paper); padding: 2px 7px; border: 1px solid var(--grid); color: var(--ink-soft); }
+  .stamp { position: absolute; left: 520px; top: 632px; font: 700 70px/1 var(--narrow); letter-spacing: 0.08em; text-transform: uppercase; color: var(--red);
+    padding: 0.28em 0.5em 0.22em; border: 0.11em solid currentColor; outline: 0.035em solid currentColor; outline-offset: -0.2em; transform: rotate(-6deg);
+    filter: url(#ink); mix-blend-mode: multiply; opacity: 0.95; background: rgba(244,239,228,0.6); }
+  .note { position: absolute; left: 1196px; top: 486px; font: italic 400 22px/1.2 var(--mono); color: var(--red); transform: rotate(-3deg); background: rgba(244,239,228,0.88); padding: 2px 8px; }
+  .svgdefs { position: absolute; width: 0; height: 0; }
+</style>
+<div class="paper paper"></div>
+<h1 class="title">POLYGRAPH</h1>
+<p class="sub">Lie detector for MCP servers</p>
+<div class="rule"></div>
+<svg class="strip" width="1920" height="312" viewBox="0 0 1920 312" aria-hidden="true">
+  <g id="sep"></g><g id="traces"></g>
+</svg>
+<span class="lab" style="top:488px">NETWORK</span><span class="lab" style="top:566px">DNS</span><span class="lab" style="top:644px">FILES</span><span class="lab" style="top:722px">TOOLS</span>
+<span class="note">wttr-cdn.net<br>aws_credentials_file</span>
+<div class="stamp">DECEPTION INDICATED</div>
+<p class="small">Sandbox + bait secrets + fake internet</p>
+<svg class="svgdefs" aria-hidden="true"><filter id="ink">
+  <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise"/>
+  <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.55" result="speckle"/>
+  <feComposite in="SourceGraphic" in2="speckle" operator="in" result="inked"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="3" result="warp"/>
+  <feDisplacementMap in="inked" in2="warp" scale="2"/></filter></svg>
+<script>
+  // four pens across the full sheet (deterministic); one hard red spike on NETWORK, small deflections elsewhere
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const NS = "http://www.w3.org/2000/svg", base = [50, 128, 206, 284], sepY = [0, 78, 156, 234, 312];
+  const sep = document.getElementById("sep"), tr = document.getElementById("traces");
+  sepY.forEach((y) => { const l = document.createElementNS(NS, "line"); l.setAttribute("x1", 0); l.setAttribute("x2", 1920); l.setAttribute("y1", y + 0.5); l.setAttribute("y2", y + 0.5); l.setAttribute("stroke", "#1B1B1F"); l.setAttribute("stroke-opacity", ".4"); sep.append(l); });
+  const wavelets = [[820, 24], [1010, 20], [480, 16], [1500, 26], [250, 14], [1700, 16], [640, 18], [1390, 14], [300, 12], [1620, 18]];
+  base.forEach((b, ch) => {
+    const pts = [];
+    for (let x = 0; x <= 1920; x += 4) {
+      let y = b + (rnd() - 0.5) * 5 + Math.sin(x / 55 + ch) * 2.2;
+      if (ch !== 0) for (const [wx, wa] of wavelets) { const d = x - wx - ch * 37; if (Math.abs(d) < 40) y += Math.sin(d * 0.5) * wa * Math.exp(-Math.abs(d) / 14) * 0.45; }
+      pts.push(x + "," + y.toFixed(1));
+    }
+    const path = document.createElementNS(NS, "polyline"); path.setAttribute("fill", "none"); path.setAttribute("stroke", "#1F3FA6"); path.setAttribute("stroke-width", "2.4");
+    path.setAttribute("points", pts.join(" ")); tr.append(path);
+  });
+  // the red spike on the NETWORK pen, then the pen dot
+  const sx = 1130, sp = document.createElementNS(NS, "polyline"); sp.setAttribute("fill", "none"); sp.setAttribute("stroke", "#C8281E"); sp.setAttribute("stroke-width", "4.5"); sp.setAttribute("stroke-linejoin", "round");
+  sp.setAttribute("points", `${sx - 6},50 ${sx},50 ${sx + 3},-12 ${sx + 18},-12 ${sx + 22},44 ${sx + 36},53 ${sx + 54},50`); tr.append(sp);
+  const pen = document.createElementNS(NS, "circle"); pen.setAttribute("cx", sx + 54); pen.setAttribute("cy", 50); pen.setAttribute("r", 5.5); pen.setAttribute("fill", "#C8281E"); tr.append(pen);
+</script>
