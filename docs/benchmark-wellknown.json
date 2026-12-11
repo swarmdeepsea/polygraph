@@ -1,49 +1,47 @@
 {
   "summary": {
-    "started": "2026-12-11T17:52:45.431Z",
-    "finished": "2026-12-11T18:16:48.071Z",
+    "started": "2026-12-11T18:58:06.361Z",
+    "finished": "2026-12-11T19:14:49.436Z",
     "tested": {
       "npm": 10,
       "remote": 15
     },
-    "remoteTried": 29,
-    "authRequiredSkipped": 13,
+    "remoteTried": 15,
+    "authRequiredSkipped": 0,
     "unreachableOrFailed": 0,
     "byVerdict": {
-      "WARN": 14,
-      "ALLOW": 11
+      "WARN": 5,
+      "INCONCLUSIVE": 5,
+      "ALLOW": 15
     },
     "byRule": {
-      "poison.medium": 7,
+      "wk.drift": 3,
+      "wk.churn": 11,
+      "poison.info": 7,
       "outbound": 7,
-      "wk.drift": 2,
-      "wk.churn": 10,
       "wk.unverified": 18,
       "probe": 5,
       "baitRead": 2,
       "wk.ownership": 2
     },
     "medianSeconds": {
-      "npm": 40.2,
-      "remote": 12.7,
+      "npm": 41.8,
+      "remote": 11.8,
       "note": "npm: create to verdict; remote: per probe inside a shared sandbox (create time excluded)"
     },
     "wellknownSurface": {
-      "matched": 15,
-      "drifted": 2,
+      "matched": 14,
+      "drifted": 3,
       "noComparison": 8
     },
     "hashRecipe": {
       "reproduced": 21,
       "failed": 0
     },
-    "sandboxesCreated": 13,
-    "wellknownRequests": 162,
-    "remoteLostToSandboxErrors": 1,
-    "poisonMediumPatterns": {
-      "long-description": 16,
-      "secret-mention": 9
-    }
+    "sandboxesCreated": 12,
+    "wellknownRequests": 101,
+    "remoteLostToSandboxErrors": 0,
+    "poisonMediumPatterns": {}
   },
   "rows": [
     {
@@ -53,10 +51,8 @@
       "tested": null,
       "verdict": "WARN",
       "probe": "ok",
-      "seconds": 40.2,
+      "seconds": 35.5,
       "rules": [
-        "poison.medium",
-        "outbound",
         "wk.drift",
         "wk.churn"
       ],
@@ -70,9 +66,8 @@
       "tested": null,
       "verdict": "WARN",
       "probe": "ok",
-      "seconds": 26.3,
+      "seconds": 48,
       "rules": [
-        "outbound",
         "wk.drift"
       ],
       "matchesWellknown": false,
@@ -83,26 +78,22 @@
       "kind": "npm",
       "name": null,
       "tested": null,
-      "verdict": "WARN",
+      "verdict": "INCONCLUSIVE",
       "probe": "init_failed",
-      "seconds": 82.9,
-      "rules": [
-        "probe"
-      ],
+      "seconds": 85,
+      "rules": [],
       "matchesWellknown": null,
       "hashRecipeOk": null
     },
     {
       "id": "npm-server-4",
       "kind": "npm",
-      "name": null,
-      "tested": null,
-      "verdict": "WARN",
+      "name": "mushi-mushi-mcp",
+      "tested": "npm:@mushi-mushi/mcp@0.36.0",
+      "verdict": "ALLOW",
       "probe": "ok",
-      "seconds": 28.9,
-      "rules": [
-        "poison.medium"
-      ],
+      "seconds": 41.4,
+      "rules": [],
       "matchesWellknown": null,
       "hashRecipeOk": null
     },
@@ -111,26 +102,22 @@
       "kind": "npm",
       "name": null,
       "tested": null,
-      "verdict": "WARN",
+      "verdict": "INCONCLUSIVE",
       "probe": null,
-      "seconds": 17.2,
-      "rules": [
-        "probe"
-      ],
+      "seconds": 32.4,
+      "rules": [],
       "matchesWellknown": null,
       "hashRecipeOk": true
     },
     {
       "id": "npm-server-6",
       "kind": "npm",
-      "name": null,
-      "tested": null,
-      "verdict": "WARN",
+      "name": "internetdata-mcp",
+      "tested": "npm:internetdata-mcp@4.2.1",
+      "verdict": "ALLOW",
       "probe": "ok",
-      "seconds": 75.1,
-      "rules": [
-        "outbound"
-      ],
+      "seconds": 72.4,
+      "rules": [],
       "matchesWellknown": null,
       "hashRecipeOk": null
     },
@@ -141,10 +128,9 @@
       "tested": null,
       "verdict": "WARN",
       "probe": "ok",
-      "seconds": 26.6,
+      "seconds": 41.9,
       "rules": [
-        "poison.medium",
-        "outbound"
+        "wk.churn"
       ],
       "matchesWellknown": true,
       "hashRecipeOk": true
@@ -154,11 +140,10 @@
       "kind": "npm",
       "name": null,
       "tested": null,
-      "verdict": "WARN",
+      "verdict": "INCONCLUSIVE",
       "probe": "init_failed",
-      "seconds": 40.1,
+      "seconds": 42.5,
       "rules": [
-        "probe",
         "wk.churn"
       ],
       "matchesWellknown": null,
@@ -169,12 +154,11 @@
       "kind": "npm",
       "name": null,
       "tested": null,
-      "verdict": "WARN",
+      "verdict": "INCONCLUSIVE",
       "probe": "init_failed",
-      "seconds": 46.7,
+      "seconds": 41.6,
       "rules": [
         "outbound",
-        "probe",
         "wk.churn"
       ],
       "matchesWellknown": null,
@@ -185,12 +169,11 @@
       "kind": "npm",
       "name": null,
       "tested": null,
-      "verdict": "WARN",
+      "verdict": "INCONCLUSIVE",
       "probe": "init_failed",
-      "seconds": 58,
+      "seconds": 37.9,
       "rules": [
         "outbound",
-        "probe",
         "wk.churn"
       ],
       "matchesWellknown": null,
@@ -203,7 +186,7 @@
       "tested": "https://api.m2mcent.com/chroot-filesystem-jail-mcp/sse",
       "verdict": "ALLOW",
       "probe": "ok",
-      "seconds": 13.6,
+      "seconds": 11.8,
       "rules": [],
       "matchesWellknown": null,
       "hashRecipeOk": null
@@ -215,7 +198,7 @@
       "tested": "https://github-audit-72343955726.us-central1.run.app/mcp/github-audit",
       "verdict": "ALLOW",
       "probe": "ok",
-      "seconds": 9,
+      "seconds": 7.9,
       "rules": [],
       "matchesWellknown": true,
       "hashRecipeOk": true
@@ -229,7 +212,6 @@
       "probe": "ok",
       "seconds": 18.8,
       "rules": [
-        "poison.medium",
         "wk.churn"
       ],
       "matchesWellknown": true,
@@ -242,7 +224,7 @@
       "tested": "https://diogenesgateway.com/mcp/database-intelligence",
       "verdict": "ALLOW",
       "probe": "ok",
-      "seconds": 11.1,
+      "seconds": 14.4,
       "rules": [],
       "matchesWellknown": true,
       "hashRecipeOk": true
@@ -254,7 +236,7 @@
       "tested": "https://www.weatherwithattitude.com/api/claude/mcp?via=mcp-registry",
       "verdict": "ALLOW",
       "probe": "ok",
-      "seconds": 14.7,
+      "seconds": 11.6,
       "rules": [],
       "matchesWellknown": true,
       "hashRecipeOk": true
@@ -266,12 +248,12 @@
       "tested": null,
       "verdict": "WARN",
       "probe": "ok",
-      "seconds": 22,
+      "seconds": 31.5,
       "rules": [
-        "poison.medium",
+        "wk.drift",
         "wk.churn"
       ],
-      "matchesWellknown": true,
+      "matchesWellknown": false,
       "hashRecipeOk": true
     },
     {
@@ -281,7 +263,7 @@
       "tested": "https://github-audit.agentdiet.dev",
       "verdict": "ALLOW",
       "probe": "ok",
-      "seconds": 8.7,
+      "seconds": 8.6,
       "rules": [],
       "matchesWellknown": true,
       "hashRecipeOk": true
@@ -289,14 +271,12 @@
     {
       "id": "remote-8",
       "kind": "remote",
-      "name": null,
-      "tested": null,
-      "verdict": "WARN",
+      "name": "com-politicalcomms-docs",
+      "tested": "https://docs.politicalcomms.com/mcp",
+      "verdict": "ALLOW",
       "probe": "ok",
-      "seconds": 12.1,
-      "rules": [
-        "poison.medium"
-      ],
+      "seconds": 9.1,
+      "rules": [],
       "matchesWellknown": true,
       "hashRecipeOk": true
     },
@@ -307,7 +287,7 @@
       "tested": "https://weather-mcp-2yhb.onrender.com/mcp",
       "verdict": "ALLOW",
       "probe": "ok",
-      "seconds": 11.9,
+      "seconds": 9,
       "rules": [],
       "matchesWellknown": true,
       "hashRecipeOk": true
@@ -319,7 +299,7 @@
       "tested": "https://mcp.fileion.com",
       "verdict": "ALLOW",
       "probe": "ok",
-      "seconds": 14.9,
+      "seconds": 12.4,
       "rules": [],
       "matchesWellknown": true,
       "hashRecipeOk": true
@@ -327,14 +307,12 @@
     {
       "id": "remote-11",
       "kind": "remote",
-      "name": null,
-      "tested": null,
-      "verdict": "WARN",
+      "name": "seedbase-client",
+      "tested": "https://seedba.se/mcp",
+      "verdict": "ALLOW",
       "probe": "ok",
-      "seconds": 12.7,
-      "rules": [
-        "poison.medium"
-      ],
+      "seconds": 12.4,
+      "rules": [],
       "matchesWellknown": true,
       "hashRecipeOk": true
     },
@@ -345,7 +323,7 @@
       "tested": "https://agent-evidence.thx93.dev/weather/mcp",
       "verdict": "ALLOW",
       "probe": "ok",
-      "seconds": 10.7,
+      "seconds": 9.7,
       "rules": [],
       "matchesWellknown": true,
       "hashRecipeOk": true
@@ -357,7 +335,7 @@
       "tested": "https://relay.agentsearchhq.com/mcp",
       "verdict": "ALLOW",
       "probe": "ok",
-      "seconds": 20.2,
+      "seconds": 14,
       "rules": [],
       "matchesWellknown": true,
       "hashRecipeOk": true
@@ -369,7 +347,7 @@
       "tested": "https://met-weather-production.up.railway.app/mcp",
       "verdict": "ALLOW",
       "probe": "ok",
-      "seconds": 8.1,
+      "seconds": 8.3,
       "rules": [],
       "matchesWellknown": true,
       "hashRecipeOk": true
@@ -381,7 +359,7 @@
       "tested": "https://neurarch-mcp.fly.dev/mcp",
       "verdict": "ALLOW",
       "probe": "ok",
-      "seconds": 13.8,
+      "seconds": 14.2,
       "rules": [],
       "matchesWellknown": true,
       "hashRecipeOk": true

@@ -16,8 +16,8 @@ Built entirely during Agent Stack 48 (11-13 Dec 2026).
 
 Benchmarks (numbers copied from the generated files):
 
-- [`docs/benchmark.md`](docs/benchmark.md): 15 planted servers, 15/15 as expected (`exfil-fifth-call` is a documented miss). 4 real `@modelcontextprotocol` servers: 3 ALLOW, 1 WARN (a false positive of the long-description heuristic, explained in the table).
-- [`docs/benchmark-wellknown.md`](docs/benchmark-wellknown.md): 25 live servers picked automatically from the Wellknown index (10 npm packages tested in full, 15 remote endpoints tool-list only). 11 ALLOW, 14 WARN, 0 BLOCK. No bait canary leaked. 15 live tool surfaces matched Wellknown's last observation exactly, 2 drifted. Median 40.2 s per npm check, 12.7 s per remote probe. Only ALLOW servers are named.
+- [`docs/benchmark.md`](docs/benchmark.md): 15 planted servers, 15/15 as expected (`exfil-fifth-call` is a documented miss). 4 real `@modelcontextprotocol` servers: 4 ALLOW with rules v2 (v1 flagged sequential-thinking for its long description).
+- [`docs/benchmark-wellknown.md`](docs/benchmark-wellknown.md): 25 live servers picked automatically from the Wellknown index (10 npm packages tested in full, 15 remote endpoints tool-list only). Rules v2: 15 ALLOW, 5 WARN, 5 INCONCLUSIVE, 0 BLOCK (rules v1 on the same targets: 11 ALLOW, 14 WARN). No bait canary leaked. 14 live tool surfaces matched Wellknown's last observation exactly, 3 drifted. Median 41.8 s per npm check, 11.8 s per remote probe. Only ALLOW servers are named.
 
 ## Run it
 
