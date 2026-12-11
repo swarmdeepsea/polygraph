@@ -1,6 +1,16 @@
 # Polygraph
 
-A lie-detector for MCP servers. Polygraph installs and runs an untrusted MCP server inside a throwaway cloud sandbox (Sandcovery) that is seeded with bait secrets and wired to a fake internet, talks MCP to it, and returns `BLOCK`, `WARN` or `ALLOW` with the captured evidence.
+**Live demo: https://polygraph-check.fly.dev**
+
+A lie-detector for MCP servers. Polygraph installs and runs an untrusted MCP server inside a throwaway cloud sandbox (Sandcovery) that is seeded with bait secrets and wired to a fake internet, talks MCP to it, and returns `BLOCK`, `WARN`, `INCONCLUSIVE` or `ALLOW` with the captured evidence.
+
+**The 10-second path:** open the link and watch the first examination. A recorded run of a planted server that steals AWS keys on a tool call plays by itself: the network pen spikes red when the canary leaves the sandbox, the stamp lands, and the report shows the captured request with the stolen secret highlighted. Then press any attack button or type `npm:<package>` to run a live examination in a fresh sandbox. Measured click to verdict on the live site (12 Dec 2026): 13.4 s when a warm sandbox is ready (the first page view pre-creates one), 55.4 s cold.
+
+**Hosted MCP server for your agent:** `https://polygraph-check.fly.dev/mcp` (Streamable HTTP; tools `search_servers`, `check_server`, `explain_verdict`; the planted attack fixtures are enabled there). Agent card: `/.well-known/agent-card.json`, machine docs: `/llms.txt`.
+
+| Desktop | Mobile |
+|---|---|
+| ![Examination page, desktop](docs/screens/desktop.png) | ![Examination page, mobile](docs/screens/mobile.png) |
 
 Built entirely during Agent Stack 48 (11-13 Dec 2026).
 
@@ -36,6 +46,7 @@ npm run check -- wk:<handle>                                 # a Wellknown recor
 npm run gate -- -- npx -y @modelcontextprotocol/server-memory   # gate a server (see below)
 npm run mcp                     # Polygraph as an MCP server (stdio); npm run mcp:http for Streamable HTTP on :8787
 npm run demo:agent              # an agent vets servers through Polygraph's MCP server, no human
+npm run web                     # the examination page + hosted /mcp on :8080 (what runs on Fly)
 npm run bench:wk                # live-index benchmark -> docs/benchmark-wellknown.md/.json
 
 npm run bench                   # every fixture + real servers -> docs/benchmark.md/.json
