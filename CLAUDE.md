@@ -1,7 +1,7 @@
 # Polygraph: rules for workers
 
 - Do only what your task brief lists. No extra features, no speculative refactors.
-- Stack: Node >= 20, TypeScript, ESM. Allowed devDependencies: `typescript`, `tsx`, `vitest`, `@types/node`. No runtime dependencies unless a brief explicitly allows one.
+- Stack: Node >= 20, TypeScript, ESM. Allowed devDependencies: `typescript`, `tsx`, `vitest`, `@types/node`. No runtime dependencies unless a brief explicitly allows one. Allowed so far (T03): `@modelcontextprotocol/sdk` and `zod`, for `src/mcp-server.ts` and `examples/` only.
 - Code that runs inside the sandbox (`sandbox/`) is plain dependency-free CommonJS JavaScript or POSIX sh.
 - Before finishing, run `npm run build && npm test`; both must pass.
 - Never commit secrets. `.env` is gitignored; never print it, log it, or put it in test output.

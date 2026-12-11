@@ -14,12 +14,20 @@
     "smoke": "tsx scripts/smoke.ts",
     "check": "tsx bin/polygraph.ts check",
     "bench": "tsx scripts/bench.ts",
-    "gate": "tsx bin/polygraph.ts gate"
+    "gate": "tsx bin/polygraph.ts gate",
+    "mcp": "tsx src/mcp-server.ts",
+    "mcp:http": "tsx src/mcp-server.ts --http",
+    "demo:agent": "tsx examples/agent-demo.ts",
+    "bench:wk": "tsx scripts/bench-wellknown.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
   }
 }
