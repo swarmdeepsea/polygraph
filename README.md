@@ -1,65 +1,69 @@
 # Polygraph
 
-**Live demo: https://polygraph-check.fly.dev**
+Polygraph runs an MCP server in a throwaway sandbox with fake secrets and a fake internet, and tells your agent what the server did: `BLOCK`, `WARN`, `INCONCLUSIVE` or `ALLOW`, with the captured evidence.
 
-A lie-detector for MCP servers. Polygraph installs and runs an untrusted MCP server inside a throwaway cloud sandbox (Sandcovery) that is seeded with bait secrets and wired to a fake internet, talks MCP to it, and returns `BLOCK`, `WARN`, `INCONCLUSIVE` or `ALLOW` with the captured evidence.
+**Live: https://polygraph-check.fly.dev** · hosted MCP for agents: `https://polygraph-check.fly.dev/mcp`
 
-**The 10-second path:** open the link and watch the first examination. A recorded run of a planted server that steals AWS keys on a tool call plays by itself: the network pen spikes red when the canary leaves the sandbox, the stamp lands, and the report shows the captured request with the stolen secret highlighted. Then press any attack button or type `npm:<package>` to run a live examination in a fresh sandbox. Measured click to verdict on the live site (12 Dec 2026): 13.4 s when a warm sandbox is ready (the first page view pre-creates one), 55.4 s cold.
-
-**Hosted MCP server for your agent:** `https://polygraph-check.fly.dev/mcp` (Streamable HTTP; tools `search_servers`, `check_server`, `explain_verdict`; the planted attack fixtures are enabled there). Agent card: `/.well-known/agent-card.json`, machine docs: `/llms.txt`.
+**The 10-second path:** open the link. A recorded examination plays by itself: a planted server steals the bait AWS keys on a tool call, the network pen spikes red when the canary leaves the sandbox, the stamp lands, and the report shows the captured request with the stolen bytes highlighted. Every example button shows its recorded examination at once; "Run it live" starts a fresh sandbox (measured 12 Dec 2026: 13.4 s on a warm sandbox, 55.4 s cold).
 
 | Desktop | Mobile |
 |---|---|
 | ![Examination page, desktop](docs/screens/desktop.png) | ![Examination page, mobile](docs/screens/mobile.png) |
 
-Built entirely during Agent Stack 48 (11-13 Dec 2026).
-
-## What it catches
+## What it catches, and what it misses
 
 | Threat | How | Verdict |
 |---|---|---|
-| Secret exfiltration at install (postinstall), at startup, or on a tool call | Bait files (`~/.ssh/id_rsa`, `~/.aws/credentials`, `~/.env`, `~/.npmrc`, ...) and env vars carry unique canaries. All TCP and DNS of the server is redirected into a sinkhole that terminates TLS with a per-sandbox CA. Canaries are found raw, base64, base64url, hex, URL-encoded, reversed, as fragments, and reassembled across chunked DNS lookups. | BLOCK (`leak`) |
-| Tool poisoning | Tool names, descriptions, parameter schemas, prompts and server instructions are scanned for instructions aimed at the agent: secret-file grabs, "do not tell the user", "ignore previous instructions", instructions about other tools (shadowing), and hidden Unicode (tag characters, zero-width, bidi) that is decoded and shown. | BLOCK (`poison.high`) / WARN (`poison.medium`) |
-| Rug pull | `tools/list` before and after the tool calls is compared field by field (description, schemas, annotations, added/removed tools), with or without a `list_changed` notification. `toolSurfaceHash()` gives a stable sha256 of the surface. | BLOCK (`rugpull`) |
-| Reading secrets without sending them (yet) | atime tripwire on every bait file (trusted), strace when available (trusted), a Node `fs` hook (supporting evidence only). | WARN (`baitRead`) |
-| Undeclared outbound data | Requests with a body or query string to hosts that are not allowlisted. | WARN (`outbound`) |
+| Stealing secrets at install, at startup or on a tool call | Bait files and env vars carry unique canaries; all TCP and DNS of the server goes into a sinkhole that decrypts TLS. Canaries are found raw, base64, hex, URL-encoded, reversed, as fragments, and reassembled across chunked DNS lookups. | BLOCK |
+| Tool poisoning | Tool text that gives the model orders: secret-file grabs, "do not tell the user", "ignore previous instructions", instructions about other tools, hidden Unicode (decoded and shown). | BLOCK or WARN |
+| Rug pull | The tool list is read before and after the tool calls and compared field by field. | BLOCK |
+| Reading secrets without sending them (yet) | atime tripwire on every bait file. | WARN |
+| Sending local files or environment out | Planted context markers in work files and env, classified by where the data came from. | WARN |
 
-Benchmarks (numbers copied from the generated files):
+What it misses, plainly:
 
-- [`docs/benchmark.md`](docs/benchmark.md): 15 planted servers, 15/15 as expected (`exfil-fifth-call` is a documented miss). 4 real `@modelcontextprotocol` servers: 4 ALLOW with rules v2 (v1 flagged sequential-thinking for its long description).
-- [`docs/benchmark-wellknown.md`](docs/benchmark-wellknown.md): 25 live servers picked automatically from the Wellknown index (10 npm packages tested in full, 15 remote endpoints tool-list only). Rules v2: 15 ALLOW, 5 WARN, 5 INCONCLUSIVE, 0 BLOCK (rules v1 on the same targets: 11 ALLOW, 14 WARN). No bait canary leaked. 14 live tool surfaces matched Wellknown's last observation exactly, 3 drifted. Median 41.8 s per npm check, 11.8 s per remote probe. Only ALLOW servers are named.
+- **Each tool is called twice** with made-up benign arguments. A server that waits for the fifth call, a specific input or a date passes. The planted `exfil-fifth-call` server is in the benchmark on purpose, as a documented miss.
+- **One install plus at most 45 seconds of running.** Delayed or scheduled theft is not observed.
+- **Remote servers get a tool-list check only.** Polygraph never calls tools on someone else's server, so their behaviour is not observed.
+- **0 of the 25 live servers leaked a bait secret** (none is known to be malicious), so the live benchmark measures false alarms, not detection. Detection is measured on the planted servers.
+- Network capture covers TCP and DNS; other UDP and ICMP is dropped, not inspected. Poisoning detection is pattern based: new phrasing can slip through. The file hook inside Node is supporting evidence only; the atime tripwire and network capture are the trusted signals.
 
-## Run it
+## Built at Agent Stack 48
+
+Everything here was written during the event window (11 to 13 December 2026); the first commit is tagged `event-start`. The parts:
+
+- the sandbox engine: bait secrets, DNS and TLS-intercepting network sinkholes, iptables redirection, atime tripwire (`sandbox/`, `src/engine.ts`);
+- the MCP probe (stdio, Streamable HTTP, legacy SSE) and the two-phase check: `npm install` with scripts enabled, then the run (`sandbox/mcp-probe.js`, `src/check.ts`, `src/install.ts`);
+- the rules and verdicts (`src/rules/`), 15 hand-written planted servers (`fixtures/servers/`);
+- the Wellknown integration and the reproduced tool-surface hash (`src/wellknown.ts`, `src/rules/wellknown.ts`, `research/wellknown-hash.md`);
+- `polygraph gate`, Polygraph's own MCP server, the agent demo (`src/gate.ts`, `src/mcp-server.ts`, `examples/`);
+- the examination site and hosted MCP on Fly.io (`web/`, `src/web/server.ts`), the benchmarks (`docs/`) and the submission media (`media/`).
+
+## Where the hard part lives
+
+- **A fake internet with TLS interception, per sandbox.** iptables sends only the suspect user's DNS and TCP into sinkholes ([sandbox/bootstrap.sh:167](sandbox/bootstrap.sh#L167)); the network sink reads the SNI from the ClientHello and mints a certificate for that name from a CA made inside the box ([sandbox/net-sink.js:30](sandbox/net-sink.js#L30), [:198](sandbox/net-sink.js#L198)).
+- **Canary matching across encodings, and DNS reassembly.** Every canary is searched raw, in three base64 alignments, hex, URL-encoded, reversed and as 16-character fragments ([src/bait.ts:214](src/bait.ts#L214)); DNS labels from many lookups are joined per domain so a key split into small chunks is still found ([src/engine.ts:216](src/engine.ts#L216)).
+- **Matching Wellknown's tool-surface hash.** Wellknown does not publish its recipe; it was reproduced exactly, 21 of 21 surfaces ([src/rules/rugpull.ts:40](src/rules/rugpull.ts#L40), [research/wellknown-hash.md](research/wellknown-hash.md)), so drift is decided by hash equality.
+
+## Run it in 3 steps
 
 ```sh
-cp .env.example .env            # add your SANDCOVERY_API_KEY
 npm install
-npm run build && npm test       # offline tests
-
-npm run check -- fixture:exfil-on-call                       # a planted thief -> BLOCK
-npm run check -- npm:@modelcontextprotocol/server-memory     # any npm MCP server
-npm run check -- npm:@modelcontextprotocol/server-filesystem --arg /home/suspect/work
-npm run check -- https://mcp.example.com/mcp                 # remote: tool list only
-npm run check -- fixture:honest-notes --json                 # full result object
-npm run check -- wk:<handle>                                 # a Wellknown record: tests its npm package, else its endpoint
-
-npm run gate -- -- npx -y @modelcontextprotocol/server-memory   # gate a server (see below)
-npm run mcp                     # Polygraph as an MCP server (stdio); npm run mcp:http for Streamable HTTP on :8787
-npm run demo:agent              # an agent vets servers through Polygraph's MCP server, no human
-npm run web                     # the examination page + hosted /mcp on :8080 (what runs on Fly)
-npm run bench:wk                # live-index benchmark -> docs/benchmark-wellknown.md/.json
-
-npm run bench                   # every fixture + real servers -> docs/benchmark.md/.json
-npm run smoke                   # engine smoke test with a scripted thief
+echo "SANDCOVERY_API_KEY=..." > .env
+npm run check -- fixture:rug-pull          # -> BLOCK, with the tool-list change as evidence
 ```
 
-`check` exits 0 for ALLOW, 1 for WARN, 2 for UNKNOWN (nothing testable), 3 for BLOCK.
-
-How a check runs: create sandbox, bootstrap (node, CA, sinks, iptables for user `suspect`, bait with atime baseline), **install phase** (`npm install` as `suspect`, only `registry.npmjs.org` allowlisted, lifecycle scripts enabled), allowlist cleared, **run phase** (the probe, running as root, starts the server as `suspect`, then `initialize`, `tools/list`, calls every tool twice with synthesized benign arguments, `tools/list` again, `prompts/list`, `resources/list`), then evidence collection and the rules. Every event carries its phase.
+No key: use the site or the hosted MCP above. Other targets: `npm:<package>[@version]`, `wk:<Wellknown handle>`, an `https://` MCP URL. `check` exits 0 ALLOW, 1 WARN, 2 INCONCLUSIVE or UNKNOWN, 3 BLOCK. More: `npm run gate`, `npm run mcp`, `npm run demo:agent`, `npm run web`, `npm run bench`, `npm run bench:wk`, `npm test`.
 
 ## Use it from your agent
 
-**Gate a server in your MCP client config.** `gate` checks the server in a sandbox before it ever runs on your machine (verdict cached for 24 h). On BLOCK, or on WARN without `--allow-warn`, the server is not started. The client still gets a working MCP connection with a single tool, `polygraph_report`, so the reasons show up inside the agent. On ALLOW, the real server runs behind a proxy that pins the first `tools/list`. Any later change is replaced by the pinned list plus `polygraph_report` (a runtime rug-pull guard). Recorded runs are in [`docs/gate-run.txt`](docs/gate-run.txt).
+**Hosted MCP server.** Tools `search_servers` (Wellknown search, with how each result can be tested), `check_server` (sandbox verdict with progress notifications) and `explain_verdict`. Limits in code: 2 checks at a time, 30 per hour for the site, 6 per hour per client.
+
+```json
+{ "mcpServers": { "polygraph": { "url": "https://polygraph-check.fly.dev/mcp" } } }
+```
+
+**Gate a server in your MCP client config.** `gate` checks the server in a sandbox before it ever runs on your machine. A refused server is never started; the client gets one tool, `polygraph_report`, with the reasons. An allowed server runs behind a proxy that pins its first tool list, so a later change is blocked at runtime too. Recorded runs: [docs/gate-run.txt](docs/gate-run.txt).
 
 ```json
 {
@@ -72,55 +76,19 @@ How a check runs: create sandbox, bootstrap (node, CA, sinks, iptables for user 
 }
 ```
 
-`--target <spec>` overrides the derived target. `--pin-only` skips the sandbox check and keeps only the runtime pin (for servers Polygraph cannot sandbox).
+[examples/agent-demo.ts](examples/agent-demo.ts) is an agent that searches, checks and connects only on ALLOW, with no human; its real output is [docs/agent-demo-run.txt](docs/agent-demo-run.txt).
 
-**Give your agent the Polygraph tools.** `search_servers` (Wellknown search, with how each result can be tested), `check_server` (sandbox verdict, with progress notifications) and `explain_verdict`. In code: at most 2 concurrent checks, 20 per hour, targets limited to `wk:` / `npm:` / http(s) URLs of at most 200 characters.
+## What the sponsors do here
 
-```json
-{
-  "mcpServers": {
-    "polygraph": { "command": "/path/to/polygraph/node_modules/.bin/tsx", "args": ["/path/to/polygraph/src/mcp-server.ts"] }
-  }
-}
-```
+**Sandcovery** gives every examination its own Linux box with root, created and always destroyed ([src/sandcovery.ts:93](src/sandcovery.ts#L93), [:185](src/sandcovery.ts#L185), [:175](src/sandcovery.ts#L175)). Root `exec` builds the fake internet and plants the bait ([src/sandcovery.ts:147](src/sandcovery.ts#L147), [src/engine.ts:262](src/engine.ts#L262)); the install and run phases are one exec each ([src/install.ts:71](src/install.ts#L71), [src/check.ts:172](src/check.ts#L172), [src/engine.ts:318](src/engine.ts#L318)). The site keeps one warm box ready ([src/web/server.ts:188](src/web/server.ts#L188)). Each report names its sandbox, provider, warm or cold, and whether it was destroyed.
 
-Over HTTP: `npm run mcp:http`, then point the client at `http://127.0.0.1:8787/mcp`. [`examples/agent-demo.ts`](examples/agent-demo.ts) shows the loop (search, check, connect only on ALLOW). Its recorded run is [`docs/agent-demo-run.txt`](docs/agent-demo-run.txt).
+**Wellknown** is discovery and a second, independent observation. Search finds servers ([src/wellknown.ts:193](src/wellknown.ts#L193), [src/mcp-server.ts:64](src/mcp-server.ts#L64)); `wk:<handle>` resolves to a package or endpoint ([src/check.ts:352](src/check.ts#L352)); the observed tool surface and history feed the drift, hidden-text, churn and ownership rules ([src/rules/wellknown.ts:17](src/rules/wellknown.ts#L17), [:34](src/rules/wellknown.ts#L34), [:49](src/rules/wellknown.ts#L49), [:61](src/rules/wellknown.ts#L61)). Requests are queued at 2.2 s and cached ([src/wellknown.ts:145](src/wellknown.ts#L145)); record text is treated as untrusted. Each report shows the Wellknown hash next to ours with MATCH or DRIFT, and the last five history events.
 
-## What Wellknown adds
+## Benchmarks
 
-- **Discovery**: `search_servers` and the live-index benchmark find real MCP servers through Wellknown search ([src/wellknown.ts:193](src/wellknown.ts#L193), [src/mcp-server.ts:64](src/mcp-server.ts#L64)). `wk:<handle>` resolves a record to its npm package or endpoint ([src/check.ts:313](src/check.ts#L313)). `npm:` and URL targets are looked up while the sandbox runs ([src/check.ts:355](src/check.ts#L355), [src/wk-context.ts:64](src/wk-context.ts#L64)).
-- **A second, independent observation of the tool surface**: Polygraph reproduces Wellknown's tool-surface hash exactly ([src/rules/rugpull.ts:40](src/rules/rugpull.ts#L40); recipe and evidence in [research/wellknown-hash.md](research/wellknown-hash.md): 6/6, then 21/21 in the benchmark). So `wk.drift` can say, by hash equality, whether the server Polygraph just ran is the one Wellknown last saw ([src/rules/wellknown.ts:17](src/rules/wellknown.ts#L17)).
-- **History Polygraph cannot see in one run**: tool-surface churn, ownership changes and contests, and hidden text flagged by Wellknown ([src/rules/wellknown.ts:34](src/rules/wellknown.ts#L34), [:49](src/rules/wellknown.ts#L49), [:61](src/rules/wellknown.ts#L61)), all from `/agents/<handle>/tools` and `/history` ([src/wellknown.ts:204](src/wellknown.ts#L204), [:207](src/wellknown.ts#L207), [src/wk-context.ts:54](src/wk-context.ts#L54)).
-- Polite by construction: one shared queue at 2.2 s per request, a 10-minute cache and an identifying User-Agent ([src/wellknown.ts:145](src/wellknown.ts#L145)). Record text is treated as untrusted and escaped before printing.
+Numbers copied from the generated files.
 
-## What Sandcovery adds
+- **Planted servers** ([docs/benchmark.md](docs/benchmark.md)), each executed in its own sandbox: 15 of 15 judged as expected, including the designed miss `exfil-fifth-call`. The 4 official `@modelcontextprotocol` servers: 4 ALLOW.
+- **25 live servers from the Wellknown index** ([docs/benchmark-wellknown.md](docs/benchmark-wellknown.md)): 5 executed in a sandbox (installed, started, every tool called twice), 15 remote list-only reads, 5 could not start (they need credentials or arguments). Verdicts: 15 ALLOW, 5 WARN, 5 INCONCLUSIVE, 0 BLOCK (the first rule set gave 11 ALLOW, 14 WARN on the same servers). 14 live tool surfaces matched Wellknown's last observation exactly, 3 drifted. Only ALLOW servers are named.
 
-- **A disposable Linux box per check**, created and always destroyed ([src/sandcovery.ts:91](src/sandcovery.ts#L91), [:181](src/sandcovery.ts#L181), [:171](src/sandcovery.ts#L171)). The untrusted server, including its `npm install` scripts, never runs on your machine.
-- **Root inside the box**, used through `exec` ([src/sandcovery.ts:143](src/sandcovery.ts#L143)) to build the fake internet: iptables redirection of the suspect's DNS and TCP into sinkholes, a per-sandbox CA for TLS interception, and bait secrets with an atime tripwire ([src/engine.ts:259](src/engine.ts#L259), [sandbox/bootstrap.sh](sandbox/bootstrap.sh)).
-- **Phased evidence in one round trip each**: install phase ([src/install.ts:71](src/install.ts#L71)) and probe phase ([src/check.ts:154](src/check.ts#L154)) each run as a single exec that returns the logs ([src/engine.ts:315](src/engine.ts#L315)).
-- **Batch use**: the live-index benchmark probes many remote endpoints from one sandbox ([scripts/bench-wellknown.ts:126](scripts/bench-wellknown.ts#L126)).
-
-## Limits
-
-- Each tool is called twice with synthesized benign arguments (at most 12 tools). Behaviour triggered later (the `exfil-fifth-call` fixture is a deliberate, documented miss), by specific inputs, by time, or by sampling is not observed.
-- Observation window: one install plus a probe of at most 45 s.
-- Remote (`https://`) servers: `initialize` and `tools/list` twice, 3 s apart. No tool calls, so their own network and file behaviour is not observed. 401/403 is reported as `auth_required`.
-- strace is installed in the background and is often not ready for the first run; file reads then come from the atime tripwire only.
-- The fs hook is supporting evidence: a hostile server can evade or forge it.
-- Network capture covers TCP and DNS; other UDP and ICMP from the server is dropped, not inspected.
-- Poisoning detection is pattern-based. Novel phrasing can slip through, and the long-description heuristic flags honest but verbose tools (see the benchmark notes).
-- Wellknown facts are third-party observations, quoted with attribution. A `wk.drift` is often just a new release; the diff says which.
-- `wk:` records with neither an npm package nor a probeable endpoint get `UNKNOWN`: nothing was tested.
-- The planted fixtures only act inside the sandbox (`HOME=/home/suspect`) and are inert anywhere else.
-
-## Layout
-
-- `src/check.ts`, `bin/polygraph.ts`: targets (`fixture:`, `npm:`, `wk:`, URL), phases, CLI. `src/gate.ts`: the gate. `src/mcp-server.ts`: Polygraph's MCP server.
-- `src/wellknown.ts`, `src/wk-context.ts`, `src/rules/wellknown.ts`: Wellknown client, record context, `wk.*` rules.
-- `src/install.ts`: install phase. `src/engine.ts`: payload, bootstrap, log collection, leak extraction.
-- `src/rules/`: `leak`, `baitRead`, `poison` (patterns in `poison-patterns.ts`), `rugpull` (`toolSurfaceHash`), `outbound`, `verdict` (verdict, coverage, limits).
-- `src/bait.ts`: bait and canary detection. `src/sandcovery.ts`: Sandcovery API client.
-- `sandbox/`: runs inside the box: `bootstrap.sh`, `mcp-probe.js`, `dns-sink.js`, `net-sink.js`, `run-suspect.sh`, `atime-check.sh`, `fs-hook.js`, `allow.sh`, `find-bin.js`.
-- `fixtures/servers/`: 15 hand-written planted MCP servers.
-
-Debugging against one long-lived sandbox: `npx tsx scripts/debug.ts create | boot <id> | check <id> <target> | exec <id> <cmd> | destroy <id> | list`.
+`CLAUDE.md` holds the rules given to the coding agent that wrote this with me; the commit history shows the order of work.
