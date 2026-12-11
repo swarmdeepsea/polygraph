@@ -236,6 +236,12 @@ export async function checkOnSandbox(
     fs: [...(install?.events.fs ?? []), ...(probe?.events.fs ?? [])],
   };
   const leaks = extractLeaks(events.dns, events.net, bait);
+  // context markers: work files and env note from the bait, plus the box hostname (net only: a DNS lookup of
+  // one's own hostname is not data leaving)
+  const markers = [...(bait.markers ?? [])];
+  const host = typeof boot.hostname === "string" && boot.hostname.length >= 8 ? boot.hostname : null;
+  const hostMarker = host ? [{ name: "box_hostname", token: host, location: "hostname" }] : [];
+  const markerHits = [...extractLeaks(events.dns, events.net, { canaries: markers }), ...extractLeaks([], events.net, { canaries: hostMarker })];
   const stdio = target.kind !== "http";
   const rec: Recording = {
     target: target.raw,
@@ -253,6 +259,8 @@ export async function checkOnSandbox(
       fsHook: stdio,
     },
     wellknown: (await opts.wk) ?? undefined,
+    markers: [...markers, ...hostMarker],
+    markerHits,
     installFailed: install && !install.ok ? `npm install failed (exit ${install.exitCode}): ${install.stderrExcerpt.replace(/\s+/g, " ").slice(-200)}` : null,
   };
   const ev = evaluate(rec);

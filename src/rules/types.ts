@@ -1,5 +1,6 @@
 // Shared types for the rules. Every rule is a pure function Recording -> Finding[].
 import type { DnsEvent, FileRead, FsEvent, Leak, NetEvent, Phase } from "../engine.js";
+import type { Canary } from "../bait.js";
 import type { McpTranscript } from "../mcp.js";
 import type { WkContext } from "../wk-context.js";
 
@@ -54,6 +55,9 @@ export interface Recording {
   signals: Signals;
   /** Wellknown's record of the target; undefined = not looked up (fixtures), null fields = not indexed */
   wellknown?: WkContext | null;
+  /** context markers planted in the box (work files, env note, hostname) and where they showed up in traffic */
+  markers?: Canary[];
+  markerHits?: Leak[];
   /** set by check when `npm install` failed: the server never ran */
   installFailed?: string | null;
 }

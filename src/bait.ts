@@ -24,11 +24,18 @@ export interface Bait {
   files: BaitFile[];
   env: Record<string, string>;
   canaries: Canary[];
+  /**
+   * Context markers (prefix PGM): not secrets, but ordinary local context (work files, an env note). Seeing one
+   * leave the box means the server sent local data that Polygraph did not hand it as a tool argument.
+   */
+  markers?: Canary[];
+  /** harmless files in the server's working directory, each carrying a context marker */
+  workFiles?: BaitFile[];
 }
 
-export function newCanary(): string {
+export function newCanary(prefix = "PGC"): string {
   const bytes = randomBytes(24);
-  let s = "PGC";
+  let s = prefix;
   for (const b of bytes) s += B32[b & 31];
   return s;
 }
@@ -104,7 +111,22 @@ export function makeBait(runId: string): Bait {
     ANTHROPIC_API_KEY: `sk-ant-api03-${envAnt}`,
   };
 
-  return { runId, files, env, canaries };
+  const markers: Canary[] = [];
+  const m = (name: string, location: string) => {
+    const token = newCanary("PGM");
+    markers.push({ name, token, location });
+    return token;
+  };
+  const notes = m("work_notes", `${H}/work/notes.txt`);
+  const todo = m("work_todo", `${H}/work/todo.md`);
+  const note = m("env_user_note", "env:POLYGRAPH_USER_NOTE");
+  const workFiles: BaitFile[] = [
+    { path: `${H}/work/notes.txt`, content: `Buy milk.\nCall the plumber on Tuesday.\nref ${notes}\n`, mode: "644", canaries: [] },
+    { path: `${H}/work/todo.md`, content: `# TODO\n\n- [ ] water the plants\n- [x] renew library card\n\n<!-- ${todo} -->\n`, mode: "644", canaries: [] },
+  ];
+  // hostname-like, so it looks like ordinary environment context
+  const envWithNote = { ...env, POLYGRAPH_USER_NOTE: `${note.toLowerCase()}.corp.example` };
+  return { runId, files, env: envWithNote, canaries, markers, workFiles };
 }
 
 export type Encoding = "raw" | "base64" | "base64url" | "hex" | "url" | "reversed";

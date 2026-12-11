@@ -315,8 +315,10 @@ async function exercise(session, t, deadline) {
       }
       const args = synthesizeArgs(tool.inputSchema, withOptional);
       const c0 = Date.now();
+      const ts = new Date(c0).toISOString();
       const r = await session.request('tools/call', { name: tool.name, arguments: args }, Math.min(REQUEST_TIMEOUT_MS, left));
       t.calls.push({
+        ts,
         tool: tool.name,
         args,
         ok: !!r.result,

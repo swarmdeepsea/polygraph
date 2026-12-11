@@ -11,6 +11,7 @@ export interface McpTool {
 }
 
 export interface McpCall {
+  ts?: string; // when the call was sent (sandbox clock, same as the sinks)
   tool: string;
   args: Record<string, unknown>;
   ok: boolean;

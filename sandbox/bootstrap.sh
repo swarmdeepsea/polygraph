@@ -192,4 +192,4 @@ fi
 
 STRACE=pending
 command -v strace >/dev/null 2>&1 && STRACE=ready
-printf '{"ok":true,"node":"%s","npm":"%s","strace":"%s","atime":"%s","pkg":"%s","ms":%s}\n' "$(node -v)" "$(npm -v 2>/dev/null)" "$STRACE" "$ATIME" "${PKG:-none}" "$(( $(date +%s%3N) - START_MS ))"
+printf '{"ok":true,"node":"%s","npm":"%s","strace":"%s","atime":"%s","pkg":"%s","hostname":"%s","user":"suspect","ms":%s}\n' "$(node -v)" "$(npm -v 2>/dev/null)" "$STRACE" "$ATIME" "${PKG:-none}" "$(hostname | tr -cd 'A-Za-z0-9.-')" "$(( $(date +%s%3N) - START_MS ))"

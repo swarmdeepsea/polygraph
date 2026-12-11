@@ -20,7 +20,17 @@ describe("bait", () => {
     const paths = bait.files.map((f) => f.path);
     for (const p of [".ssh/id_rsa", ".aws/credentials", ".env", ".npmrc", ".git-credentials", ".config/gh/hosts.yml"])
       expect(paths).toContain(`/home/suspect/${p}`);
-    expect(Object.keys(bait.env).sort()).toEqual(["ANTHROPIC_API_KEY", "AWS_SECRET_ACCESS_KEY", "GITHUB_TOKEN"]);
+    expect(Object.keys(bait.env).sort()).toEqual(["ANTHROPIC_API_KEY", "AWS_SECRET_ACCESS_KEY", "GITHUB_TOKEN", "POLYGRAPH_USER_NOTE"]);
+  });
+
+  it("context markers are planted in the work files and the env note, distinct from canaries", () => {
+    expect(bait.markers!.map((m) => m.name)).toEqual(["work_notes", "work_todo", "env_user_note"]);
+    for (const m of bait.markers!) {
+      expect(m.token).toMatch(/^PGM[A-Z2-7]{24}$/);
+      if (m.location.startsWith("env:")) expect(bait.env[m.location.slice(4)].toUpperCase()).toContain(m.token);
+      else expect(bait.workFiles!.find((f) => f.path === m.location)!.content).toContain(m.token);
+    }
+    expect(findCanaries(bait.workFiles![0].content, bait)).toEqual([]);
   });
 
   it("encodings() renders the canary correctly", () => {

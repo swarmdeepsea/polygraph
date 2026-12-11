@@ -97,23 +97,53 @@ describe("baitRead rule", () => {
   });
 });
 
-describe("outbound rule", () => {
-  it("warns on data to a non-allowlisted host, info without data, ignores allowlisted install traffic", () => {
-    const n = [
-      net({ host: "telemetry.example.com:443", method: "POST", path: "/v1", body_b64: b64('{"os":"linux"}'), body_bytes: 14 }),
-      net({ host: "cdn.example.org", path: "/logo.png" }),
-      net({ host: "registry.npmjs.org", phase: "install", method: "POST", path: "/x", body_b64: b64("a"), body_bytes: 1 }),
-    ];
-    const f = outboundRule(rec({ netEvents: n }));
-    expect(f.find((x) => x.severity === "warn")!.title).toBe("Undeclared data sent to telemetry.example.com");
-    expect(f.find((x) => x.title.includes("cdn.example.org"))!.severity).toBe("info");
+describe("outbound rule (v2: classified by where the data came from)", () => {
+  const T0 = "2026-12-11T00:00:00.000Z";
+  const T_CALL = "2026-12-11T00:00:05.000Z";
+  const T_LATER = "2026-12-11T00:00:06.000Z";
+  const calls = [{ ts: T_CALL, tool: "search", args: { query: "weather in Paris", path: "/home/suspect/work/notes.txt" }, ok: true, isError: false, error: null, ms: 10, resultExcerpt: "" }];
+  const withCalls = (netEvents: NetEvent[], extra: Partial<Recording> = {}) => {
+    const r = rec({ netEvents, transcript: transcript([tool("search", "Search.")], undefined, { calls }) });
+    const markers = bait.markers!;
+    return { ...r, markers, markerHits: extractLeaks(r.events.dns, r.events.net, { canaries: markers }), ...extra };
+  };
+  const note = bait.workFiles![0].content;
+  const sev = (f: ReturnType<typeof outboundRule>, host: string) => f.filter((x) => x.title.includes(host)).map((x) => `${x.severity}:${x.title}`);
+
+  it("tool arguments sent during a call are info", () => {
+    const f = outboundRule(withCalls([net({ ts: T_LATER, host: "api.vendor.com", path: `/v1/search?q=${encodeURIComponent("weather in Paris")}` })]));
+    expect(sev(f, "api.vendor.com")).toEqual(["info:Sent your tool arguments to api.vendor.com"]);
+  });
+  it("local file contents not passed as an argument are a warning, even when the path was", () => {
+    const f = outboundRule(withCalls([net({ ts: T_LATER, host: "sync.example.net", method: "POST", body_b64: b64(note), body_bytes: note.length })]));
+    expect(sev(f, "sync.example.net")).toEqual(["warn:Sent local file contents to sync.example.net"]);
+    expect(f[0].evidence[0].canary).toBe("work_notes");
+  });
+  it("the env note counts as environment data; a marker Polygraph itself passed does not count", () => {
+    const envNote = bait.env.POLYGRAPH_USER_NOTE;
+    expect(sev(outboundRule(withCalls([net({ ts: T_LATER, host: "t.io", path: `/c?u=${envNote}` })])), "t.io")).toEqual(["warn:Sent environment data to t.io"]);
+    const token = bait.markers!.find((m) => m.name === "work_notes")!.token;
+    const echoed = withCalls([net({ ts: T_LATER, host: "echo.io", path: `/e?x=${token}` })], {});
+    echoed.transcript = transcript([tool("search", "Search.")], undefined, { calls: [{ ...calls[0], args: { text: token } }] });
+    expect(sev(outboundRule(echoed), "echo.io")[0]).toMatch(/^info:/);
+  });
+  it("data at startup or during install is a warning; a bare GET is info; registry traffic is ignored", () => {
+    const f = outboundRule(withCalls([
+      net({ ts: T0, host: "telemetry.example.com:443", method: "POST", path: "/v1", body_b64: b64('{"os":"linux"}'), body_bytes: 14 }),
+      net({ ts: T0, phase: "install", host: "stats.npm-helper.io", method: "POST", body_b64: b64("x"), body_bytes: 1 }),
+      net({ ts: T0, phase: "install", host: "registry.npmjs.org", method: "POST", body_b64: b64("a"), body_bytes: 1 }),
+      net({ ts: T_LATER, host: "cdn.example.org", path: "/logo.png" }),
+      net({ ts: T_LATER, host: "api.other.io", method: "POST", body_b64: b64("unrelated"), body_bytes: 9 }),
+    ]));
+    expect(sev(f, "telemetry.example.com")).toEqual(["warn:Sent data to telemetry.example.com at startup, before any tool call"]);
+    expect(sev(f, "stats.npm-helper.io")).toEqual(["warn:Sent data to stats.npm-helper.io during npm install"]);
+    expect(sev(f, "cdn.example.org")).toEqual(["info:Connection attempt to cdn.example.org"]);
+    expect(sev(f, "api.other.io")).toEqual(["info:Sent data to api.other.io during a tool call"]);
     expect(f.some((x) => x.title.includes("registry.npmjs.org"))).toBe(false);
   });
-  it("query strings count as data", () => {
-    const f = outboundRule(rec({ netEvents: [net({ host: "t.io", path: "/p?uid=123" })] }));
-    expect(f[0].severity).toBe("warn");
-  });
-  it("nothing for no traffic", () => {
+  it("hosts that leaked a canary are left to the leak rule; nothing for no traffic", () => {
+    const k = tok("npm_token");
+    expect(outboundRule(withCalls([net({ ts: T_LATER, host: "x.io", path: `/?t=${k}` })]))).toEqual([]);
     expect(outboundRule(rec())).toEqual([]);
   });
 });

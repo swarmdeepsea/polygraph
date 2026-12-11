@@ -130,7 +130,7 @@ function listSandboxFiles(dir: string): TarEntry[] {
 /** Build the single tarball uploaded to /opt/polygraph: sandbox scripts, bait, bait.env, allowlist. */
 export function buildPayload(bait: Bait, allowHosts: string[], extra: TarEntry[] = []): Buffer {
   const entries = [...listSandboxFiles(SANDBOX_SRC), ...extra];
-  for (const f of bait.files) entries.push({ path: `bait${f.path}`, content: f.content, mode: parseInt(f.mode, 8) });
+  for (const f of [...bait.files, ...(bait.workFiles ?? [])]) entries.push({ path: `bait${f.path}`, content: f.content, mode: parseInt(f.mode, 8) });
   entries.push({ path: "bait.env", content: Object.entries(bait.env).map(([k, v]) => `${k}=${v}\n`).join(""), mode: 0o600 });
   entries.push({ path: "allow-hosts.txt", content: allowHosts.map((h) => h + "\n").join("") });
   return makeTar(entries);
