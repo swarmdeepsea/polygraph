@@ -397,7 +397,7 @@
       el("li", {}, `${c.toolsSeen} tool${c.toolsSeen === 1 ? "" : "s"} seen, ${c.toolsCalled} called, ${c.callsMade} call${c.callsMade === 1 ? "" : "s"}`),
       el("li", {}, `phases: ${c.phasesRun.join(", ") || "none"}; MCP probe: ${c.probeStatus || "not run"}`),
       el("li", {}, `signals: ${sig}`),
-      r.toolSurfaceHash ? el("li", {}, `tool surface hash ${r.toolSurfaceHash.slice(0, 16)}…`) : null,
+      r.toolSurfaceHash ? el("li", {}, `pin hash used by polygraph gate ${r.toolSurfaceHash.slice(0, 12)}… (Polygraph's own recipe, not comparable to Wellknown's)`) : null,
     );
     $("limits").replaceChildren(...r.limits.map((l) => el("li", {}, l)));
     const w = r.wellknown;
@@ -448,7 +448,7 @@
   function playReplay(name) {
     const r = replayIndex[name];
     if (!r) return;
-    follow(`/api/replays/${encodeURIComponent(name)}/events`, r.target, "replay", `Recorded run, ${r.recordedAt.slice(0, 10)}.`);
+    follow(`/api/replays/${encodeURIComponent(name)}/events`, r.target, "replay", `Checked ${r.recordedAt.slice(0, 10)}. This is the recorded examination.`);
   }
 
   async function runLive(target) {
@@ -512,7 +512,13 @@
     return t;
   }
 
-  document.querySelectorAll("#attacks .btn").forEach((b) => b.addEventListener("click", () => runLive(b.dataset.target)));
+  // example buttons: show the recorded examination at once; a live run stays one click away
+  const replayFor = (target) => Object.values(replayIndex).find((r) => r.target === target);
+  document.querySelectorAll("#attacks .btn").forEach((b) => b.addEventListener("click", () => {
+    const rep = replayFor(b.dataset.target);
+    if (rep) playReplay(rep.name);
+    else runLive(b.dataset.target);
+  }));
   $("run-live").addEventListener("click", (e) => runLive(e.currentTarget.dataset.target));
   $("examine-form").addEventListener("submit", (e) => {
     e.preventDefault();

@@ -62,7 +62,8 @@
       <button type="button" class="btn" data-target="fixture:poisoned-description">Hides orders in a description</button>
       <button type="button" class="btn" data-target="fixture:postinstall-thief">Steals during npm install</button>
       <button type="button" class="btn" data-target="fixture:dns-thief">Leaks a key through DNS</button>
-      <button type="button" class="btn btn-clean" id="clean-btn" data-target="npm:@modelcontextprotocol/server-memory">Known clean server</button>
+      <button type="button" class="btn btn-clean" data-target="wk:fileion">Clean server from Wellknown</button>
+      <button type="button" class="btn btn-clean" data-target="npm:@modelcontextprotocol/server-memory">Official memory server</button>
     </div>
     <form class="examine" id="examine-form">
       <label for="target">Wellknown handle, npm:package or https://…/mcp</label>
@@ -70,7 +71,7 @@
         <input id="target" name="target" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="npm:@modelcontextprotocol/server-everything">
         <button type="submit" class="btn btn-ink">Examine</button>
       </div>
-      <p class="hint">Fixtures are planted attack servers that only act inside the sandbox. A live examination takes 20 to 60 seconds.</p>
+      <p class="hint">The example buttons show their last recorded examination at once; "Run it live" starts a fresh sandbox. Fixtures are planted attack servers that only act inside the sandbox. A live examination takes 20 to 60 seconds.</p>
     </form>
     <p class="status" id="status" role="status"></p>
   </section>

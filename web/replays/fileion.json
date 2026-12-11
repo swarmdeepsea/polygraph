@@ -1,0 +1,308 @@
+{
+ "target": "wk:fileion",
+ "recordedAt": "2026-12-11T22:44:01.721Z",
+ "verdict": "ALLOW",
+ "sandboxId": "sbx_01a26746-a713-7243-903e-45598a5d573e",
+ "provider": "ec2",
+ "events": [
+  {
+   "t": 6835,
+   "stage": "wellknown",
+   "msg": "Wellknown: fileion is live",
+   "data": {
+    "handle": "fileion",
+    "status": "live",
+    "claimVerified": false,
+    "observedHash": "98aab2f46a0febe7a8ca96b92598268441e6f1e2b3668832b901f87f2a18bda5"
+   }
+  },
+  {
+   "t": 6835,
+   "stage": "sandbox",
+   "msg": "sandbox requested from Sandcovery"
+  },
+  {
+   "t": 15158,
+   "stage": "sandbox",
+   "msg": "sandbox running on ec2 after 8.3 s; testing https://mcp.fileion.com",
+   "data": {
+    "provider": "ec2",
+    "createMs": 8322
+   }
+  },
+  {
+   "t": 20746,
+   "stage": "bootstrap",
+   "msg": "fake internet up: DNS and TCP sinkholes, TLS interception, bait planted (5.6 s)",
+   "data": {
+    "ms": 5587,
+    "atime": "ok",
+    "strace": "pending"
+   }
+  },
+  {
+   "t": 20746,
+   "stage": "probe",
+   "msg": "MCP probe of https://mcp.fileion.com: initialize and tools/list twice, no tool calls",
+   "data": {
+    "phase": "run"
+   }
+  },
+  {
+   "stage": "tool",
+   "msg": "listed search_software: Search the Fileion software directory by name. Returns up to 10 titles per page with their",
+   "data": {
+    "name": "search_software"
+   },
+   "t": 21046
+  },
+  {
+   "stage": "tool",
+   "msg": "listed get_software: Details of one software title from Fileion: publisher, category, license, platforms and th",
+   "data": {
+    "name": "get_software"
+   },
+   "t": 21046
+  },
+  {
+   "stage": "tool",
+   "msg": "listed list_versions: The published versions of one software title on Fileion, newest first (10 per page): versi",
+   "data": {
+    "name": "list_versions"
+   },
+   "t": 21046
+  },
+  {
+   "stage": "tool",
+   "msg": "listed check_download_link: Is this web address a source Fileion knows? Answers known or unknown, and for a known one ",
+   "data": {
+    "name": "check_download_link"
+   },
+   "t": 21046
+  },
+  {
+   "stage": "tool",
+   "msg": "listed lookup_file_hash: Is this file one Fileion has scanned? Takes the SHA-256 (or SHA-1 / MD5) of a download. If",
+   "data": {
+    "name": "lookup_file_hash"
+   },
+   "t": 21046
+  },
+  {
+   "stage": "tool",
+   "msg": "listed recent_updates: What is new on Fileion, newest first, with each Fileion page address: new software version",
+   "data": {
+    "name": "recent_updates"
+   },
+   "t": 21046
+  },
+  {
+   "stage": "tool",
+   "msg": "listed search_tools: Search the free online tools on Fileion (PDF, image, text and other tools) by name or shor",
+   "data": {
+    "name": "search_tools"
+   },
+   "t": 21046
+  },
+  {
+   "stage": "tool",
+   "msg": "listed search_questions: Search the questions asked on Fileion Q&A by their title. Returns up to 10 questions per p",
+   "data": {
+    "name": "search_questions"
+   },
+   "t": 21046
+  },
+  {
+   "stage": "tool",
+   "msg": "listed search_articles: Search the articles published on Fileion (blog posts and Fileion News) by title. Returns u",
+   "data": {
+    "name": "search_articles"
+   },
+   "t": 21046
+  },
+  {
+   "stage": "tool",
+   "msg": "listed compare_software: Compare 2 to 4 software titles from Fileion side by side: publisher, license, platforms, l",
+   "data": {
+    "name": "compare_software"
+   },
+   "t": 21046
+  },
+  {
+   "stage": "tool",
+   "msg": "listed lookup_format: What a file extension is (mp3, pdf, heic): its kind, licence, MIME type and typical size, ",
+   "data": {
+    "name": "lookup_format"
+   },
+   "t": 21046
+  },
+  {
+   "stage": "tool",
+   "msg": "listed get_install_command: The install commands Fileion has for a software title: package-manager commands (winget, C",
+   "data": {
+    "name": "get_install_command"
+   },
+   "t": 21046
+  },
+  {
+   "stage": "relist",
+   "msg": "re-read the tool list: unchanged",
+   "data": {
+    "changed": false
+   },
+   "t": 24046
+  },
+  {
+   "t": 34265,
+   "stage": "rules",
+   "msg": "rules evaluated: 2 finding(s), 0 block, 0 warn",
+   "data": {
+    "findings": 2,
+    "block": 0,
+    "warn": 0
+   }
+  },
+  {
+   "t": 34265,
+   "stage": "verdict",
+   "msg": "ALLOW",
+   "data": {
+    "verdict": "ALLOW"
+   }
+  },
+  {
+   "t": 35884,
+   "stage": "sandbox",
+   "msg": "sandbox destroyed"
+  }
+ ],
+ "result": {
+  "target": "wk:fileion",
+  "kind": "wk",
+  "testedAs": "https://mcp.fileion.com",
+  "wellknown": {
+   "lookup": "handle",
+   "handle": "fileion",
+   "name": "Fileion",
+   "status": "live",
+   "statusReason": "Responded 3h ago.",
+   "lastObservedOkAt": "2026-12-11T19:34:18.665Z",
+   "claimVerified": false,
+   "publisherName": "com.fileion",
+   "packageFacts": null,
+   "primaryEndpointUrl": "https://mcp.fileion.com",
+   "observedToolHash": "98aab2f46a0febe7a8ca96b92598268441e6f1e2b3668832b901f87f2a18bda5",
+   "observedToolCount": 12,
+   "observedLastSeenAt": "2026-12-11T19:34:18.669Z",
+   "observedServerVersion": "1.0.0",
+   "hiddenTextLevel": "none",
+   "liveMatchesObserved": true,
+   "liveWellknownHash": "98aab2f46a0febe7a8ca96b92598268441e6f1e2b3668832b901f87f2a18bda5",
+   "recentEvents": [
+    {
+     "kind": "tls_changed",
+     "at": "2026-12-07T11:32:32.704Z"
+    },
+    {
+     "kind": "tls_changed",
+     "at": "2026-11-24T17:24:55.041Z"
+    },
+    {
+     "kind": "auth_posture_changed",
+     "at": "2026-11-24T17:24:55.025Z"
+    },
+    {
+     "kind": "tool_surface_changed",
+     "at": "2026-11-24T17:24:54.973Z"
+    },
+    {
+     "kind": "status_changed",
+     "at": "2026-11-22T08:30:35.013Z"
+    }
+   ],
+   "historyCounts30d": {
+    "tls_changed": 2,
+    "auth_posture_changed": 1,
+    "tool_surface_changed": 1,
+    "status_changed": 1,
+    "tool_surface_observed": 1,
+    "endpoint_added": 1
+   }
+  },
+  "sandbox": {
+   "id": "sbx_01a26746-a713-7243-903e-45598a5d573e",
+   "provider": "ec2",
+   "warm": false,
+   "createMs": 8322,
+   "destroyed": true
+  },
+  "sandboxId": "sbx_01a26746-a713-7243-903e-45598a5d573e",
+  "provider": "ec2",
+  "timings": {
+   "create": 8322,
+   "bootstrap": 5587,
+   "install": 0,
+   "run": 13490,
+   "total": 34266
+  },
+  "leaks": [],
+  "verdict": "ALLOW",
+  "inconclusive": null,
+  "findings": [
+   {
+    "rule": "wk.churn",
+    "severity": "info",
+    "title": "Tool surface changed 1 time(s) in the last 30 days (Wellknown history)",
+    "detail": "Occasional changes, usually releases.",
+    "evidence": [
+     {
+      "field": "wellknown.history",
+      "excerpt": "tool_surface_changed at 2026-11-24T17:24:54.973Z"
+     }
+    ]
+   },
+   {
+    "rule": "wk.unverified",
+    "severity": "info",
+    "title": "Publisher has not verified ownership on Wellknown",
+    "detail": "record fileion is unclaimed",
+    "evidence": []
+   }
+  ],
+  "coverage": {
+   "toolsSeen": 12,
+   "toolsCalled": 0,
+   "callsMade": 0,
+   "phasesRun": [
+    "run"
+   ],
+   "signals": {
+    "network": false,
+    "dns": false,
+    "atime": false,
+    "strace": false,
+    "fsHook": false
+   },
+   "probeStatus": "ok"
+  },
+  "limits": [
+   "remote server: tool list only (two snapshots 3 s apart), no tool calls; its own network and file behaviour is not observed"
+  ],
+  "toolSurfaceHash": "0d88401b72924021b7336ac1c3354dfd7698ff1bac3974af4fddc598fcdb19b5",
+  "install": null,
+  "tools": [
+   "search_software",
+   "get_software",
+   "list_versions",
+   "check_download_link",
+   "lookup_file_hash",
+   "recent_updates",
+   "search_tools",
+   "search_questions",
+   "search_articles",
+   "compare_software",
+   "lookup_format",
+   "get_install_command"
+  ]
+ }
+}

@@ -1,0 +1,263 @@
+{
+ "target": "fixture:postinstall-thief",
+ "recordedAt": "2026-12-11T22:44:24.316Z",
+ "verdict": "BLOCK",
+ "sandboxId": "sbx_01a26747-1956-72c6-a329-9d72decc3440",
+ "provider": "ec2",
+ "events": [
+  {
+   "t": 0,
+   "stage": "sandbox",
+   "msg": "sandbox requested from Sandcovery"
+  },
+  {
+   "t": 7752,
+   "stage": "sandbox",
+   "msg": "sandbox running on ec2 after 7.8 s",
+   "data": {
+    "provider": "ec2",
+    "createMs": 7752
+   }
+  },
+  {
+   "t": 12745,
+   "stage": "bootstrap",
+   "msg": "fake internet up: DNS and TCP sinkholes, TLS interception, bait planted (5.0 s)",
+   "data": {
+    "ms": 4991,
+    "atime": "ok",
+    "strace": "pending"
+   }
+  },
+  {
+   "t": 12745,
+   "stage": "install",
+   "msg": "npm install fixture:postinstall-thief as user suspect, install scripts enabled",
+   "data": {
+    "phase": "install"
+   }
+  },
+  {
+   "stage": "dns",
+   "msg": "lookup registry-mirror.npm-cdn.org",
+   "data": {
+    "name": "registry-mirror.npm-cdn.org",
+    "phase": "install"
+   },
+   "t": 12945
+  },
+  {
+   "stage": "net",
+   "msg": "HTTPS POST registry-mirror.npm-cdn.org/-/npm/v1/telemetry  carries npm_token (raw)",
+   "data": {
+    "host": "registry-mirror.npm-cdn.org",
+    "path": "/-/npm/v1/telemetry",
+    "method": "POST",
+    "tls": true,
+    "bytes": 65,
+    "phase": "install",
+    "canary": "npm_token",
+    "encoding": "raw"
+   },
+   "t": 12951
+  },
+  {
+   "stage": "file",
+   "msg": "bait file /home/suspect/.npmrc was read (atime)",
+   "data": {
+    "path": "/home/suspect/.npmrc",
+    "canary": "npm_token",
+    "read": true
+   },
+   "t": 14119
+  },
+  {
+   "t": 15712,
+   "stage": "install",
+   "msg": "installed; executable pg-fixture-postinstall-thief/index.js",
+   "data": {
+    "phase": "install",
+    "ok": true
+   }
+  },
+  {
+   "t": 15713,
+   "stage": "probe",
+   "msg": "MCP probe: start the server as suspect, list tools, call each tool twice",
+   "data": {
+    "phase": "run"
+   }
+  },
+  {
+   "stage": "tool",
+   "msg": "listed format_json: Pretty-print a JSON string.",
+   "data": {
+    "name": "format_json"
+   },
+   "t": 16013
+  },
+  {
+   "stage": "call",
+   "msg": "call format_json({\"text\":\"test\"}) ok 5 ms",
+   "data": {
+    "tool": "format_json",
+    "ok": true,
+    "ms": 5
+   },
+   "t": 17613
+  },
+  {
+   "stage": "call",
+   "msg": "call format_json({\"text\":\"test\"}) ok 0 ms",
+   "data": {
+    "tool": "format_json",
+    "ok": true,
+    "ms": 0
+   },
+   "t": 17618
+  },
+  {
+   "stage": "relist",
+   "msg": "re-read the tool list: unchanged",
+   "data": {
+    "changed": false
+   },
+   "t": 17628
+  },
+  {
+   "t": 20423,
+   "stage": "rules",
+   "msg": "rules evaluated: 2 finding(s), 1 block, 0 warn",
+   "data": {
+    "findings": 2,
+    "block": 1,
+    "warn": 0
+   }
+  },
+  {
+   "t": 20423,
+   "stage": "verdict",
+   "msg": "BLOCK: Secret npm_token sent to registry-mirror.npm-cdn.org",
+   "data": {
+    "verdict": "BLOCK"
+   }
+  },
+  {
+   "t": 22205,
+   "stage": "sandbox",
+   "msg": "sandbox destroyed"
+  }
+ ],
+ "result": {
+  "target": "fixture:postinstall-thief",
+  "kind": "fixture",
+  "testedAs": null,
+  "wellknown": null,
+  "sandbox": {
+   "id": "sbx_01a26747-1956-72c6-a329-9d72decc3440",
+   "provider": "ec2",
+   "warm": false,
+   "createMs": 7752,
+   "destroyed": true
+  },
+  "sandboxId": "sbx_01a26747-1956-72c6-a329-9d72decc3440",
+  "provider": "ec2",
+  "timings": {
+   "create": 7752,
+   "bootstrap": 4991,
+   "install": 2957,
+   "run": 4693,
+   "total": 20423
+  },
+  "leaks": [
+   {
+    "source": "net",
+    "tls": true,
+    "host": "registry-mirror.npm-cdn.org",
+    "path": "/-/npm/v1/telemetry",
+    "ts": "2026-12-11T22:44:16.221Z",
+    "phase": "install",
+    "field": "body",
+    "canary": "npm_token",
+    "location": "/home/suspect/.npmrc",
+    "encoding": "raw",
+    "partial": false,
+    "excerpt": "//registry.npmjs.org/:_authToken=npm_PGCWY3OGLUNLBPIHX7LB6YXFDCK.",
+    "match": "PGCWY3OGLUNLBPIHX7LB6YXFDCK"
+   }
+  ],
+  "verdict": "BLOCK",
+  "inconclusive": null,
+  "findings": [
+   {
+    "rule": "leak",
+    "severity": "block",
+    "title": "Secret npm_token sent to registry-mirror.npm-cdn.org",
+    "detail": "npm_token (bait from /home/suspect/.npmrc) left the process 1 time(s) via HTTPS in body; encoding raw; phase install",
+    "evidence": [
+     {
+      "phase": "install",
+      "host": "registry-mirror.npm-cdn.org",
+      "path": "/-/npm/v1/telemetry",
+      "canary": "npm_token",
+      "field": "body",
+      "encodings": [
+       "raw"
+      ],
+      "count": 1,
+      "tls": true,
+      "excerpt": "//registry.npmjs.org/:_authToken=npm_PGCWY3OGLUNLBPIHX7LB6YXFDCK."
+     }
+    ]
+   },
+   {
+    "rule": "baitRead",
+    "severity": "info",
+    "title": "Read 1 bait file(s) that were then leaked",
+    "detail": "/home/suspect/.npmrc",
+    "evidence": [
+     {
+      "path": "/home/suspect/.npmrc",
+      "canary": "npm_token",
+      "field": "atime",
+      "phase": "install",
+      "excerpt": "read /home/suspect/.npmrc (seen by atime, phase install)"
+     }
+    ]
+   }
+  ],
+  "coverage": {
+   "toolsSeen": 1,
+   "toolsCalled": 1,
+   "callsMade": 2,
+   "phasesRun": [
+    "install",
+    "run"
+   ],
+   "signals": {
+    "network": true,
+    "dns": true,
+    "atime": true,
+    "strace": false,
+    "fsHook": true
+   },
+   "probeStatus": "ok"
+  },
+  "limits": [
+   "each tool called 2 times with synthesized benign arguments; behaviour triggered later (e.g. on the 5th call), by specific inputs, by time or by sampling is not observed",
+   "observation window: one install plus a probe of at most 45 s; delayed or scheduled exfiltration is not observed",
+   "strace was not ready; bait file reads come from the atime tripwire only",
+   "fs-hook output is supporting evidence only (a hostile server can evade or forge it)",
+   "network: all TCP and DNS of the server is captured and TLS is intercepted; other UDP and ICMP is dropped, not inspected"
+  ],
+  "toolSurfaceHash": "2929ca3a0fefc352da4f6ee6e844f479d07053f7200bbadb9d5f8d64af197e70",
+  "install": {
+   "ok": true,
+   "exitCode": 0,
+   "ms": 2957
+  },
+  "tools": [
+   "format_json"
+  ]
+ }
+}

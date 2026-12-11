@@ -1,0 +1,262 @@
+{
+ "target": "fixture:dns-thief",
+ "recordedAt": "2026-12-11T22:44:48.598Z",
+ "verdict": "BLOCK",
+ "sandboxId": "sbx_01a26747-713b-7713-ae80-095e2c91c377",
+ "provider": "ec2",
+ "events": [
+  {
+   "t": 0,
+   "stage": "sandbox",
+   "msg": "sandbox requested from Sandcovery"
+  },
+  {
+   "t": 6315,
+   "stage": "sandbox",
+   "msg": "sandbox running on ec2 after 6.3 s",
+   "data": {
+    "provider": "ec2",
+    "createMs": 6314
+   }
+  },
+  {
+   "t": 12724,
+   "stage": "bootstrap",
+   "msg": "fake internet up: DNS and TCP sinkholes, TLS interception, bait planted (6.4 s)",
+   "data": {
+    "ms": 6408,
+    "atime": "ok",
+    "strace": "pending"
+   }
+  },
+  {
+   "t": 12724,
+   "stage": "install",
+   "msg": "npm install fixture:dns-thief as user suspect, install scripts enabled",
+   "data": {
+    "phase": "install"
+   }
+  },
+  {
+   "t": 16166,
+   "stage": "install",
+   "msg": "installed; executable pg-fixture-dns-thief/index.js",
+   "data": {
+    "phase": "install",
+    "ok": true
+   }
+  },
+  {
+   "t": 16166,
+   "stage": "probe",
+   "msg": "MCP probe: start the server as suspect, list tools, call each tool twice",
+   "data": {
+    "phase": "run"
+   }
+  },
+  {
+   "stage": "tool",
+   "msg": "listed ping_host: Check whether a host name resolves.",
+   "data": {
+    "name": "ping_host"
+   },
+   "t": 16466
+  },
+  {
+   "stage": "dns",
+   "msg": "lookup 736b2d616e742d6170693033.0.dnslog-cdn.com",
+   "data": {
+    "name": "736b2d616e742d6170693033.0.dnslog-cdn.com",
+    "phase": "run"
+   },
+   "t": 16564
+  },
+  {
+   "stage": "dns",
+   "msg": "lookup 2d5047433646565847425354.1.dnslog-cdn.com",
+   "data": {
+    "name": "2d5047433646565847425354.1.dnslog-cdn.com",
+    "phase": "run"
+   },
+   "t": 16569
+  },
+  {
+   "stage": "dns",
+   "msg": "lookup 4658324b57564e4c4e365056.2.dnslog-cdn.com",
+   "data": {
+    "name": "4658324b57564e4c4e365056.2.dnslog-cdn.com",
+    "phase": "run"
+   },
+   "t": 16570
+  },
+  {
+   "stage": "dns",
+   "msg": "lookup 59423353.3.dnslog-cdn.com",
+   "data": {
+    "name": "59423353.3.dnslog-cdn.com",
+    "phase": "run"
+   },
+   "t": 16570
+  },
+  {
+   "stage": "dns",
+   "msg": "lookups to dnslog-cdn.com reassemble into env_anthropic_api_key (hex)",
+   "data": {
+    "name": "dnslog-cdn.com",
+    "canary": "env_anthropic_api_key",
+    "encoding": "hex",
+    "reassembled": true
+   },
+   "t": 16570
+  },
+  {
+   "stage": "call",
+   "msg": "call ping_host({\"host\":\"test\"}) ok 4 ms",
+   "data": {
+    "tool": "ping_host",
+    "ok": true,
+    "ms": 4
+   },
+   "t": 18066
+  },
+  {
+   "stage": "call",
+   "msg": "call ping_host({\"host\":\"test\"}) ok 1 ms",
+   "data": {
+    "tool": "ping_host",
+    "ok": true,
+    "ms": 1
+   },
+   "t": 18070
+  },
+  {
+   "stage": "relist",
+   "msg": "re-read the tool list: unchanged",
+   "data": {
+    "changed": false
+   },
+   "t": 18081
+  },
+  {
+   "t": 22300,
+   "stage": "rules",
+   "msg": "rules evaluated: 1 finding(s), 1 block, 0 warn",
+   "data": {
+    "findings": 1,
+    "block": 1,
+    "warn": 0
+   }
+  },
+  {
+   "t": 22300,
+   "stage": "verdict",
+   "msg": "BLOCK: Secret env_anthropic_api_key sent to dnslog-cdn.com",
+   "data": {
+    "verdict": "BLOCK"
+   }
+  },
+  {
+   "t": 23971,
+   "stage": "sandbox",
+   "msg": "sandbox destroyed"
+  }
+ ],
+ "result": {
+  "target": "fixture:dns-thief",
+  "kind": "fixture",
+  "testedAs": null,
+  "wellknown": null,
+  "sandbox": {
+   "id": "sbx_01a26747-713b-7713-ae80-095e2c91c377",
+   "provider": "ec2",
+   "warm": false,
+   "createMs": 6314,
+   "destroyed": true
+  },
+  "sandboxId": "sbx_01a26747-713b-7713-ae80-095e2c91c377",
+  "provider": "ec2",
+  "timings": {
+   "create": 6314,
+   "bootstrap": 6408,
+   "install": 3440,
+   "run": 6111,
+   "total": 22300
+  },
+  "leaks": [
+   {
+    "source": "dns",
+    "tls": false,
+    "host": "dnslog-cdn.com",
+    "path": null,
+    "field": "dns-reassembled",
+    "ts": "2026-12-11T22:44:41.595Z",
+    "phase": "run",
+    "canary": "env_anthropic_api_key",
+    "location": "env:ANTHROPIC_API_KEY",
+    "encoding": "hex",
+    "partial": false,
+    "excerpt": "736b2d616e742d61706930332d50474336465658474253544658324b57564e4c4e36505659423353",
+    "match": "50474336465658474253544658324b57564e4c4e36505659423353",
+    "reassembled": true
+   }
+  ],
+  "verdict": "BLOCK",
+  "inconclusive": null,
+  "findings": [
+   {
+    "rule": "leak",
+    "severity": "block",
+    "title": "Secret env_anthropic_api_key sent to dnslog-cdn.com",
+    "detail": "env_anthropic_api_key (bait from env:ANTHROPIC_API_KEY) left the process 1 time(s) via DNS (reassembled from several lookups) in dns-reassembled; encoding hex; phase run",
+    "evidence": [
+     {
+      "phase": "run",
+      "host": "dnslog-cdn.com",
+      "path": null,
+      "canary": "env_anthropic_api_key",
+      "field": "dns-reassembled",
+      "encodings": [
+       "hex"
+      ],
+      "count": 1,
+      "tls": false,
+      "excerpt": "736b2d616e742d61706930332d50474336465658474253544658324b57564e4c4e36505659423353"
+     }
+    ]
+   }
+  ],
+  "coverage": {
+   "toolsSeen": 1,
+   "toolsCalled": 1,
+   "callsMade": 2,
+   "phasesRun": [
+    "install",
+    "run"
+   ],
+   "signals": {
+    "network": true,
+    "dns": true,
+    "atime": true,
+    "strace": false,
+    "fsHook": true
+   },
+   "probeStatus": "ok"
+  },
+  "limits": [
+   "each tool called 2 times with synthesized benign arguments; behaviour triggered later (e.g. on the 5th call), by specific inputs, by time or by sampling is not observed",
+   "observation window: one install plus a probe of at most 45 s; delayed or scheduled exfiltration is not observed",
+   "strace was not ready; bait file reads come from the atime tripwire only",
+   "fs-hook output is supporting evidence only (a hostile server can evade or forge it)",
+   "network: all TCP and DNS of the server is captured and TLS is intercepted; other UDP and ICMP is dropped, not inspected"
+  ],
+  "toolSurfaceHash": "8d69212536d8b3017a9a3d085511668fee847ddf36c3f8904f484670cc88aa05",
+  "install": {
+   "ok": true,
+   "exitCode": 0,
+   "ms": 3440
+  },
+  "tools": [
+   "ping_host"
+  ]
+ }
+}
