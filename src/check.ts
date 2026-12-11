@@ -34,7 +34,8 @@ export type { CheckEvent } from "./events.js";
 import type { TarEntry } from "./tar.js";
 
 export { FIXTURES_DIR };
-const PROBE_TIMEOUT = 75; // seconds; the probe's own budget is 45 s
+const PROBE_TIMEOUT_DEFAULT = 75; // seconds; the probe's own budget is 45 s
+const PROBE_TIMEOUT_DEEP = 140; // deep mode: budget 110 s (6 calls per tool + 20 s idle watch)
 
 /** Targets that run in a sandbox. */
 export type SandboxTarget =
@@ -78,6 +79,8 @@ export interface CheckOptions {
   onEvent?: (e: CheckEvent) => void;
   /** use this already running sandbox (e.g. a warm one) instead of creating one; it is destroyed afterwards */
   sandbox?: Sandbox;
+  /** deep mode: each tool called 6 times with varied arguments, plus a 20 s idle watch after the calls */
+  deep?: boolean;
 }
 
 /** The `wellknown` section of a result. All strings are third-party content, escaped. */
@@ -171,6 +174,7 @@ function fixturePkg(name: string): string {
 /** Probe phase as root: stdio servers run as the suspect via run-suspect.sh; http targets from root. */
 async function runProbePhase(sb: Sandbox, bait: Bait, probeArgs: string[], nodeTarget: boolean) {
   const L = REMOTE_LOG;
+  const PROBE_TIMEOUT = probeArgs.includes("--deep") ? PROBE_TIMEOUT_DEEP : PROBE_TIMEOUT_DEFAULT;
   const script = [
     `cd ${REMOTE_DIR}`,
     `rm -f ${L}/dns.jsonl ${L}/net.jsonl ${L}/strace.txt ${L}/mcp.json ${L}/probe.stdout ${L}/probe.stderr ${L}/atime.run.jsonl ${L}/fs.run.jsonl`,
@@ -250,7 +254,7 @@ export async function checkOnSandbox(
   if (target.kind === "http") {
     probe = await runProbePhase(sb, bait, ["--http", target.url], false);
   } else if (install?.bin) {
-    probe = await runProbePhase(sb, bait, ["--stdio", "--node-hook", "--", "node", install.bin, ...(opts.args ?? [])], true);
+    probe = await runProbePhase(sb, bait, ["--stdio", "--node-hook", ...(opts.deep ? ["--deep"] : []), "--", "node", install.bin, ...(opts.args ?? [])], true);
   }
   const runMs = Date.now() - tr;
   if (probe) {
@@ -293,6 +297,7 @@ export async function checkOnSandbox(
     wellknown: (await opts.wk) ?? undefined,
     markers: [...markers, ...hostMarker],
     markerHits,
+    deep: !!opts.deep && target.kind !== "http",
     installFailed: install && !install.ok ? `npm install failed (exit ${install.exitCode}): ${install.stderrExcerpt.replace(/\s+/g, " ").slice(-200)}` : null,
   };
   const ev = evaluate(rec);

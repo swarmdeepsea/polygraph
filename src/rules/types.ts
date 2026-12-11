@@ -60,6 +60,8 @@ export interface Recording {
   markerHits?: Leak[];
   /** set by check when `npm install` failed: the server never ran */
   installFailed?: string | null;
+  /** deep mode was used (6 calls per tool with varied arguments, 20 s idle watch) */
+  deep?: boolean;
 }
 
 export interface Coverage {

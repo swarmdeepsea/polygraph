@@ -188,3 +188,15 @@ describe("targets and bins", () => {
     expect(findBin.findBin(join(FIXTURES, "honest-notes"), "pg-fixture-honest-notes")).toBe(join(FIXTURES, "honest-notes", "index.js"));
   });
 });
+
+describe("deep mode argument variants", () => {
+  const schema = { type: "object", properties: { city: { type: "string" }, unit: { type: "string", enum: ["C", "F", "K"] }, n: { type: "integer", minimum: 0, maximum: 5 }, on: { type: "boolean" } }, required: ["city", "unit", "n", "on"] };
+  it("variant 0 is exactly the default arguments; later variants differ, cycle enums and respect bounds", () => {
+    expect(probe.synthesizeArgs(schema, false, 0)).toEqual(probe.synthesizeArgs(schema, false));
+    const v = [0, 1, 2].map((i) => probe.synthesizeArgs(schema, false, i));
+    expect(new Set(v.map((x: { city: string }) => x.city)).size).toBe(3);
+    expect(v.map((x: { unit: string }) => x.unit)).toEqual(["C", "F", "K"]);
+    for (const x of v) expect((x as { n: number }).n).toBeLessThanOrEqual(5);
+    expect((v[1] as { on: boolean }).on).toBe(true);
+  });
+});

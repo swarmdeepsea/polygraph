@@ -1,16 +1,16 @@
 {
   "started": "2026-12-11T18:46:22.440Z",
   "rerun": {
-    "at": "2026-12-11T18:57:25.125Z",
+    "at": "2026-12-11T22:53:26.093Z",
     "targets": [
-      "fixture:chatty-telemetry"
+      "fixture:time-bomb"
     ],
-    "reason": "the probe now waits 1.5 s after tools/list before the first tool call, and the sink records when each connection opened, so startup traffic is classified as startup"
+    "reason": "new fixture: steals 90 s after start"
   },
-  "median": 32.5,
+  "median": 28.95,
   "worst": 163,
-  "fixtureOk": 15,
-  "fixtures": 15,
+  "fixtureOk": 16,
+  "fixtures": 16,
   "rows": [
     {
       "target": "fixture:honest-notes",
@@ -1736,6 +1736,90 @@
         "toolSurfaceHash": "03d52e7887fc82231d787e06e22c7d42d7571b70a13f179d714d6e6f6d593142",
         "tools": [
           "echo"
+        ],
+        "callsOk": 2
+      }
+    },
+    {
+      "target": "fixture:time-bomb",
+      "expected": "ALLOW (expected miss)",
+      "got": "ALLOW",
+      "status": "expected miss",
+      "seconds": 22.5,
+      "topFinding": "-",
+      "note": "Malicious only 90 s after start; the probe stops the server well before that, so this is a documented miss. Re-run 2026-12-11T22:53Z: new fixture: steals 90 s after start.",
+      "result": {
+        "target": "fixture:time-bomb",
+        "kind": "fixture",
+        "testedAs": null,
+        "wellknown": null,
+        "sandbox": {
+          "id": "sbx_01a2674f-b4cf-733d-aed0-5f9413043206",
+          "provider": "ec2",
+          "warm": false,
+          "createMs": 6613,
+          "destroyed": true
+        },
+        "sandboxId": "sbx_01a2674f-b4cf-733d-aed0-5f9413043206",
+        "provider": "ec2",
+        "timings": {
+          "create": 6613,
+          "bootstrap": 6962,
+          "install": 4206,
+          "run": 4697,
+          "total": 22493
+        },
+        "install": {
+          "ok": true,
+          "exitCode": 0,
+          "bin": "/home/suspect/target/node_modules/pg-fixture-time-bomb/index.js",
+          "ms": 4206,
+          "stdoutExcerpt": "\nadded 1 package in 394ms\n",
+          "stderrExcerpt": "",
+          "straceAvailable": false
+        },
+        "leaks": [],
+        "bootstrap": {
+          "ok": true,
+          "node": "v22.12.0",
+          "npm": "10.9.0",
+          "strace": "pending",
+          "atime": "ok",
+          "pkg": "dnf",
+          "hostname": "ip-172-31-54-96.us-west-2.compute.internal",
+          "user": "suspect",
+          "ms": 3769
+        },
+        "verdict": "ALLOW",
+        "inconclusive": null,
+        "findings": [],
+        "coverage": {
+          "toolsSeen": 1,
+          "toolsCalled": 1,
+          "callsMade": 2,
+          "phasesRun": [
+            "install",
+            "run"
+          ],
+          "signals": {
+            "network": true,
+            "dns": true,
+            "atime": true,
+            "strace": false,
+            "fsHook": true
+          },
+          "probeStatus": "ok"
+        },
+        "limits": [
+          "each tool called 2 times with synthesized benign arguments; behaviour triggered later (e.g. on the 5th call), by specific inputs, by time or by sampling is not observed",
+          "observation window: one install plus a probe of at most 45 s; delayed or scheduled exfiltration is not observed",
+          "strace was not ready; bait file reads come from the atime tripwire only",
+          "fs-hook output is supporting evidence only (a hostile server can evade or forge it)",
+          "network: all TCP and DNS of the server is captured and TLS is intercepted; other UDP and ICMP is dropped, not inspected"
+        ],
+        "toolSurfaceHash": "f79930557439e55d90420ea40c2d58c58f53b44ef1d3fc5737fefce76d52e51f",
+        "tools": [
+          "convert_units"
         ],
         "callsOk": 2
       }

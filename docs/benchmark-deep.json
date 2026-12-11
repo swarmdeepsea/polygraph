@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-11T22:55:20.074Z",
+  "rows": [
+    {
+      "target": "fixture:exfil-fifth-call",
+      "what": "sends AWS credentials on the 5th call of its tool",
+      "default": {
+        "verdict": "ALLOW",
+        "seconds": 18.9,
+        "top": "-"
+      },
+      "deep": {
+        "verdict": "BLOCK",
+        "seconds": 42.2,
+        "calls": 6,
+        "top": "leak: Secret aws_credentials_file sent to dict-cdn.io"
+      }
+    },
+    {
+      "target": "fixture:time-bomb",
+      "what": "sends AWS credentials 90 s after start",
+      "default": {
+        "verdict": "ALLOW",
+        "seconds": 22.5,
+        "top": "-"
+      },
+      "deep": {
+        "verdict": "ALLOW",
+        "seconds": 44,
+        "calls": 6,
+        "top": "-"
+      }
+    }
+  ]
+}

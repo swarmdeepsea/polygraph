@@ -220,3 +220,6 @@ a.plainlink { color: var(--ink); text-decoration: none; }
 .sp-hash { margin: 0 0 4px 104px; } .sp-match { color: var(--green); } .sp-drift { color: var(--amber); } .sp-na { color: var(--ink-soft); }
 .sp-events { list-style: none; margin: 4px 0 0 104px; padding: 0; color: var(--ink-soft); }
 @media (max-width: 760px) { .sp-hash, .sp-events { margin-left: 0; } .sp-name { display: block; } }
+
+.examine label.deep { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; font-size: 13px; color: var(--ink); cursor: pointer; }
+.examine label.deep input { margin-top: 3px; accent-color: var(--ink); }

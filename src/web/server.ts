@@ -231,7 +231,7 @@ async function takeWarm(): Promise<Sandbox | null> {
 }
 
 // ---------- live checks ----------
-async function startCheck(target: string, limiter: Limiter, log: (m: string) => void): Promise<{ run: Run; warm: boolean }> {
+async function startCheck(target: string, limiter: Limiter, log: (m: string) => void, deep = false): Promise<{ run: Run; warm: boolean }> {
   const run = newRun(target);
   const sb = await takeWarm();
   if (!sb && !limiter.takeSandbox()) {
@@ -241,12 +241,12 @@ async function startCheck(target: string, limiter: Limiter, log: (m: string) => 
   const t0 = Date.now();
   const onEvent = (e: CheckEvent) => pushEvent(run, e);
   if (sb) live.add(sb.id);
-  check(target, { onEvent, ttlSeconds: LIMITS.ttlSeconds, sandbox: sb ?? undefined, log: (m) => log(`[${run.id}] ${m}`) })
+  check(target, { onEvent, deep, ttlSeconds: LIMITS.ttlSeconds, sandbox: sb ?? undefined, log: (m) => log(`[${run.id}] ${m}`) })
     .then((r) => {
       const pub = publicResult(r);
       const clickToVerdict = Date.now() - t0;
       log(`[${run.id}] ${target} -> ${r.verdict} in ${clickToVerdict} ms (${sb ? "warm" : "cold"} sandbox)`);
-      cache.set(target, { at: Date.now(), events: run.events, result: { ...pub, clickToVerdictMs: clickToVerdict, warm: !!sb } });
+      cache.set(deep ? `${target}#deep` : target, { at: Date.now(), events: run.events, result: { ...pub, clickToVerdictMs: clickToVerdict, warm: !!sb } });
       finish(run, { ...pub, clickToVerdictMs: clickToVerdict, warm: !!sb }, null);
     })
     .catch((e) => {
@@ -423,16 +423,20 @@ export function createApp(opts: { log?: (m: string) => void } = {}) {
         const raw = await readBody(req, LIMITS.bodyBytes);
         if (raw === null) return send(res, 413, { error: `Request body is limited to ${LIMITS.bodyBytes} bytes.` });
         let target: unknown;
+        let deep = false;
         try {
-          target = JSON.parse(raw).target;
+          const body = JSON.parse(raw);
+          target = body.target;
+          deep = body.deep === true;
         } catch {
           return send(res, 400, { error: "Send JSON: {\"target\": \"...\"}" });
         }
         const bad = validatePublicTarget(target);
         if (bad) return send(res, 400, { error: bad });
         const t = String(target).trim();
+        const key = deep ? `${t}#deep` : t;
         const replayName = t.startsWith("fixture:") && replays[t.slice(8)] ? t.slice(8) : "exfil-on-call";
-        const hit = cache.get(t);
+        const hit = cache.get(key);
         if (hit && Date.now() - hit.at < LIMITS.cacheMs) {
           const run = newRun(t);
           playInto(run, hit.events, hit.result);
@@ -441,7 +445,7 @@ export function createApp(opts: { log?: (m: string) => void } = {}) {
         const refused = limiter.acquire(clientIp(req));
         if (refused) return send(res, 429, { error: refused, replay: replayName });
         try {
-          const { run, warm: w } = await startCheck(t, limiter, log);
+          const { run, warm: w } = await startCheck(t, limiter, log, deep);
           return send(res, 202, { runId: run.id, warm: w });
         } catch (e) {
           return send(res, 429, { error: (e as Error).message, replay: replayName });

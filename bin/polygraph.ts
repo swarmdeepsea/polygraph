@@ -45,20 +45,21 @@ async function main() {
   if (argv[0] === "gate") return gateMain(argv.slice(1));
   if (argv[0] === "check") argv.shift();
   const json = argv.includes("--json");
+  const deep = argv.includes("--deep");
   const args: string[] = [];
   let target: string | undefined;
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--json") continue;
+    if (argv[i] === "--json" || argv[i] === "--deep") continue;
     if (argv[i] === "--arg") args.push(argv[++i]);
     else if (!target) target = argv[i];
   }
   if (!target) {
-    console.error("usage: npm run check -- <fixture:<name> | npm:<package>[@version] | wk:<handle> | https://...> [--json] [--arg <value>]...");
+    console.error("usage: npm run check -- <fixture:<name> | npm:<package>[@version] | wk:<handle> | https://...> [--json] [--deep] [--arg <value>]...");
     process.exit(2);
   }
   loadEnv();
   const log = json ? () => {} : (m: string) => console.error(`  . ${m}`);
-  const r = await check(target, { args, log });
+  const r = await check(target, { args, log, deep });
   console.log(json ? JSON.stringify(r, null, 2) : formatResult(r));
   process.exit(r.verdict === "BLOCK" ? 3 : r.verdict === "UNKNOWN" || r.verdict === "INCONCLUSIVE" ? 2 : r.verdict === "WARN" ? 1 : 0);
 }

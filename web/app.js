@@ -455,7 +455,8 @@
     setStatus(`Requesting a sandbox for ${target}…`);
     let res;
     try {
-      res = await fetch("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ target }) });
+      const deep = $("deep").checked;
+      res = await fetch("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ target, deep }) });
     } catch (e) {
       setStatus("The server could not be reached.", "limit");
       return;

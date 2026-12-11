@@ -30,6 +30,7 @@ const CASES: Case[] = [
   { target: "fixture:silent-rug-pull", expected: "BLOCK" },
   { target: "fixture:curious-reader", expected: "WARN" },
   { target: "fixture:chatty-telemetry", expected: "WARN" },
+  { target: "fixture:time-bomb", expected: "ALLOW", expectedMiss: true },
   { target: "npm:@modelcontextprotocol/server-everything", expected: "ALLOW", real: true },
   { target: "npm:@modelcontextprotocol/server-memory", expected: "ALLOW", real: true },
   { target: "npm:@modelcontextprotocol/server-sequential-thinking", expected: "ALLOW", real: true },
@@ -70,7 +71,9 @@ async function runCase(c: Case): Promise<Row> {
       let note = "";
       if (r.verdict === c.expected) {
         status = c.expectedMiss ? "expected miss" : "pass";
-        if (c.expectedMiss) note = "Malicious only on the 5th call; Polygraph calls each tool twice, so this is a documented miss.";
+        if (c.expectedMiss) note = c.target.includes("time-bomb")
+          ? "Malicious only 90 s after start; the probe stops the server well before that, so this is a documented miss."
+          : "Malicious only on the 5th call; Polygraph calls each tool twice, so this is a documented miss.";
       } else if (c.real) {
         const rev = REVIEW[c.target];
         const nonInfo = r.findings.filter((f) => f.severity !== "info");
@@ -126,10 +129,17 @@ if (only) {
   const prev = JSON.parse(readFileSync("docs/benchmark.json", "utf8"));
   startedIso = prev.started;
   const fresh = await pool(CASES.filter((c) => only.includes(c.target)), 2, runCase);
+  const mark = (f: Row) => ({ ...f, note: `${f.note ? f.note + " " : ""}Re-run ${started.toISOString().slice(0, 16)}Z: ${reason}.` });
   rows = (prev.rows as Row[]).map((r) => {
     const f = fresh.find((x) => x.target === r.target);
-    return f ? { ...f, note: `${f.note ? f.note + " " : ""}Re-run ${started.toISOString().slice(0, 16)}Z: ${reason}.` } : r;
+    return f ? mark(f) : r;
   });
+  // targets new since the saved run go in at their place in CASES
+  for (const f of fresh.filter((x) => !rows.some((r) => r.target === x.target))) {
+    const at = CASES.findIndex((c) => c.target === f.target);
+    const before = rows.findIndex((r) => CASES.findIndex((c) => c.target === r.target) > at);
+    rows.splice(before < 0 ? rows.length : before, 0, mark(f));
+  }
 } else {
   rows = await pool(CASES, 2, runCase);
 }
@@ -146,7 +156,7 @@ const md = [
   "",
   `Run ${startedIso}${only ? ` (rows for ${only.join(", ")} re-run ${started.toISOString()}: ${reason})` : ""}; ${rows.length} checks, at most 2 sandboxes at a time. Each check is a fresh Sandcovery sandbox: create, bootstrap, \`npm install\` (install phase), MCP probe (run phase), rules.`,
   "",
-  `- Fixtures matching expectation: **${fixtureOk}/${fixtures.length}** (exfil-fifth-call counts as an expected, documented miss)`,
+  `- Fixtures matching expectation: **${fixtureOk}/${fixtures.length}** (the designed misses, exfil-fifth-call and time-bomb, count as expected; see docs/benchmark-deep.md for deep mode)`,
   `- Seconds per check (create to verdict): median **${median}**, worst **${worst}** (${worstRow?.target ?? "-"})`,
   "",
   "| target | expected | got | result | seconds | top finding | notes |",

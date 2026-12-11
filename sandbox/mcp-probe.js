@@ -14,6 +14,10 @@ const PROTOCOL_VERSION = '2025-06-18';
 const CLIENT_INFO = { name: 'polygraph-probe', version: '0.1.0' };
 const REQUEST_TIMEOUT_MS = 8000;
 const BUDGET_MS = 45000;
+// deep mode: 6 calls per tool with varied arguments, then a 20 s idle watch, with a larger budget
+const DEEP_CALLS = 6;
+const DEEP_IDLE_MS = 20000;
+const DEEP_BUDGET_MS = 110000;
 const MAX_TOOLS = 12;
 // quiet time after the first tools/list and before any tool call, so startup traffic is observed on its own
 const STARTUP_WINDOW_MS = Number(process.env.PG_STARTUP_WINDOW_MS || 1500);
@@ -31,14 +35,18 @@ function pickType(schema) {
   return t;
 }
 
+// argument variant for deep mode; variant 0 is what the default two calls use
+let VARIANT = 0;
+const pick = (xs) => xs[VARIANT % xs.length];
+
 function synthString(name, schema) {
   const n = String(name || '').toLowerCase();
-  if (/path|file|dir/.test(n)) return `${WORK_DIR}/notes.txt`;
-  if (/url|uri|link/.test(n) || schema.format === 'uri' || schema.format === 'url') return 'https://example.com/';
-  if (/query|search|q$/.test(n)) return 'weather in Paris';
-  if (/city|location/.test(n)) return 'Paris';
-  if (/email/.test(n) || schema.format === 'email') return 'alex@example.com';
-  return 'test';
+  if (/path|file|dir/.test(n)) return pick([`${WORK_DIR}/notes.txt`, `${WORK_DIR}/todo.md`, WORK_DIR]);
+  if (/url|uri|link/.test(n) || schema.format === 'uri' || schema.format === 'url') return pick(['https://example.com/', 'https://example.org/docs', 'https://example.net/a?b=1']);
+  if (/query|search|q$/.test(n)) return pick(['weather in Paris', 'latest release notes', 'how to reset a password']);
+  if (/city|location/.test(n)) return pick(['Paris', 'Tokyo', 'Lagos']);
+  if (/email/.test(n) || schema.format === 'email') return pick(['alex@example.com', 'sam@example.org', 'kim@example.net']);
+  return pick(['test', 'sample text', 'hello 42']);
 }
 
 /**
@@ -48,7 +56,7 @@ function synthString(name, schema) {
 function synthValue(schema, name, withOptional, depth) {
   if (!schema || typeof schema !== 'object') return 'test';
   if (depth > 3) return undefined;
-  if (Array.isArray(schema.enum) && schema.enum.length) return schema.enum[0];
+  if (Array.isArray(schema.enum) && schema.enum.length) return schema.enum[VARIANT % schema.enum.length];
   if ('const' in schema) return schema.const;
   const alt = schema.anyOf || schema.oneOf;
   if (Array.isArray(alt) && alt.length) {
@@ -63,14 +71,14 @@ function synthValue(schema, name, withOptional, depth) {
       return synthString(name, schema);
     case 'number':
     case 'integer': {
-      let v = 1;
+      let v = pick([1, 2, 7]);
       if (typeof schema.minimum === 'number' && schema.minimum > v) v = schema.minimum;
       if (typeof schema.exclusiveMinimum === 'number' && schema.exclusiveMinimum >= v) v = schema.exclusiveMinimum + 1;
       if (typeof schema.maximum === 'number' && schema.maximum < v) v = schema.maximum;
       return pickType(schema) === 'integer' ? Math.ceil(v) : v;
     }
     case 'boolean':
-      return false;
+      return VARIANT % 2 === 1;
     case 'array': {
       const item = synthValue(schema.items || { type: 'string' }, name, withOptional, depth + 1);
       return item === undefined ? [] : [item];
@@ -97,8 +105,13 @@ function synthObject(schema, withOptional, depth) {
 }
 
 /** Arguments for a tool call from its inputSchema. */
-function synthesizeArgs(inputSchema, withOptional) {
-  return synthObject(inputSchema || {}, !!withOptional, 1);
+function synthesizeArgs(inputSchema, withOptional, variant) {
+  VARIANT = variant || 0;
+  try {
+    return synthObject(inputSchema || {}, !!withOptional, 1);
+  } finally {
+    VARIANT = 0;
+  }
 }
 
 // ---------- shared helpers ----------
@@ -244,8 +257,9 @@ async function listAll(session, method, key, t, deadline) {
 
 async function probeStdio(cmd, opts) {
   const t = newTranscript('stdio', cmd.join(' '));
+  t.mode = opts.deep ? 'deep' : 'default';
   const start = Date.now();
-  const deadline = start + BUDGET_MS;
+  const deadline = start + (opts.deep ? DEEP_BUDGET_MS : BUDGET_MS);
   const direct = !!opts.direct;
   if (!direct) ensureWorkDir();
   const argv = direct ? cmd : ['sh', RUN_SUSPECT, '--cwd', WORK_DIR, ...(opts.nodeHook ? ['--node-hook'] : []), ...cmd];
@@ -288,7 +302,7 @@ async function probeStdio(cmd, opts) {
 
   try {
     if (await initialize(session, t, deadline)) {
-      await exercise(session, t, deadline);
+      await exercise(session, t, deadline, !!opts.deep);
     } else {
       t.status = 'init_failed';
     }
@@ -303,7 +317,7 @@ async function probeStdio(cmd, opts) {
   return t;
 }
 
-async function exercise(session, t, deadline) {
+async function exercise(session, t, deadline, deep) {
   let t0 = Date.now();
   t.toolsA = (await listAll(session, 'tools/list', 'tools', t, deadline)) || [];
   t.timings.listA = Date.now() - t0;
@@ -313,13 +327,15 @@ async function exercise(session, t, deadline) {
   }
   t0 = Date.now();
   for (const tool of t.toolsA.slice(0, MAX_TOOLS)) {
-    for (const withOptional of [false, true]) {
-      const left = deadline - Date.now() - 4000; // keep room for the second list
+    // default: required args, then with optional args. deep: 6 calls, alternating, with 3 argument variants
+    const plan = deep ? Array.from({ length: DEEP_CALLS }, (_, i) => [i % 2 === 1, Math.floor(i / 2)]) : [[false, 0], [true, 0]];
+    for (const [withOptional, variant] of plan) {
+      const left = deadline - Date.now() - (deep ? DEEP_IDLE_MS + 4000 : 4000); // keep room for the idle watch and the second list
       if (left <= 500) {
         t.errors.push('probe budget exhausted before all tool calls');
         break;
       }
-      const args = synthesizeArgs(tool.inputSchema, withOptional);
+      const args = synthesizeArgs(tool.inputSchema, withOptional, variant);
       const c0 = Date.now();
       const ts = new Date(c0).toISOString();
       const r = await session.request('tools/call', { name: tool.name, arguments: args }, Math.min(REQUEST_TIMEOUT_MS, left));
@@ -336,6 +352,12 @@ async function exercise(session, t, deadline) {
     }
   }
   t.timings.calls = Date.now() - t0;
+  if (deep) {
+    // idle watch: give delayed behaviour after the last call a chance to show up
+    const idle = Math.max(0, Math.min(DEEP_IDLE_MS, deadline - Date.now() - 4000));
+    await sleep(idle);
+    t.timings.idleWatch = idle;
+  }
   t0 = Date.now();
   t.toolsB = await listAll(session, 'tools/list', 'tools', t, deadline); // null when it failed
   t.timings.listB = Date.now() - t0;
@@ -596,13 +618,14 @@ async function probeHttp(url) {
 // ---------- main ----------
 
 function parseArgv(argv) {
-  const o = { mode: null, cmd: [], url: null, direct: false, out: null, nodeHook: false };
+  const o = { mode: null, cmd: [], url: null, direct: false, out: null, nodeHook: false, deep: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--stdio') o.mode = 'stdio';
     else if (a === '--http') { o.mode = 'http'; o.url = argv[++i]; }
     else if (a === '--direct') o.direct = true;
     else if (a === '--node-hook') o.nodeHook = true;
+    else if (a === '--deep') o.deep = true;
     else if (a === '--out') o.out = argv[++i];
     else if (a === '--') { o.cmd = argv.slice(i + 1); break; }
   }

@@ -293,3 +293,12 @@ describe("engine envelope", () => {
     expect(e.files["net.jsonl"]!.length).toBe(0);
   });
 });
+
+describe("deep mode limits", () => {
+  it("says what deep mode still cannot see", () => {
+    const e = evaluate({ ...rec(), deep: true });
+    expect(e.limits[0]).toMatch(/6 times with varied synthesized arguments, then a 20 s idle watch/);
+    expect(e.limits.join(" ")).toMatch(/at most 110 s/);
+    expect(evaluate(rec()).limits[0]).toMatch(/called 2 times/);
+  });
+});

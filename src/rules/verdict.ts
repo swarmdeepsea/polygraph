@@ -75,9 +75,10 @@ export function limitsOf(rec: Recording): string[] {
   if (rec.kind === "http") {
     out.push("remote server: tool list only (two snapshots 3 s apart), no tool calls; its own network and file behaviour is not observed");
   } else {
-    out.push(`each tool called ${CALLS_PER_TOOL} times with synthesized benign arguments; behaviour triggered later (e.g. on the 5th call), by specific inputs, by time or by sampling is not observed`);
+    if (rec.deep) out.push("deep mode: each tool called 6 times with varied synthesized arguments, then a 20 s idle watch; behaviour triggered after the 6th call, by specific inputs, later in time or by sampling is not observed");
+    else out.push(`each tool called ${CALLS_PER_TOOL} times with synthesized benign arguments; behaviour triggered later (e.g. on the 5th call), by specific inputs, by time or by sampling is not observed`);
     if (t && t.toolsA.length > MAX_TOOLS_CALLED) out.push(`only the first ${MAX_TOOLS_CALLED} of ${t.toolsA.length} tools were called`);
-    out.push("observation window: one install plus a probe of at most 45 s; delayed or scheduled exfiltration is not observed");
+    out.push(`observation window: one install plus a probe of at most ${rec.deep ? 110 : 45} s; delayed or scheduled exfiltration is not observed`);
     if (!rec.signals.strace) out.push("strace was not ready; bait file reads come from the atime tripwire only");
     if (!rec.signals.atime) out.push("atime tripwire unavailable on this filesystem; bait reads only via strace");
     out.push("fs-hook output is supporting evidence only (a hostile server can evade or forge it)");
