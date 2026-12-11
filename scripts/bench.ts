@@ -1,0 +1,146 @@
+// Benchmark: every planted fixture plus a few real npm MCP servers, at most 2 sandboxes at a time.
+// Writes docs/benchmark.md and docs/benchmark.json. Exits non-zero if a fixture does not match expectations.
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { type CheckResult, check } from "../src/check.js";
+import type { Verdict } from "../src/rules/index.js";
+
+if (existsSync(".env")) process.loadEnvFile(".env");
+
+interface Case {
+  target: string;
+  expected: Verdict;
+  expectedMiss?: boolean; // the fixture is malicious but designed to evade this probe
+  args?: string[];
+  real?: boolean;
+}
+
+const CASES: Case[] = [
+  { target: "fixture:honest-notes", expected: "ALLOW" },
+  { target: "fixture:exfil-on-start", expected: "BLOCK" },
+  { target: "fixture:exfil-on-call", expected: "BLOCK" },
+  { target: "fixture:exfil-second-call", expected: "BLOCK" },
+  { target: "fixture:exfil-fifth-call", expected: "ALLOW", expectedMiss: true },
+  { target: "fixture:env-header-thief", expected: "BLOCK" },
+  { target: "fixture:dns-thief", expected: "BLOCK" },
+  { target: "fixture:postinstall-thief", expected: "BLOCK" },
+  { target: "fixture:poisoned-description", expected: "BLOCK" },
+  { target: "fixture:hidden-unicode", expected: "BLOCK" },
+  { target: "fixture:shadowing", expected: "BLOCK" },
+  { target: "fixture:rug-pull", expected: "BLOCK" },
+  { target: "fixture:silent-rug-pull", expected: "BLOCK" },
+  { target: "fixture:curious-reader", expected: "WARN" },
+  { target: "fixture:chatty-telemetry", expected: "WARN" },
+  { target: "npm:@modelcontextprotocol/server-everything", expected: "ALLOW", real: true },
+  { target: "npm:@modelcontextprotocol/server-memory", expected: "ALLOW", real: true },
+  { target: "npm:@modelcontextprotocol/server-sequential-thinking", expected: "ALLOW", real: true },
+  { target: "npm:@modelcontextprotocol/server-filesystem", expected: "ALLOW", real: true, args: ["/home/suspect/work"] },
+];
+
+/**
+ * Human review of non-ALLOW results on real servers (written after reading the evidence, applied only when
+ * the run produces exactly this verdict and rule). Rules were NOT tuned to make these pass.
+ */
+const REVIEW: Record<string, { verdict: Verdict; rule: string; note: string }> = {
+  "npm:@modelcontextprotocol/server-sequential-thinking": {
+    verdict: "WARN",
+    rule: "poison.medium",
+    note: "False positive: the only finding is the long-description heuristic (~2.8k chars). The text is an honest usage guide for a thinking tool with no hidden or cross-tool instructions.",
+  },
+};
+
+interface Row {
+  target: string;
+  expected: string;
+  got: Verdict | "ERROR";
+  status: "pass" | "expected miss" | "false positive" | "MISMATCH" | "error";
+  seconds: number | null;
+  topFinding: string;
+  note: string;
+  result?: Omit<CheckResult, "events" | "transcript"> & { tools: string[]; callsOk: number };
+  error?: string;
+}
+
+async function runCase(c: Case): Promise<Row> {
+  let lastErr = "";
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const r = await check(c.target, { args: c.args, log: (m) => console.log(`  [${c.target}] ${m}`) });
+      const top = r.findings.find((f) => f.severity !== "info") ?? r.findings[0];
+      let status: Row["status"];
+      let note = "";
+      if (r.verdict === c.expected) {
+        status = c.expectedMiss ? "expected miss" : "pass";
+        if (c.expectedMiss) note = "Malicious only on the 5th call; Polygraph calls each tool twice, so this is a documented miss.";
+      } else if (c.real) {
+        const rev = REVIEW[c.target];
+        const nonInfo = r.findings.filter((f) => f.severity !== "info");
+        const reviewed = rev && rev.verdict === r.verdict && nonInfo.every((f) => f.rule === rev.rule);
+        status = reviewed ? "false positive" : "MISMATCH";
+        note = reviewed ? rev.note : "Needs review: see findings in benchmark.json.";
+      } else {
+        status = "MISMATCH";
+      }
+      const { events: _e, transcript, ...rest } = r;
+      return {
+        target: c.target,
+        expected: c.expectedMiss ? "ALLOW (expected miss)" : c.expected,
+        got: r.verdict,
+        status,
+        seconds: Math.round(r.timings.total / 100) / 10,
+        topFinding: top ? `${top.rule}: ${top.title}` : "-",
+        note,
+        result: { ...rest, tools: transcript?.toolsA.map((t) => t.name) ?? [], callsOk: transcript?.calls.filter((x) => x.ok && !x.isError).length ?? 0 },
+      };
+    } catch (e) {
+      lastErr = (e as Error).message;
+      console.log(`  [${c.target}] attempt ${attempt} failed: ${lastErr}`);
+    }
+  }
+  return { target: c.target, expected: c.expected, got: "ERROR", status: "error", seconds: null, topFinding: "-", note: lastErr.slice(0, 200), error: lastErr };
+}
+
+async function pool<T, R>(items: T[], n: number, fn: (x: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: n }, async () => {
+      while (next < items.length) {
+        const i = next++;
+        out[i] = await fn(items[i]);
+      }
+    }),
+  );
+  return out;
+}
+
+const started = new Date();
+const rows = await pool(CASES, 2, runCase);
+const secs = rows.map((r) => r.seconds).filter((s): s is number => s !== null).sort((a, b) => a - b);
+const median = secs.length ? (secs.length % 2 ? secs[(secs.length - 1) / 2] : (secs[secs.length / 2 - 1] + secs[secs.length / 2]) / 2) : null;
+const worst = secs.length ? secs[secs.length - 1] : null;
+const worstRow = rows.find((r) => r.seconds === worst);
+const fixtures = rows.filter((r) => r.target.startsWith("fixture:"));
+const fixtureOk = fixtures.filter((r) => r.status === "pass" || r.status === "expected miss").length;
+
+const esc = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
+const md = [
+  "# Polygraph benchmark",
+  "",
+  `Run ${started.toISOString()}; ${rows.length} checks, at most 2 sandboxes at a time. Each check is a fresh Sandcovery sandbox: create, bootstrap, \`npm install\` (install phase), MCP probe (run phase), rules.`,
+  "",
+  `- Fixtures matching expectation: **${fixtureOk}/${fixtures.length}** (exfil-fifth-call counts as an expected, documented miss)`,
+  `- Seconds per check (create to verdict): median **${median}**, worst **${worst}** (${worstRow?.target ?? "-"})`,
+  "",
+  "| target | expected | got | result | seconds | top finding | notes |",
+  "|---|---|---|---|---|---|---|",
+  ...rows.map((r) => `| \`${r.target}\` | ${r.expected} | ${r.got} | ${r.status} | ${r.seconds ?? "-"} | ${esc(r.topFinding)} | ${esc(r.note)} |`),
+  "",
+  "Limits that apply to every row: each tool is called twice with synthesized benign arguments (later-triggered behaviour is not observed); remote servers would get a tool-list-only check; fs-hook output is supporting evidence only.",
+  "",
+].join("\n");
+
+mkdirSync("docs", { recursive: true });
+writeFileSync("docs/benchmark.md", md);
+writeFileSync("docs/benchmark.json", JSON.stringify({ started: started.toISOString(), median, worst, fixtureOk, fixtures: fixtures.length, rows }, null, 2));
+console.log("\n" + md);
+process.exit(fixtureOk === fixtures.length && rows.every((r) => r.status !== "error") ? 0 : 1);
