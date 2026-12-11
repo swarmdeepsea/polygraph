@@ -3,7 +3,7 @@
 //   15 remote endpoints (unique hosts)                -> tool-list test only (initialize + tools/list twice), from a sandbox
 // Publishing rule: committed files name only ALLOW servers. WARN/BLOCK/UNKNOWN/unreachable rows are anonymized
 // (npm-server-N / remote-N) with rule names only; full names and evidence go to docs/private/ (git-ignored).
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { type CheckResult, check, checkOnSandbox, parseTarget } from "../src/check.js";
 import { wellknownSurfaceHash } from "../src/rules/index.js";
 import { type Sandbox, withSandbox } from "../src/sandcovery.js";
@@ -57,6 +57,34 @@ function rowFrom(id: string, kind: Row["kind"], handle: string, r: CheckResult, 
   };
 }
 
+const RENDER_ONLY = process.argv.includes("--render");
+type Summary = ReturnType<typeof summarize>;
+let rows: Row[] = [];
+let summary: Summary;
+if (RENDER_ONLY) {
+  // rebuild the public files from the private full results without re-running anything
+  const saved = JSON.parse(readFileSync("docs/private/benchmark-wellknown-full.json", "utf8"));
+  rows = saved.rows;
+  const o = saved.summary;
+  summary = {
+    ...summarize({ rows, started: new Date(o.started), tried: o.remoteTried, authRequired: o.authRequiredSkipped, unreachable: o.unreachableOrFailed, sandboxes: o.sandboxesCreated }),
+    finished: o.finished,
+    wellknownRequests: o.wellknownRequests,
+  };
+} else {
+  ({ rows, summary } = await runBench());
+}
+
+function count<T extends string>(xs: T[]) {
+  return xs.reduce<Record<string, number>>((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {});
+}
+function median(xs: number[]) {
+  const s = [...xs].sort((a, b) => a - b);
+  const m = s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null;
+  return m === null ? null : Math.round(m * 10) / 10;
+}
+
+async function runBench(): Promise<{ rows: Row[]; summary: Summary }> {
 // ---------- 1. candidates ----------
 const hits: Array<WkSearchHit & { q: string; rank: number }> = [];
 for (const q of QUERIES) {
@@ -147,13 +175,18 @@ await Promise.all([0, 1].map(async () => {
 rows.sort((a, b) => (a.kind === b.kind ? Number(a.id.split("-").pop()) - Number(b.id.split("-").pop()) : a.kind === "npm" ? -1 : 1));
 
 // ---------- 4. aggregate ----------
-const count = <T extends string>(xs: T[]) => xs.reduce<Record<string, number>>((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {});
-const median = (xs: number[]) => {
-  const s = [...xs].sort((a, b) => a - b);
-  return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null;
-};
-const secs = (k: Row["kind"]) => rows.filter((r) => r.kind === k && r.seconds !== null).map((r) => r.seconds!);
-const summary = {
+const summary = summarize({ rows, started, tried, authRequired, unreachable, sandboxes });
+return { rows, summary };
+}
+
+function summarize(o: { rows: Row[]; started: Date; tried: number; authRequired: number; unreachable: number; sandboxes: number }) {
+  const { rows, started, tried, authRequired, unreachable, sandboxes } = o;
+  const secs = (k: Row["kind"]) => rows.filter((r) => r.kind === k && r.seconds !== null).map((r) => r.seconds!);
+  const patterns: Record<string, number> = {};
+  for (const r of rows) for (const f of ((r.full as { findings?: Array<{ rule: string; evidence: Array<{ pattern?: string }> }> })?.findings ?? [])) {
+    if (f.rule === "poison.medium") for (const e of f.evidence) patterns[(e.pattern ?? "?").split(" ")[0]] = (patterns[(e.pattern ?? "?").split(" ")[0]] ?? 0) + 1;
+  }
+  return {
   started: started.toISOString(),
   finished: new Date().toISOString(),
   tested: { npm: rows.filter((r) => r.kind === "npm").length, remote: rows.filter((r) => r.kind === "remote").length },
@@ -171,7 +204,10 @@ const summary = {
   hashRecipe: { reproduced: rows.filter((r) => r.hashRecipeOk === true).length, failed: rows.filter((r) => r.hashRecipeOk === false).length },
   sandboxesCreated: sandboxes,
   wellknownRequests: wk.requests,
-};
+  remoteLostToSandboxErrors: Math.max(0, tried - authRequired - rows.filter((r) => r.kind === "remote").length),
+  poisonMediumPatterns: patterns,
+  };
+}
 
 const publicRow = (r: Row) => {
   const named = r.verdict === "ALLOW";
@@ -185,7 +221,7 @@ const publicRow = (r: Row) => {
 };
 
 mkdirSync("docs/private", { recursive: true });
-writeFileSync("docs/private/benchmark-wellknown-full.json", JSON.stringify({ summary, rows }, null, 2));
+if (!RENDER_ONLY) writeFileSync("docs/private/benchmark-wellknown-full.json", JSON.stringify({ summary, rows }, null, 2));
 writeFileSync("docs/benchmark-wellknown.json", JSON.stringify({ summary, rows: rows.map(publicRow) }, null, 2));
 
 const fmt = (o: Record<string, number>) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ") || "none";
@@ -194,13 +230,17 @@ const md = [
   "",
   `Run ${summary.started} to ${summary.finished}. Servers picked automatically from Wellknown search (\`protocol=mcp&status=live\`) for: ${QUERIES.join(", ")}.`,
   "",
-  `- Tested: **${summary.tested.npm} npm packages** (full sandbox: install, run, every tool called twice) and **${summary.tested.remote} remote endpoints** (initialize + tools/list twice, no tool calls). ${tried} remote candidates tried; ${authRequired} skipped as auth-required; ${unreachable} unreachable or failed.`,
+  `- Tested: **${summary.tested.npm} npm packages** (full sandbox: install, run, every tool called twice) and **${summary.tested.remote} remote endpoints** (initialize + tools/list twice, no tool calls). ${summary.remoteTried} remote candidates tried; ${summary.authRequiredSkipped} skipped as auth-required; ${summary.unreachableOrFailed} unreachable.`,
   `- Verdicts: ${fmt(summary.byVerdict)}`,
   `- Findings by rule (servers with at least one): ${fmt(summary.byRule)}`,
   `- Median seconds: npm ${summary.medianSeconds.npm} (create to verdict), remote ${summary.medianSeconds.remote} (per probe in a shared sandbox)`,
   `- Live tool surface vs Wellknown's last observation: ${summary.wellknownSurface.matched} matched, ${summary.wellknownSurface.drifted} drifted, ${summary.wellknownSurface.noComparison} not comparable (no observation on one side)`,
   `- Wellknown hash recipe re-checked on every fetched surface: ${summary.hashRecipe.reproduced} reproduced, ${summary.hashRecipe.failed} failed (see research/wellknown-hash.md)`,
-  `- Cost: ${sandboxes} sandboxes, ${summary.wellknownRequests} Wellknown requests`,
+  `- Cost: ${summary.sandboxesCreated} sandboxes, ${summary.wellknownRequests} Wellknown requests${summary.remoteLostToSandboxErrors ? `; ${summary.remoteLostToSandboxErrors} remote candidate(s) lost to a sandbox/API timeout (no result recorded)` : ""}`,
+  "",
+  "## What drove the warnings",
+  "",
+  `${summary.byRule.leak ? `${summary.byRule.leak} server(s) leaked a bait canary (see the BLOCK rows).` : "No bait canary left any of these servers."} ${summary.byVerdict.BLOCK ? `${summary.byVerdict.BLOCK} server(s) were blocked.` : "Nothing was blocked."} The warnings come from: undeclared outbound data (${summary.byRule.outbound ?? 0} servers; API-backed servers sending the synthesized query to their own vendor API, expected behaviour that the rule still surfaces), the poison.medium heuristics (${summary.byRule["poison.medium"] ?? 0} servers; pattern hits: ${fmt(summary.poisonMediumPatterns ?? {})}; long honest descriptions and tools that mention API keys or tokens, so mostly false positives of these two heuristics), failed MCP handshakes (probe ${summary.byRule.probe ?? 0}; servers that need credentials or arguments to start, so their tools were not inspected), and Wellknown history (wk.churn ${summary.byRule["wk.churn"] ?? 0}, wk.drift ${summary.byRule["wk.drift"] ?? 0}, wk.ownership ${summary.byRule["wk.ownership"] ?? 0}).`,
   "",
   "Publishing rule: only ALLOW servers are named. Rows with WARN, BLOCK, UNKNOWN or errors are anonymized and list rule names only; an automated scan is not an accusation. Drift is often an ordinary new release.",
   "",

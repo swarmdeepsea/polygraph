@@ -26,6 +26,8 @@ Exact match of `current.hash` on every server tested (`scripts/wk-hash-verify.ts
 
 6 of 6 servers match with the recipe above (the "omit" variant). For two servers, variants that write missing fields as `null` or `""` also matched because those tools define all six fields; only the omit variant matched all six.
 
-Polygraph therefore compares its own live `tools/list` with Wellknown's last observation by hash equality first (`wk.drift` in `src/rules/wellknown.ts`), and computes the field diff only when the hashes differ. The Wellknown benchmark re-checks the recipe on every server it fetches; see `docs/benchmark-wellknown.md`.
+Polygraph therefore compares its own live `tools/list` with Wellknown's last observation by hash equality first (`wk.drift` in `src/rules/wellknown.ts`), and computes the field diff only when the hashes differ.
+
+Second check: the live-index benchmark (`npm run bench:wk`, 11 Dec 2026) re-ran the recipe on every server whose record had an observed surface: **21 of 21 reproduced, 0 failed** (`hashRecipe` in `docs/benchmark-wellknown.json`). In the same run, 15 servers' live `tools/list` (fetched by Polygraph from inside a sandbox) hashed to exactly Wellknown's observed hash, so the recipe also holds for surfaces Polygraph observes itself, not only for Wellknown's own copy.
 
 Polygraph's own `toolSurfaceHash()` (one sha256 over a name-sorted array of canonical tools) is a different recipe, used for its rug-pull pinning. Both are order-independent.
