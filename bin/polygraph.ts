@@ -2,6 +2,9 @@
 //   npm run check -- <target> [--json] [--arg <value>]...
 //   target: fixture:<name> | npm:<package>[@version] | https://...
 import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { runGate } from "../src/gate.js";
 import { type CheckResult, check } from "../src/check.js";
 import type { Finding } from "../src/rules/index.js";
 
@@ -40,8 +43,41 @@ export function formatResult(r: CheckResult): string {
   return out.join("\n");
 }
 
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+function loadEnv() {
+  // MCP clients start the gate from any directory: read the repo's .env, never the client's cwd
+  const p = join(ROOT, ".env");
+  if (existsSync(p)) process.loadEnvFile(p);
+}
+
+/** polygraph gate [--allow-warn] [--pin-only] [--no-cache] [--target <spec>] -- <server command...> */
+async function gateMain(argv: string[]) {
+  const sep = argv.indexOf("--");
+  const opts = sep >= 0 ? argv.slice(0, sep) : [];
+  const cmd = sep >= 0 ? argv.slice(sep + 1) : argv;
+  if (!cmd.length) {
+    console.error("usage: npm run gate -- [--allow-warn] [--pin-only] [--no-cache] [--target <spec>] -- <server command...>");
+    process.exit(2);
+  }
+  const ti = opts.indexOf("--target");
+  loadEnv();
+  const log = (m: string) => process.stderr.write(`[polygraph-gate] ${m}\n`);
+  const { child } = await runGate({
+    cmd,
+    target: ti >= 0 ? opts[ti + 1] : undefined,
+    allowWarn: opts.includes("--allow-warn"),
+    pinOnly: opts.includes("--pin-only"),
+    noCache: opts.includes("--no-cache"),
+    check: (t) => check(t, { log: (m) => log(m) }),
+    log,
+  });
+  if (child) child.on("exit", (code) => process.exit(code ?? 0));
+  else process.stdin.on("end", () => process.exit(0));
+}
+
 async function main() {
   const argv = process.argv.slice(2);
+  if (argv[0] === "gate") return gateMain(argv.slice(1));
   if (argv[0] === "check") argv.shift();
   const json = argv.includes("--json");
   const args: string[] = [];
@@ -55,7 +91,7 @@ async function main() {
     console.error("usage: npm run check -- <fixture:<name> | npm:<package>[@version] | wk:<handle> | https://...> [--json] [--arg <value>]...");
     process.exit(2);
   }
-  if (existsSync(".env")) process.loadEnvFile(".env");
+  loadEnv();
   const log = json ? () => {} : (m: string) => console.error(`  . ${m}`);
   const r = await check(target, { args, log });
   console.log(json ? JSON.stringify(r, null, 2) : formatResult(r));

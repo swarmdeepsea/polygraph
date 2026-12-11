@@ -13,7 +13,8 @@
     "test": "vitest run",
     "smoke": "tsx scripts/smoke.ts",
     "check": "tsx bin/polygraph.ts check",
-    "bench": "tsx scripts/bench.ts"
+    "bench": "tsx scripts/bench.ts",
+    "gate": "tsx bin/polygraph.ts gate"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
