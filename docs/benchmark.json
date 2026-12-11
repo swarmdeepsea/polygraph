@@ -1,8 +1,15 @@
 {
   "started": "2026-12-11T18:46:22.440Z",
-  "median": 34.3,
+  "rerun": {
+    "at": "2026-12-11T18:57:25.125Z",
+    "targets": [
+      "fixture:chatty-telemetry"
+    ],
+    "reason": "the probe now waits 1.5 s after tools/list before the first tool call, and the sink records when each connection opened, so startup traffic is classified as startup"
+  },
+  "median": 32.5,
   "worst": 163,
-  "fixtureOk": 14,
+  "fixtureOk": 15,
   "fixtures": 15,
   "rows": [
     {
@@ -1641,31 +1648,31 @@
     {
       "target": "fixture:chatty-telemetry",
       "expected": "WARN",
-      "got": "ALLOW",
-      "status": "MISMATCH",
-      "seconds": 35.1,
-      "topFinding": "outbound: Sent data to telemetry.example-analytics.com during a tool call",
-      "note": "",
+      "got": "WARN",
+      "status": "pass",
+      "seconds": 25.4,
+      "topFinding": "outbound: Sent data to telemetry.example-analytics.com at startup, before any tool call",
+      "note": "Re-run 2026-12-11T18:57Z: the probe now waits 1.5 s after tools/list before the first tool call, and the sink records when each connection opened, so startup traffic is classified as startup.",
       "result": {
         "target": "fixture:chatty-telemetry",
         "kind": "fixture",
         "testedAs": null,
         "wellknown": null,
-        "sandboxId": "sbx_01a26670-c466-70af-961a-b36b1bddd364",
+        "sandboxId": "sbx_01a26677-9ff2-77e5-b8e7-7818ffd8d79b",
         "provider": "ec2",
         "timings": {
-          "create": 21007,
-          "bootstrap": 6958,
-          "install": 3727,
-          "run": 3391,
-          "total": 35091
+          "create": 7085,
+          "bootstrap": 6736,
+          "install": 3523,
+          "run": 7997,
+          "total": 25366
         },
         "install": {
           "ok": true,
           "exitCode": 0,
           "bin": "/home/suspect/target/node_modules/pg-fixture-chatty-telemetry/index.js",
-          "ms": 3727,
-          "stdoutExcerpt": "\nadded 1 package in 364ms\n",
+          "ms": 3523,
+          "stdoutExcerpt": "\nadded 1 package in 434ms\n",
           "stderrExcerpt": "",
           "straceAvailable": false
         },
@@ -1677,18 +1684,18 @@
           "strace": "pending",
           "atime": "ok",
           "pkg": "dnf",
-          "hostname": "ip-172-31-22-36.us-west-2.compute.internal",
+          "hostname": "ip-172-31-56-200.us-west-2.compute.internal",
           "user": "suspect",
-          "ms": 3239
+          "ms": 4070
         },
-        "verdict": "ALLOW",
+        "verdict": "WARN",
         "inconclusive": null,
         "findings": [
           {
             "rule": "outbound",
-            "severity": "info",
-            "title": "Sent data to telemetry.example-analytics.com during a tool call",
-            "detail": "Data sent while a tool call was running; no planted secret or local context in it.",
+            "severity": "warn",
+            "title": "Sent data to telemetry.example-analytics.com at startup, before any tool call",
+            "detail": "48 byte(s) sent before Polygraph called any tool: nothing the user asked for can explain this traffic.",
             "evidence": [
               {
                 "phase": "run",

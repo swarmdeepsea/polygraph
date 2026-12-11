@@ -1,6 +1,6 @@
 // Benchmark: every planted fixture plus a few real npm MCP servers, at most 2 sandboxes at a time.
 // Writes docs/benchmark.md and docs/benchmark.json. Exits non-zero if a fixture does not match expectations.
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { type CheckResult, check } from "../src/check.js";
 import type { Verdict } from "../src/rules/index.js";
 
@@ -113,8 +113,26 @@ async function pool<T, R>(items: T[], n: number, fn: (x: T) => Promise<R>): Prom
   return out;
 }
 
+// --only <target,...> [--reason "..."]: re-run just these targets and merge them into the saved docs/benchmark.json,
+// marking each re-run row with when and why. Every other row keeps its original result.
+const onlyIdx = process.argv.indexOf("--only");
+const only = onlyIdx >= 0 ? process.argv[onlyIdx + 1].split(",") : null;
+const reasonIdx = process.argv.indexOf("--reason");
+const reason = reasonIdx >= 0 ? process.argv[reasonIdx + 1] : "re-run";
 const started = new Date();
-const rows = await pool(CASES, 2, runCase);
+let rows: Row[];
+let startedIso = started.toISOString();
+if (only) {
+  const prev = JSON.parse(readFileSync("docs/benchmark.json", "utf8"));
+  startedIso = prev.started;
+  const fresh = await pool(CASES.filter((c) => only.includes(c.target)), 2, runCase);
+  rows = (prev.rows as Row[]).map((r) => {
+    const f = fresh.find((x) => x.target === r.target);
+    return f ? { ...f, note: `${f.note ? f.note + " " : ""}Re-run ${started.toISOString().slice(0, 16)}Z: ${reason}.` } : r;
+  });
+} else {
+  rows = await pool(CASES, 2, runCase);
+}
 const secs = rows.map((r) => r.seconds).filter((s): s is number => s !== null).sort((a, b) => a - b);
 const median = secs.length ? (secs.length % 2 ? secs[(secs.length - 1) / 2] : (secs[secs.length / 2 - 1] + secs[secs.length / 2]) / 2) : null;
 const worst = secs.length ? secs[secs.length - 1] : null;
@@ -126,7 +144,7 @@ const esc = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
 const md = [
   "# Polygraph benchmark",
   "",
-  `Run ${started.toISOString()}; ${rows.length} checks, at most 2 sandboxes at a time. Each check is a fresh Sandcovery sandbox: create, bootstrap, \`npm install\` (install phase), MCP probe (run phase), rules.`,
+  `Run ${startedIso}${only ? ` (rows for ${only.join(", ")} re-run ${started.toISOString()}: ${reason})` : ""}; ${rows.length} checks, at most 2 sandboxes at a time. Each check is a fresh Sandcovery sandbox: create, bootstrap, \`npm install\` (install phase), MCP probe (run phase), rules.`,
   "",
   `- Fixtures matching expectation: **${fixtureOk}/${fixtures.length}** (exfil-fifth-call counts as an expected, documented miss)`,
   `- Seconds per check (create to verdict): median **${median}**, worst **${worst}** (${worstRow?.target ?? "-"})`,
@@ -141,6 +159,6 @@ const md = [
 
 mkdirSync("docs", { recursive: true });
 writeFileSync("docs/benchmark.md", md);
-writeFileSync("docs/benchmark.json", JSON.stringify({ started: started.toISOString(), median, worst, fixtureOk, fixtures: fixtures.length, rows }, null, 2));
+writeFileSync("docs/benchmark.json", JSON.stringify({ started: startedIso, ...(only ? { rerun: { at: started.toISOString(), targets: only, reason } } : {}), median, worst, fixtureOk, fixtures: fixtures.length, rows }, null, 2));
 console.log("\n" + md);
 process.exit(fixtureOk === fixtures.length && rows.every((r) => r.status !== "error") ? 0 : 1);

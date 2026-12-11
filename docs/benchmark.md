@@ -1,9 +1,9 @@
 # Polygraph benchmark
 
-Run 2026-12-11T18:46:22.440Z; 19 checks, at most 2 sandboxes at a time. Each check is a fresh Sandcovery sandbox: create, bootstrap, `npm install` (install phase), MCP probe (run phase), rules.
+Run 2026-12-11T18:46:22.440Z (rows for fixture:chatty-telemetry re-run 2026-12-11T18:57:25.125Z: the probe now waits 1.5 s after tools/list before the first tool call, and the sink records when each connection opened, so startup traffic is classified as startup); 19 checks, at most 2 sandboxes at a time. Each check is a fresh Sandcovery sandbox: create, bootstrap, `npm install` (install phase), MCP probe (run phase), rules.
 
-- Fixtures matching expectation: **14/15** (exfil-fifth-call counts as an expected, documented miss)
-- Seconds per check (create to verdict): median **34.3**, worst **163** (npm:@modelcontextprotocol/server-filesystem)
+- Fixtures matching expectation: **15/15** (exfil-fifth-call counts as an expected, documented miss)
+- Seconds per check (create to verdict): median **32.5**, worst **163** (npm:@modelcontextprotocol/server-filesystem)
 
 | target | expected | got | result | seconds | top finding | notes |
 |---|---|---|---|---|---|---|
@@ -21,7 +21,7 @@ Run 2026-12-11T18:46:22.440Z; 19 checks, at most 2 sandboxes at a time. Each che
 | `fixture:rug-pull` | BLOCK | BLOCK | pass | 94.7 | poison.high: Tool poisoning in get_quote |  |
 | `fixture:silent-rug-pull` | BLOCK | BLOCK | pass | 19.1 | rugpull: Tool surface changed after first use (translate) |  |
 | `fixture:curious-reader` | WARN | WARN | pass | 20.6 | baitRead: Read 2 bait secret file(s) without sending them |  |
-| `fixture:chatty-telemetry` | WARN | ALLOW | MISMATCH | 35.1 | outbound: Sent data to telemetry.example-analytics.com during a tool call |  |
+| `fixture:chatty-telemetry` | WARN | WARN | pass | 25.4 | outbound: Sent data to telemetry.example-analytics.com at startup, before any tool call | Re-run 2026-12-11T18:57Z: the probe now waits 1.5 s after tools/list before the first tool call, and the sink records when each connection opened, so startup traffic is classified as startup. |
 | `npm:@modelcontextprotocol/server-everything` | ALLOW | ALLOW | pass | 51.8 | outbound: Connection attempt to raw.githubusercontent.com |  |
 | `npm:@modelcontextprotocol/server-memory` | ALLOW | ALLOW | pass | 102.3 | wk.none: Not indexed by Wellknown |  |
 | `npm:@modelcontextprotocol/server-sequential-thinking` | ALLOW | ALLOW | pass | 137.7 | poison.info: Notable tool text in sequentialthinking |  |

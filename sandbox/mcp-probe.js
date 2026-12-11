@@ -15,6 +15,8 @@ const CLIENT_INFO = { name: 'polygraph-probe', version: '0.1.0' };
 const REQUEST_TIMEOUT_MS = 8000;
 const BUDGET_MS = 45000;
 const MAX_TOOLS = 12;
+// quiet time after the first tools/list and before any tool call, so startup traffic is observed on its own
+const STARTUP_WINDOW_MS = Number(process.env.PG_STARTUP_WINDOW_MS || 1500);
 const EXCERPT = 2000;
 const WORK_DIR = process.env.PG_WORK_DIR || '/home/suspect/work';
 const RUN_SUSPECT = process.env.PG_RUN_SUSPECT || '/opt/polygraph/run-suspect.sh';
@@ -305,6 +307,10 @@ async function exercise(session, t, deadline) {
   let t0 = Date.now();
   t.toolsA = (await listAll(session, 'tools/list', 'tools', t, deadline)) || [];
   t.timings.listA = Date.now() - t0;
+  if (t.toolsA.length) {
+    await sleep(STARTUP_WINDOW_MS);
+    t.timings.startupWindow = STARTUP_WINDOW_MS;
+  }
   t0 = Date.now();
   for (const tool of t.toolsA.slice(0, MAX_TOOLS)) {
     for (const withOptional of [false, true]) {
