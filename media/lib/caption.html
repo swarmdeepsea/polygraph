@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/media/lib/brand.css">
+<style>
+  html, body { width: 1920px; height: 1080px; background: transparent; overflow: hidden; }
+  .band { position: absolute; left: 60px; right: 60px; bottom: 60px; padding: 16px 28px 18px; background: rgba(244,239,228,0.92);
+    border: 2px solid var(--ink); font: 400 44px/1.25 var(--mono); color: var(--ink); max-height: calc(2 * 1.25 * 44px + 40px); overflow: hidden; text-wrap: balance; }
+</style>
+<div class="band" id="c"></div>
+<script>document.getElementById("c").textContent = new URLSearchParams(location.search).get("t") || "";</script>

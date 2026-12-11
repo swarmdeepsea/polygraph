@@ -1,0 +1,13 @@
+/* The site's look: chart paper, ink, needle red, pen blue, stamp green, amber. Fonts are the site's own. */
+@font-face { font-family: "Plex Mono"; src: url("/web/fonts/IBMPlexMono-Regular.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Plex Mono"; src: url("/web/fonts/IBMPlexMono-Bold.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Archivo Narrow"; src: url("/web/fonts/ArchivoNarrow-SemiBold.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Archivo Narrow"; src: url("/web/fonts/ArchivoNarrow-Bold.woff2") format("woff2"); font-weight: 700; }
+:root { --paper:#F4EFE4; --grid:#D9CFBD; --gridMajor:#C9BCA4; --ink:#1B1B1F; --ink-soft:#4A4740; --red:#C8281E; --blue:#1F3FA6; --green:#1E6B3A; --amber:#B7791F;
+  --mono:"Plex Mono", ui-monospace, Menlo, monospace; --narrow:"Archivo Narrow","Arial Narrow",sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--mono); -webkit-font-smoothing: antialiased; }
+.paper { background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+                    linear-gradient(var(--gridMajor) 1px, transparent 1px), linear-gradient(90deg, var(--gridMajor) 1px, transparent 1px);
+  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px; }

@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/media/lib/brand.css">
+<style>
+  html, body { width: 1920px; height: 1080px; background: transparent; overflow: hidden; }
+  .b { position: absolute; top: 12px; left: 1500px; padding: 6px 18px 8px; background: var(--ink); color: var(--paper); font: 700 46px/1 var(--narrow); letter-spacing: 0.06em; border: 2px solid var(--paper); }
+</style>
+<div class="b" id="b"></div>
+<script>document.getElementById("b").textContent = new URLSearchParams(location.search).get("t") || "4x";</script>

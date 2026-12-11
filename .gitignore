@@ -5,3 +5,6 @@ dist
 docs/private/
 docs/screens/*-full.png
 web/data/
+media/raw/
+media/work/
+media/out/frames/

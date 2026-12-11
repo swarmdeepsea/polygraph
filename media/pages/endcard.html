@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>Polygraph</title><link rel="stylesheet" href="/media/lib/brand.css">
+<style>
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  .card { position: absolute; inset: 60px; border: 3px solid var(--ink); background: rgba(244,239,228,0.86); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 0 120px; gap: 26px; }
+  .word { font: 700 150px/1 var(--narrow); letter-spacing: 0.18em; margin: 0 0 14px; }
+  .url { font: 700 66px/1.1 var(--mono); margin: 0; } .gh { font: 400 44px/1.2 var(--mono); margin: 0; }
+  .built { font: 400 31px/1.3 var(--mono); color: var(--ink-soft); margin: 18px 0 0; border-top: 2px dashed var(--ink-soft); padding-top: 22px; }
+  svg { position: absolute; left: 60px; right: 60px; bottom: 70px; }
+</style>
+<div class="paper" style="position:absolute;inset:0"></div>
+<div class="card">
+  <p class="word">POLYGRAPH</p>
+  <p class="url">polygraph-check.fly.dev</p>
+  <p class="gh">github.com/swarmdeepsea/polygraph</p>
+  <p class="built">Built in 48 hours at Agent Stack 48 · Sandcovery + Wellknown</p>
+</div>
+<svg width="1800" height="110" viewBox="0 0 1800 110" aria-hidden="true">
+  <polyline id="tr" fill="none" stroke="#1F3FA6" stroke-width="3"/>
+</svg>
+<script>
+  // a calm blue trace with one red spike, same pen as the site
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const pts = []; for (let x = 0; x <= 1800; x += 6) { let y = 62 + (rnd() - 0.5) * 7 + Math.sin(x / 70) * 3; if (x > 1380 && x < 1400) y = 62 - (x - 1380) * 2.4; if (x >= 1400 && x < 1430) y = 14 + (x - 1400) * 1.5; pts.push(x + "," + y.toFixed(1)); }
+  document.getElementById("tr").setAttribute("points", pts.join(" "));
+</script>

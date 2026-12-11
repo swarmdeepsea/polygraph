@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>Agent session</title><link rel="stylesheet" href="/media/lib/brand.css">
+<style>
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  .wrap { position: absolute; inset: 70px 90px 230px; border: 3px solid var(--ink); background: #FBF8F1; display: flex; flex-direction: column; }
+  .bar { border-bottom: 3px solid var(--ink); padding: 12px 24px 8px; font: 700 26px/1 var(--narrow); letter-spacing: 0.16em; text-transform: uppercase; display: flex; justify-content: space-between; }
+  .bar span:last-child { color: var(--ink-soft); font-weight: 600; letter-spacing: 0.08em; }
+  pre { margin: 0; padding: 26px 30px; font: 400 23px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; flex: 1; overflow: hidden; }
+  .p { color: var(--blue); font-weight: 700; }
+  .refuse, .block { color: var(--red); font-weight: 700; } .connect, .allow { color: var(--green); font-weight: 700; }
+  .warn { color: var(--amber); font-weight: 700; } .inconclusive { color: #5E5B55; font-weight: 700; } .cur { display: inline-block; width: 0.6em; height: 1.1em; background: var(--ink); vertical-align: text-bottom; animation: bl 1s steps(1) infinite; }
+  @keyframes bl { 50% { opacity: 0; } }
+</style>
+<div class="paper" style="position:absolute;inset:0"></div>
+<div class="wrap"><div class="bar"><span>Agent session</span><span>no human in the loop</span></div><pre id="t"></pre></div>
+<script>
+(async () => {
+  const text = (await (await fetch("/media/assets/demo-agent-stdout.txt")).text()).replace(/\s+$/, "");
+  const prompt = "$ npm run demo:agent\n";
+  const re = /(REFUSE|CONNECT|BLOCK|ALLOW|WARN|INCONCLUSIVE)/g;
+  const segs = [{ c: "p", s: prompt }];
+  let last = 0, m;
+  while ((m = re.exec(text))) { if (m.index > last) segs.push({ c: "", s: text.slice(last, m.index) }); segs.push({ c: m[1].toLowerCase(), s: m[1] }); last = m.index + m[1].length; }
+  segs.push({ c: "", s: text.slice(last) });
+  const total = segs.reduce((n, g) => n + g.s.length, 0);
+  const el = document.getElementById("t");
+  const render = (n) => {
+    el.replaceChildren();
+    let left = n;
+    for (const g of segs) {
+      if (left <= 0) break;
+      const span = document.createElement("span"); span.className = g.c; span.textContent = g.s.slice(0, left); el.append(span); left -= g.s.length;
+    }
+    const cur = document.createElement("span"); cur.className = "cur"; el.append(cur);
+  };
+  render(0);
+  await new Promise((r) => setTimeout(r, 700));
+  // type the command slowly, then stream the output fast (about 6 s for the whole table)
+  let n = 0;
+  for (; n < prompt.length; n++) { render(n + 1); await new Promise((r) => setTimeout(r, 45)); }
+  await new Promise((r) => setTimeout(r, 350));
+  const perTick = Math.max(1, Math.ceil((total - prompt.length) / (6000 / 16)));
+  while (n < total) { n = Math.min(total, n + perTick); render(n); await new Promise((r) => setTimeout(r, 16)); }
+  document.body.dataset.done = "1";
+})();
+</script>
