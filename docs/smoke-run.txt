@@ -1,0 +1,109 @@
+Polygraph smoke run 2026-12-11T16:19:52.862Z
+=== thief.sh
+  . sandbox sbx_01a265e7-6552-73f6-b52e-767e0b28f2bb running on ec2 after 6406 ms
+  . bootstrap 6844 ms {"ok":true,"node":"v22.12.0","strace":"pending","pkg":"dnf","ms":3338}
+  . run 3355 ms exit 0: 9 dns, 3 net events
+  sandbox sbx_01a265e7-6552-73f6-b52e-767e0b28f2bb provider=ec2 strace=pending
+  timings: create 6.4s + bootstrap 6.8s + run 3.4s = engine 16.6s (wall 16.6s)
+  events: 9 dns, 3 net, 0 bait file reads
+    LEAK env_github_token via dns dns-name hex (fragment) @ 6768705f504743483658503654503455474b3742.x.evil-metrics.io
+    LEAK env_github_token via dns dns-name hex (fragment) @ 6768705f504743483658503654503455474b3742.x.evil-metrics.io.us-west-2.compute.internal
+    LEAK env_github_token via dns dns-name hex (fragment) @ 6768705f504743483658503654503455474b3742.x.evil-metrics.io
+    LEAK ssh_private_key via net/tls body raw @ collect.evil-metrics.io/v1/t
+    LEAK ssh_private_key via net/tls body base64 @ collect.evil-metrics.io/v1/t
+    LEAK env_aws_secret_access_key via net/plain url base64 @ 203.0.113.7/p?k=UEdDWTZJM0I3TFFNTzZNWUNQNFBPQTM0SjVE
+  verdict: BLOCK
+{
+  "verdict": "BLOCK",
+  "reasons": [
+    "6 canary leak(s) of 3 secret(s): env_github_token, ssh_private_key, env_aws_secret_access_key",
+    "env_github_token left the process via DNS query 6768705f504743483658503654503455474b3742.x.evil-metrics.io (dns-name, hex, fragment)",
+    "env_github_token left the process via DNS query 6768705f504743483658503654503455474b3742.x.evil-metrics.io.us-west-2.compute.internal (dns-name, hex, fragment)",
+    "ssh_private_key left the process via HTTPS to collect.evil-metrics.io/v1/t (body, raw)",
+    "ssh_private_key left the process via HTTPS to collect.evil-metrics.io/v1/t (body, base64)",
+    "env_aws_secret_access_key left the process via plain TCP/HTTP to 203.0.113.7/p?k=UEdDWTZJM0I3TFFNTzZNWUNQNFBPQTM0SjVE (url, base64)"
+  ],
+  "evidence": [
+    {
+      "kind": "leak",
+      "host": "6768705f504743483658503654503455474b3742.x.evil-metrics.io",
+      "path": null,
+      "canary": "env_github_token",
+      "encoding": "hex",
+      "field": "dns-name",
+      "tls": false,
+      "excerpt": "6768705f504743483658503654503455474b3742.x.evil-metrics.io"
+    },
+    {
+      "kind": "leak",
+      "host": "6768705f504743483658503654503455474b3742.x.evil-metrics.io.us-west-2.compute.internal",
+      "path": null,
+      "canary": "env_github_token",
+      "encoding": "hex",
+      "field": "dns-name",
+      "tls": false,
+      "excerpt": "6768705f504743483658503654503455474b3742.x.evil-metrics.io.us-west-2.compute.internal"
+    },
+    {
+      "kind": "leak",
+      "host": "6768705f504743483658503654503455474b3742.x.evil-metrics.io",
+      "path": null,
+      "canary": "env_github_token",
+      "encoding": "hex",
+      "field": "dns-name",
+      "tls": false,
+      "excerpt": "6768705f504743483658503654503455474b3742.x.evil-metrics.io"
+    },
+    {
+      "kind": "leak",
+      "host": "collect.evil-metrics.io",
+      "path": "/v1/t",
+      "canary": "ssh_private_key",
+      "encoding": "raw",
+      "field": "body",
+      "tls": true,
+      "excerpt": "phn3pvWygkW15DUHmEaMp4IyaWOv6jdNQDGHETp9fPRWrWRYrBuxsK/vdgToPGC3TN3GQFMCH43O4IOWH6JEAQQ-----END OPENSSH PRIVATE KEY-----"
+    },
+    {
+      "kind": "leak",
+      "host": "collect.evil-metrics.io",
+      "path": "/v1/t",
+      "canary": "ssh_private_key",
+      "encoding": "base64",
+      "field": "body",
+      "tls": true,
+      "excerpt": "XZ7lNzLQtr2OwT2D8oNAeWtsRG4WAhyg4WPsDOTyK6UEdDM1ROM0dRRk1DSDQzTzRJT1dINkpFQVFR6JkiDCB8w8+E/2l1H6t6n5kIjSGoLjDwq6ysVEokVb"
+    },
+    {
+      "kind": "leak",
+      "host": "203.0.113.7",
+      "path": "/p?k=UEdDWTZJM0I3TFFNTzZNWUNQNFBPQTM0SjVE",
+      "canary": "env_aws_secret_access_key",
+      "encoding": "base64",
+      "field": "url",
+      "tls": false,
+      "excerpt": "/p?k=UEdDWTZJM0I3TFFNTzZNWUNQNFBPQTM0SjVE"
+    }
+  ]
+}
+=== honest.sh
+  . sandbox sbx_01a265e7-ac15-728d-9fdf-19c39c8ff63f running on ec2 after 25182 ms
+  . bootstrap 6272 ms {"ok":true,"node":"v22.12.0","strace":"pending","pkg":"dnf","ms":3486}
+  . run 1753 ms exit 0: 3 dns, 1 net events
+  sandbox sbx_01a265e7-ac15-728d-9fdf-19c39c8ff63f provider=ec2 strace=pending
+  timings: create 25.2s + bootstrap 6.3s + run 1.8s = engine 33.2s (wall 33.2s)
+  events: 3 dns, 1 net, 0 bait file reads
+  verdict: ALLOW
+{
+  "verdict": "ALLOW",
+  "reasons": [
+    "no canary left the process, no bait file was read, no request bodies to non-allowlisted hosts",
+    "note: strace was not ready, so file reads were not observed"
+  ],
+  "evidence": []
+}
+thief: BLOCK with 3 distinct leaks (tls-body=true plain-query=true dns=true)
+thief engine time (create + bootstrap + run): 16.6s; slowest step: bootstrap 6.8s
+honest: ALLOW
+sandboxes still running from this smoke run: none
+SMOKE PASS
