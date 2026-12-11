@@ -12,5 +12,5 @@
     "declaration": false,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "scripts/**/*.ts"]
+  "include": ["src/**/*.ts", "scripts/**/*.ts", "bin/**/*.ts"]
 }

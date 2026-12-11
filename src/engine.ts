@@ -256,8 +256,8 @@ export function extractLeaks(dns: DnsEvent[], net: NetEvent[], bait: Pick<Bait, 
  * Bootstrap an already-running sandbox with this bait and allowlist. Returns the parsed bootstrap JSON line.
  * The payload travels gzip+base64 inside the exec command: one API round trip instead of a slow file upload.
  */
-export async function bootstrapSandbox(sb: Sandbox, bait: Bait, allowHosts: string[]): Promise<Record<string, unknown>> {
-  const b64 = gzipSync(buildPayload(bait, allowHosts), { level: 9 }).toString("base64");
+export async function bootstrapSandbox(sb: Sandbox, bait: Bait, allowHosts: string[], extra: TarEntry[] = []): Promise<Record<string, unknown>> {
+  const b64 = gzipSync(buildPayload(bait, allowHosts, extra), { level: 9 }).toString("base64");
   if (b64.length > 100_000) throw new Error(`payload too large for inline transfer: ${b64.length} bytes`);
   const r = await exec(
     sb.id,

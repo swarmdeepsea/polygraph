@@ -3,11 +3,14 @@
 //   tsx scripts/debug.ts boot <id>         -> upload payload + bootstrap
 //   tsx scripts/debug.ts run <id> <cmd>    -> run cmd as suspect, print events and leaks
 //   tsx scripts/debug.ts exec <id> <cmd>   -> run cmd as root
+//   tsx scripts/debug.ts check <id> <target> [args]  -> full check on this sandbox (result in /tmp/polygraph-debug-check.json)
 //   tsx scripts/debug.ts destroy <id>
 //   tsx scripts/debug.ts list              -> list non-destroyed sandboxes
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { makeBait, type Bait } from "../src/bait.js";
 import { bootstrapSandbox, extractLeaks, runSuspect } from "../src/engine.js";
+import { checkOnSandbox, parseTarget } from "../src/check.js";
+import { formatResult } from "../bin/polygraph.js";
 import { createSandbox, destroy, exec, getSandbox, listSandboxes, waitRunning } from "../src/sandcovery.js";
 
 process.loadEnvFile(".env");
@@ -41,6 +44,14 @@ switch (cmd) {
     console.log("net:", r.net.map((n) => `${n.tls ? "TLS" : "TCP"} sni=${n.sni} ${n.method} ${n.host}${n.path ?? ""} body=${n.body_bytes ?? 0} ${n.handshake_error ?? ""}`));
     console.log("strace:", r.straceAvailable, r.fileReads);
     console.log("leaks:", extractLeaks(r.dns, r.net, b).map((l) => `${l.source}/${l.field} ${l.canary} ${l.encoding}${l.partial ? " partial" : ""} @ ${l.host}`));
+    break;
+  }
+  case "check": {
+    // tsx scripts/debug.ts check <id> <target> [server args...]
+    const sb = await getSandbox(id);
+    const r = await checkOnSandbox(sb, parseTarget(rest[0]), { args: rest.slice(1), bait: bait(), log: (m) => console.log(`  . ${m}`) });
+    console.log(formatResult(r));
+    writeFileSync("/tmp/polygraph-debug-check.json", JSON.stringify(r, null, 2));
     break;
   }
   case "exec": {
