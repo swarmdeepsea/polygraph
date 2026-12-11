@@ -112,8 +112,13 @@ describe("Wellknown rules", () => {
   it("wk.ownership: contested any time, or changed within 30 days", () => {
     const h = (events: Array<{ kind: string; at: string }>) => ctx({ history: { kinds: [], events } });
     expect(wkOwnership(rec(h([ev("ownership_contested", 200)]), null), NOW)[0].severity).toBe("warn");
-    expect(wkOwnership(rec(h([ev("ownership_changed", 5)]), null), NOW)[0].severity).toBe("warn");
-    expect(wkOwnership(rec(h([ev("ownership_changed", 90)]), null), NOW)).toEqual([]);
+    const transfer = { ...ev("ownership_changed", 5), before: { developerId: "dv_old", verifiedAt: "2026-01-01T00:00:00Z" }, after: { developerId: "dv_new" } };
+    expect(wkOwnership(rec(h([transfer]), null), NOW)[0].severity).toBe("warn");
+    expect(wkOwnership(rec(h([{ ...transfer, at: new Date(NOW - 90 * 86400_000).toISOString() }]), null), NOW)).toEqual([]);
+    // the real recorded history: a first verified claim (before.developerId null) is info, not a warning
+    const first = wkOwnership(rec(ctx(), null), Date.parse("2026-12-11T18:00:00Z"));
+    expect(first).toHaveLength(1);
+    expect(first[0].severity).toBe("info");
   });
   it("wk.unverified / wk.notLive / wk.none are info only", () => {
     const f = factsFromRecord(npmRecord);

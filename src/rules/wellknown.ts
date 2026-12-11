@@ -61,8 +61,19 @@ export function wkChurn(rec: Pick<Recording, "wellknown">, now = Date.now()): Fi
 export function wkOwnership(rec: Pick<Recording, "wellknown">, now = Date.now()): Finding[] {
   const ev = rec.wellknown?.history?.events ?? [];
   const contested = ev.filter((e) => e.kind === "ownership_contested");
-  const changed = ev.filter((e) => e.kind === "ownership_changed" && now - Date.parse(e.at) <= 30 * DAY);
-  if (!contested.length && !changed.length) return [];
+  const recent = ev.filter((e) => e.kind === "ownership_changed" && now - Date.parse(e.at) <= 30 * DAY);
+  // a first verified claim (no previous owner in `before`) establishes ownership; it is not a change of hands
+  const hadOwner = (e: { before?: unknown }) => {
+    const b = e.before as { developerId?: unknown; verifiedAt?: unknown } | null | undefined;
+    return !!(b && (b.developerId || b.verifiedAt));
+  };
+  const changed = recent.filter(hadOwner);
+  const firstClaims = recent.filter((e) => !hadOwner(e));
+  if (!contested.length && !changed.length) {
+    return firstClaims.length
+      ? [{ rule: "wk.ownership", severity: "info", title: "Ownership first verified in the last 30 days (Wellknown history)", detail: "A first claim by the publisher, with no previous owner.", evidence: firstClaims.slice(0, 1).map((e) => ({ field: "wellknown.history", excerpt: `ownership_changed (first claim) at ${escapeThirdParty(e.at, 40)}` })) }]
+      : [];
+  }
   return [{
     rule: "wk.ownership",
     severity: "warn",
