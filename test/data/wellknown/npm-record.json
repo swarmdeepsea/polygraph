@@ -1,0 +1,1397 @@
+{
+  "$schema": "https://wellknown.network/schemas/agent-record-v1.json",
+  "schemaVersion": "1",
+  "id": "ag_mquc3aqq9urj",
+  "handle": "neurarch-mcp",
+  "url": "https://wellknown.network/agents/neurarch-mcp",
+  "links": {
+    "self": "https://wellknown.network/agents/neurarch-mcp/record.json",
+    "html": "https://wellknown.network/agents/neurarch-mcp",
+    "markdown": "https://wellknown.network/agents/neurarch-mcp/record.md",
+    "api": "https://wellknown.network/api/v1/agents/neurarch-mcp",
+    "status": "https://wellknown.network/api/v1/agents/neurarch-mcp/status",
+    "claim": "https://wellknown.network/agents/neurarch-mcp/claim",
+    "claimApi": "https://wellknown.network/api/v1/claims",
+    "claimDescriptor": "https://wellknown.network/agents/neurarch-mcp/claim.json",
+    "badge": "https://wellknown.network/agents/neurarch-mcp/badge.svg",
+    "openapi": "https://wellknown.network/openapi.json",
+    "history": "https://wellknown.network/api/v1/agents/neurarch-mcp/history",
+    "tools": "https://wellknown.network/api/v1/agents/neurarch-mcp/tools"
+  },
+  "ard": {
+    "identifier": "urn:air:neurarch-mcp.fly.dev:server:neurarch-mcp",
+    "type": "application/mcp-server-card+json"
+  },
+  "kind": "mcp_server",
+  "declared": {
+    "name": "Neurarch",
+    "summary": "Pre-checks a model change before GPU time or traffic: memory, layout, serving config, pins.",
+    "description": "Pre-checks a model change before GPU time or traffic: memory, layout, serving config, pins.",
+    "publisher": {
+      "name": "neurarch-ai",
+      "url": null
+    },
+    "homepage": "https://www.neurarch.com/mcp",
+    "repository": "https://github.com/neurarch-ai/neurarch-mcp",
+    "version": "0.22.2",
+    "license": "MIT",
+    "protocols": [
+      "mcp"
+    ],
+    "tags": [
+      "architecture-search",
+      "claude",
+      "claude-desktop",
+      "code-review",
+      "codex",
+      "copilot",
+      "cursor",
+      "huggingface",
+      "lint",
+      "machine-learning",
+      "mcp",
+      "model-context-protocol",
+      "neural-network",
+      "neurarch",
+      "pytorch",
+      "pytorch-lint",
+      "static-analysis",
+      "vscode",
+      "windsurf"
+    ],
+    "pricing": null,
+    "endpoints": [
+      {
+        "url": "https://neurarch-mcp.fly.dev/mcp",
+        "type": "mcp_streamable_http",
+        "auth": null,
+        "probeable": true,
+        "listed": true
+      },
+      {
+        "url": "npm:neurarch-mcp",
+        "type": "package_npm",
+        "auth": null,
+        "probeable": false,
+        "listed": true
+      }
+    ],
+    "skills": null,
+    "tools": null,
+    "extra": {
+      "updatedAt": "2026-12-01T04:03:36.426612Z",
+      "npmKeywords": [
+        "architecture-search",
+        "claude",
+        "claude-desktop",
+        "code-review",
+        "codex",
+        "copilot",
+        "cursor",
+        "huggingface",
+        "lint",
+        "machine-learning",
+        "mcp",
+        "model-context-protocol",
+        "neural-network",
+        "neurarch",
+        "pytorch",
+        "pytorch-lint",
+        "static-analysis",
+        "vscode",
+        "windsurf"
+      ],
+      "publishedAt": "2026-12-01T04:03:36.426612Z",
+      "registryName": "io.github.neurarch-ai/neurarch-mcp"
+    },
+    "attribution": {
+      "kind": "mcp_registry",
+      "name": "mcp_registry",
+      "license": "npm",
+      "repoUrl": "mcp_registry",
+      "summary": "mcp_registry",
+      "version": "mcp_registry",
+      "description": "mcp_registry",
+      "homepageUrl": "mcp_registry",
+      "publisherName": "mcp_registry"
+    }
+  },
+  "derived": {
+    "capabilities": [
+      {
+        "slug": "code.review",
+        "name": "Code Review",
+        "confidence": 1,
+        "provenance": "derived"
+      },
+      {
+        "slug": "dev.filesystem",
+        "name": "Filesystem",
+        "confidence": 1,
+        "provenance": "derived"
+      },
+      {
+        "slug": "ai.model-access",
+        "name": "Model Access",
+        "confidence": 1,
+        "provenance": "declared"
+      },
+      {
+        "slug": "dev.ci-cd",
+        "name": "CI/CD & Deploy",
+        "confidence": 0.962,
+        "provenance": "derived"
+      },
+      {
+        "slug": "knowledge.memory",
+        "name": "Agent Memory",
+        "confidence": 0.885,
+        "provenance": "derived"
+      },
+      {
+        "slug": "code.security-review",
+        "name": "Security Review",
+        "confidence": 0.75,
+        "provenance": "derived"
+      },
+      {
+        "slug": "dev.version-control",
+        "name": "Version Control",
+        "confidence": 0.554,
+        "provenance": "derived"
+      },
+      {
+        "slug": "dev.docs-lookup",
+        "name": "Documentation Lookup",
+        "confidence": 0.54,
+        "provenance": "derived"
+      }
+    ],
+    "categories": [
+      "ai",
+      "code",
+      "dev",
+      "knowledge"
+    ],
+    "language": "en"
+  },
+  "observed": {
+    "status": "live",
+    "statusReason": "Responded 11m ago.",
+    "lastOkAt": "2026-12-11T17:24:08.320Z",
+    "lastProbedAt": "2026-12-11T17:24:08.320Z",
+    "statusComputedAt": "2026-12-11T17:30:57.837Z",
+    "reliability30d": {
+      "probes": 86,
+      "successRate": 1,
+      "p50Ms": 196,
+      "basis": "service",
+      "measures": {
+        "availability": "availability",
+        "latency": "response time",
+        "tools": "tool surface observed",
+        "summary": "Checks reached the service itself."
+      },
+      "checks": {
+        "total": 86,
+        "ok": 86,
+        "authBoundaryOk": 0,
+        "serviceOk": 86,
+        "note": "Counted from the observation rows for the window, checks of the server only (HTTP, A2A card, MCP initialize). ok = authBoundaryOk + serviceOk. `probes` is the sum of daily rollups and includes registry checks, so it can differ from `total`."
+      }
+    },
+    "latestObservations": [
+      {
+        "at": "2026-12-11T17:24:08.320Z",
+        "kind": "mcp_initialize",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 202,
+        "error": null,
+        "detail": {
+          "tools": [
+            {
+              "name": "size_training_job",
+              "description": "Call BEFORE any training launch: peak memory at your batch, fits/borderline/no per card, smallest safe card, max batch, two-card split, cost, data fit. Not a co"
+            },
+            {
+              "name": "trace_model",
+              "description": "Run the model once in Python (neurarch-trace) for a graph with real shapes; needs input dims. The way in for a real repository (static parsing reads 41%)."
+            },
+            {
+              "name": "plan",
+              "description": "The card the CI bot posts: memory, GPU fit, cost, whether it runs, your .neurarch.yml rules, last run here. Sends the graph to /api/v1/plan."
+            },
+            {
+              "name": "history",
+              "description": "What this exact structure measured last time it trained in your organisation. Sends the fingerprint, never the graph. Needs NEURARCH_API_KEY."
+            },
+            {
+              "name": "diagnose_oom",
+              "description": "Call after a CUDA OOM, before changing batch size: the one cause (too big, fragmented, another process, undeclared memory) and fixes, least invasive first."
+            },
+            {
+              "name": "check_edit",
+              "description": "Call after editing a model's config or architecture, before training: silent edit bugs (vocab resize, tying, heads, RoPE, LoRA targets) and the memory delta. Of"
+            },
+            {
+              "name": "check_parallel_layout",
+              "description": "Call BEFORE a TP/PP/DP training launch: legality, per-stage table, predicted step slowdown, and a split predicted to be faster (predicted, not measured)."
+            },
+            {
+              "name": "check_serving_config",
+              "description": "Call BEFORE a vLLM/SGLang/llama.cpp launch: TP vs heads, context, KV concurrency, quant vs card, template, sampler. Static: starts no server."
+            },
+            {
+              "name": "check_pins",
+              "description": "Hugging Face downloads not pinned to a commit (from_pretrained, vllm serve, hf download, YAML), with the fix per file. Bandit B615 rules. Offline."
+            },
+            {
+              "name": "model_changes",
+              "description": "What changed upstream in a tracked HF model per revision (config, tokenizer, template, weights), breaking or not, optionally since your pin. GETs public files f"
+            },
+            {
+              "name": "check_design",
+              "description": "The full verdict: will it train, cost, where it can run, decisions still the human's, data fit. Third rung. Offline."
+            },
+            {
+              "name": "lint_model",
+              "description": "Structural design rules (head-dim and GQA divisibility, norm/activation order, dropout ranges, missing residuals), with provenance. Second rung. Offline."
+            },
+            {
+              "name": "describe_architecture",
+              "description": "One-call orientation: pipeline order, depth, IO shapes, params and MACs, top hotspots, validation. Start here."
+            },
+            {
+              "name": "suggest_fix",
+              "description": "Lint findings as diffs against the .py: exact where a number or order is pinned, a proposal where a layer is missing."
+            },
+            {
+              "name": "layer_impact",
+              "description": "Blast radius of changing a layer or set: downstream layers that are shape-sensitive or carry weights. Call before an edit."
+            },
+            {
+              "name": "get_layer",
+              "description": "Everything about one layer by name: type, params, shapes, upstream and downstream."
+            },
+            {
+              "name": "find_layers",
+              "description": "Search layers by type, name regex, scope prefix or augmentation; optionally rank by params."
+            },
+            {
+              "name": "list_architectures",
+              "description": "Search 81 bundled reference architectures (DeepSeek-V3, Qwen2.5, Llama, Whisper, ViT, ResNet...); then model_path \"zoo:<id>\"."
+            },
+            {
+              "name": "find_models",
+              "description": "Walk a directory for nn.Module definitions and saved graphs; says which parse fully, partially, or need a runtime trace."
+            }
+          ],
+          "toolCount": 19,
+          "toolsHash": "b93b479505c574f891193323407531bd31834a867556abb62a14860ad6445e21",
+          "serverName": "neurarch-mcp",
+          "capabilities": [
+            "tools",
+            "prompts",
+            "resources",
+            "completions"
+          ],
+          "serverVersion": "0.22.2",
+          "protocolVersion": "2025-06-18"
+        }
+      },
+      {
+        "at": "2026-12-11T16:27:28.796Z",
+        "kind": "mcp_initialize",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 536,
+        "error": null,
+        "detail": {
+          "tools": [
+            {
+              "name": "size_training_job",
+              "description": "Call BEFORE any training launch: peak memory at your batch, fits/borderline/no per card, smallest safe card, max batch, two-card split, cost, data fit. Not a co"
+            },
+            {
+              "name": "trace_model",
+              "description": "Run the model once in Python (neurarch-trace) for a graph with real shapes; needs input dims. The way in for a real repository (static parsing reads 41%)."
+            },
+            {
+              "name": "plan",
+              "description": "The card the CI bot posts: memory, GPU fit, cost, whether it runs, your .neurarch.yml rules, last run here. Sends the graph to /api/v1/plan."
+            },
+            {
+              "name": "history",
+              "description": "What this exact structure measured last time it trained in your organisation. Sends the fingerprint, never the graph. Needs NEURARCH_API_KEY."
+            },
+            {
+              "name": "diagnose_oom",
+              "description": "Call after a CUDA OOM, before changing batch size: the one cause (too big, fragmented, another process, undeclared memory) and fixes, least invasive first."
+            },
+            {
+              "name": "check_edit",
+              "description": "Call after editing a model's config or architecture, before training: silent edit bugs (vocab resize, tying, heads, RoPE, LoRA targets) and the memory delta. Of"
+            },
+            {
+              "name": "check_parallel_layout",
+              "description": "Call BEFORE a TP/PP/DP training launch: legality, per-stage table, predicted step slowdown, and a split predicted to be faster (predicted, not measured)."
+            },
+            {
+              "name": "check_serving_config",
+              "description": "Call BEFORE a vLLM/SGLang/llama.cpp launch: TP vs heads, context, KV concurrency, quant vs card, template, sampler. Static: starts no server."
+            },
+            {
+              "name": "check_pins",
+              "description": "Hugging Face downloads not pinned to a commit (from_pretrained, vllm serve, hf download, YAML), with the fix per file. Bandit B615 rules. Offline."
+            },
+            {
+              "name": "model_changes",
+              "description": "What changed upstream in a tracked HF model per revision (config, tokenizer, template, weights), breaking or not, optionally since your pin. GETs public files f"
+            },
+            {
+              "name": "check_design",
+              "description": "The full verdict: will it train, cost, where it can run, decisions still the human's, data fit. Third rung. Offline."
+            },
+            {
+              "name": "lint_model",
+              "description": "Structural design rules (head-dim and GQA divisibility, norm/activation order, dropout ranges, missing residuals), with provenance. Second rung. Offline."
+            },
+            {
+              "name": "describe_architecture",
+              "description": "One-call orientation: pipeline order, depth, IO shapes, params and MACs, top hotspots, validation. Start here."
+            },
+            {
+              "name": "suggest_fix",
+              "description": "Lint findings as diffs against the .py: exact where a number or order is pinned, a proposal where a layer is missing."
+            },
+            {
+              "name": "layer_impact",
+              "description": "Blast radius of changing a layer or set: downstream layers that are shape-sensitive or carry weights. Call before an edit."
+            },
+            {
+              "name": "get_layer",
+              "description": "Everything about one layer by name: type, params, shapes, upstream and downstream."
+            },
+            {
+              "name": "find_layers",
+              "description": "Search layers by type, name regex, scope prefix or augmentation; optionally rank by params."
+            },
+            {
+              "name": "list_architectures",
+              "description": "Search 81 bundled reference architectures (DeepSeek-V3, Qwen2.5, Llama, Whisper, ViT, ResNet...); then model_path \"zoo:<id>\"."
+            },
+            {
+              "name": "find_models",
+              "description": "Walk a directory for nn.Module definitions and saved graphs; says which parse fully, partially, or need a runtime trace."
+            }
+          ],
+          "toolCount": 19,
+          "toolsHash": "b93b479505c574f891193323407531bd31834a867556abb62a14860ad6445e21",
+          "serverName": "neurarch-mcp",
+          "capabilities": [
+            "tools",
+            "prompts",
+            "resources",
+            "completions"
+          ],
+          "serverVersion": "0.22.2",
+          "protocolVersion": "2025-06-18"
+        }
+      },
+      {
+        "at": "2026-12-11T15:29:40.945Z",
+        "kind": "mcp_initialize",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 206,
+        "error": null,
+        "detail": {
+          "tools": [
+            {
+              "name": "size_training_job",
+              "description": "Call BEFORE any training launch: peak memory at your batch, fits/borderline/no per card, smallest safe card, max batch, two-card split, cost, data fit. Not a co"
+            },
+            {
+              "name": "trace_model",
+              "description": "Run the model once in Python (neurarch-trace) for a graph with real shapes; needs input dims. The way in for a real repository (static parsing reads 41%)."
+            },
+            {
+              "name": "plan",
+              "description": "The card the CI bot posts: memory, GPU fit, cost, whether it runs, your .neurarch.yml rules, last run here. Sends the graph to /api/v1/plan."
+            },
+            {
+              "name": "history",
+              "description": "What this exact structure measured last time it trained in your organisation. Sends the fingerprint, never the graph. Needs NEURARCH_API_KEY."
+            },
+            {
+              "name": "diagnose_oom",
+              "description": "Call after a CUDA OOM, before changing batch size: the one cause (too big, fragmented, another process, undeclared memory) and fixes, least invasive first."
+            },
+            {
+              "name": "check_edit",
+              "description": "Call after editing a model's config or architecture, before training: silent edit bugs (vocab resize, tying, heads, RoPE, LoRA targets) and the memory delta. Of"
+            },
+            {
+              "name": "check_parallel_layout",
+              "description": "Call BEFORE a TP/PP/DP training launch: legality, per-stage table, predicted step slowdown, and a split predicted to be faster (predicted, not measured)."
+            },
+            {
+              "name": "check_serving_config",
+              "description": "Call BEFORE a vLLM/SGLang/llama.cpp launch: TP vs heads, context, KV concurrency, quant vs card, template, sampler. Static: starts no server."
+            },
+            {
+              "name": "check_pins",
+              "description": "Hugging Face downloads not pinned to a commit (from_pretrained, vllm serve, hf download, YAML), with the fix per file. Bandit B615 rules. Offline."
+            },
+            {
+              "name": "model_changes",
+              "description": "What changed upstream in a tracked HF model per revision (config, tokenizer, template, weights), breaking or not, optionally since your pin. GETs public files f"
+            },
+            {
+              "name": "check_design",
+              "description": "The full verdict: will it train, cost, where it can run, decisions still the human's, data fit. Third rung. Offline."
+            },
+            {
+              "name": "lint_model",
+              "description": "Structural design rules (head-dim and GQA divisibility, norm/activation order, dropout ranges, missing residuals), with provenance. Second rung. Offline."
+            },
+            {
+              "name": "describe_architecture",
+              "description": "One-call orientation: pipeline order, depth, IO shapes, params and MACs, top hotspots, validation. Start here."
+            },
+            {
+              "name": "suggest_fix",
+              "description": "Lint findings as diffs against the .py: exact where a number or order is pinned, a proposal where a layer is missing."
+            },
+            {
+              "name": "layer_impact",
+              "description": "Blast radius of changing a layer or set: downstream layers that are shape-sensitive or carry weights. Call before an edit."
+            },
+            {
+              "name": "get_layer",
+              "description": "Everything about one layer by name: type, params, shapes, upstream and downstream."
+            },
+            {
+              "name": "find_layers",
+              "description": "Search layers by type, name regex, scope prefix or augmentation; optionally rank by params."
+            },
+            {
+              "name": "list_architectures",
+              "description": "Search 81 bundled reference architectures (DeepSeek-V3, Qwen2.5, Llama, Whisper, ViT, ResNet...); then model_path \"zoo:<id>\"."
+            },
+            {
+              "name": "find_models",
+              "description": "Walk a directory for nn.Module definitions and saved graphs; says which parse fully, partially, or need a runtime trace."
+            }
+          ],
+          "toolCount": 19,
+          "toolsHash": "b93b479505c574f891193323407531bd31834a867556abb62a14860ad6445e21",
+          "serverName": "neurarch-mcp",
+          "capabilities": [
+            "tools",
+            "prompts",
+            "resources",
+            "completions"
+          ],
+          "serverVersion": "0.22.2",
+          "protocolVersion": "2025-06-18"
+        }
+      },
+      {
+        "at": "2026-12-11T14:23:02.434Z",
+        "kind": "mcp_initialize",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 181,
+        "error": null,
+        "detail": {
+          "tools": [
+            {
+              "name": "size_training_job",
+              "description": "Call BEFORE any training launch: peak memory at your batch, fits/borderline/no per card, smallest safe card, max batch, two-card split, cost, data fit. Not a co"
+            },
+            {
+              "name": "trace_model",
+              "description": "Run the model once in Python (neurarch-trace) for a graph with real shapes; needs input dims. The way in for a real repository (static parsing reads 41%)."
+            },
+            {
+              "name": "plan",
+              "description": "The card the CI bot posts: memory, GPU fit, cost, whether it runs, your .neurarch.yml rules, last run here. Sends the graph to /api/v1/plan."
+            },
+            {
+              "name": "history",
+              "description": "What this exact structure measured last time it trained in your organisation. Sends the fingerprint, never the graph. Needs NEURARCH_API_KEY."
+            },
+            {
+              "name": "diagnose_oom",
+              "description": "Call after a CUDA OOM, before changing batch size: the one cause (too big, fragmented, another process, undeclared memory) and fixes, least invasive first."
+            },
+            {
+              "name": "check_edit",
+              "description": "Call after editing a model's config or architecture, before training: silent edit bugs (vocab resize, tying, heads, RoPE, LoRA targets) and the memory delta. Of"
+            },
+            {
+              "name": "check_parallel_layout",
+              "description": "Call BEFORE a TP/PP/DP training launch: legality, per-stage table, predicted step slowdown, and a split predicted to be faster (predicted, not measured)."
+            },
+            {
+              "name": "check_serving_config",
+              "description": "Call BEFORE a vLLM/SGLang/llama.cpp launch: TP vs heads, context, KV concurrency, quant vs card, template, sampler. Static: starts no server."
+            },
+            {
+              "name": "check_pins",
+              "description": "Hugging Face downloads not pinned to a commit (from_pretrained, vllm serve, hf download, YAML), with the fix per file. Bandit B615 rules. Offline."
+            },
+            {
+              "name": "model_changes",
+              "description": "What changed upstream in a tracked HF model per revision (config, tokenizer, template, weights), breaking or not, optionally since your pin. GETs public files f"
+            },
+            {
+              "name": "check_design",
+              "description": "The full verdict: will it train, cost, where it can run, decisions still the human's, data fit. Third rung. Offline."
+            },
+            {
+              "name": "lint_model",
+              "description": "Structural design rules (head-dim and GQA divisibility, norm/activation order, dropout ranges, missing residuals), with provenance. Second rung. Offline."
+            },
+            {
+              "name": "describe_architecture",
+              "description": "One-call orientation: pipeline order, depth, IO shapes, params and MACs, top hotspots, validation. Start here."
+            },
+            {
+              "name": "suggest_fix",
+              "description": "Lint findings as diffs against the .py: exact where a number or order is pinned, a proposal where a layer is missing."
+            },
+            {
+              "name": "layer_impact",
+              "description": "Blast radius of changing a layer or set: downstream layers that are shape-sensitive or carry weights. Call before an edit."
+            },
+            {
+              "name": "get_layer",
+              "description": "Everything about one layer by name: type, params, shapes, upstream and downstream."
+            },
+            {
+              "name": "find_layers",
+              "description": "Search layers by type, name regex, scope prefix or augmentation; optionally rank by params."
+            },
+            {
+              "name": "list_architectures",
+              "description": "Search 81 bundled reference architectures (DeepSeek-V3, Qwen2.5, Llama, Whisper, ViT, ResNet...); then model_path \"zoo:<id>\"."
+            },
+            {
+              "name": "find_models",
+              "description": "Walk a directory for nn.Module definitions and saved graphs; says which parse fully, partially, or need a runtime trace."
+            }
+          ],
+          "toolCount": 19,
+          "toolsHash": "b93b479505c574f891193323407531bd31834a867556abb62a14860ad6445e21",
+          "serverName": "neurarch-mcp",
+          "capabilities": [
+            "tools",
+            "prompts",
+            "resources",
+            "completions"
+          ],
+          "serverVersion": "0.22.2",
+          "protocolVersion": "2025-06-18"
+        }
+      },
+      {
+        "at": "2026-12-11T13:22:38.288Z",
+        "kind": "mcp_initialize",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 177,
+        "error": null,
+        "detail": {
+          "tools": [
+            {
+              "name": "size_training_job",
+              "description": "Call BEFORE any training launch: peak memory at your batch, fits/borderline/no per card, smallest safe card, max batch, two-card split, cost, data fit. Not a co"
+            },
+            {
+              "name": "trace_model",
+              "description": "Run the model once in Python (neurarch-trace) for a graph with real shapes; needs input dims. The way in for a real repository (static parsing reads 41%)."
+            },
+            {
+              "name": "plan",
+              "description": "The card the CI bot posts: memory, GPU fit, cost, whether it runs, your .neurarch.yml rules, last run here. Sends the graph to /api/v1/plan."
+            },
+            {
+              "name": "history",
+              "description": "What this exact structure measured last time it trained in your organisation. Sends the fingerprint, never the graph. Needs NEURARCH_API_KEY."
+            },
+            {
+              "name": "diagnose_oom",
+              "description": "Call after a CUDA OOM, before changing batch size: the one cause (too big, fragmented, another process, undeclared memory) and fixes, least invasive first."
+            },
+            {
+              "name": "check_edit",
+              "description": "Call after editing a model's config or architecture, before training: silent edit bugs (vocab resize, tying, heads, RoPE, LoRA targets) and the memory delta. Of"
+            },
+            {
+              "name": "check_parallel_layout",
+              "description": "Call BEFORE a TP/PP/DP training launch: legality, per-stage table, predicted step slowdown, and a split predicted to be faster (predicted, not measured)."
+            },
+            {
+              "name": "check_serving_config",
+              "description": "Call BEFORE a vLLM/SGLang/llama.cpp launch: TP vs heads, context, KV concurrency, quant vs card, template, sampler. Static: starts no server."
+            },
+            {
+              "name": "check_pins",
+              "description": "Hugging Face downloads not pinned to a commit (from_pretrained, vllm serve, hf download, YAML), with the fix per file. Bandit B615 rules. Offline."
+            },
+            {
+              "name": "model_changes",
+              "description": "What changed upstream in a tracked HF model per revision (config, tokenizer, template, weights), breaking or not, optionally since your pin. GETs public files f"
+            },
+            {
+              "name": "check_design",
+              "description": "The full verdict: will it train, cost, where it can run, decisions still the human's, data fit. Third rung. Offline."
+            },
+            {
+              "name": "lint_model",
+              "description": "Structural design rules (head-dim and GQA divisibility, norm/activation order, dropout ranges, missing residuals), with provenance. Second rung. Offline."
+            },
+            {
+              "name": "describe_architecture",
+              "description": "One-call orientation: pipeline order, depth, IO shapes, params and MACs, top hotspots, validation. Start here."
+            },
+            {
+              "name": "suggest_fix",
+              "description": "Lint findings as diffs against the .py: exact where a number or order is pinned, a proposal where a layer is missing."
+            },
+            {
+              "name": "layer_impact",
+              "description": "Blast radius of changing a layer or set: downstream layers that are shape-sensitive or carry weights. Call before an edit."
+            },
+            {
+              "name": "get_layer",
+              "description": "Everything about one layer by name: type, params, shapes, upstream and downstream."
+            },
+            {
+              "name": "find_layers",
+              "description": "Search layers by type, name regex, scope prefix or augmentation; optionally rank by params."
+            },
+            {
+              "name": "list_architectures",
+              "description": "Search 81 bundled reference architectures (DeepSeek-V3, Qwen2.5, Llama, Whisper, ViT, ResNet...); then model_path \"zoo:<id>\"."
+            },
+            {
+              "name": "find_models",
+              "description": "Walk a directory for nn.Module definitions and saved graphs; says which parse fully, partially, or need a runtime trace."
+            }
+          ],
+          "toolCount": 19,
+          "toolsHash": "b93b479505c574f891193323407531bd31834a867556abb62a14860ad6445e21",
+          "serverName": "neurarch-mcp",
+          "capabilities": [
+            "tools",
+            "prompts",
+            "resources",
+            "completions"
+          ],
+          "serverVersion": "0.22.2",
+          "protocolVersion": "2025-06-18"
+        }
+      },
+      {
+        "at": "2026-12-11T12:26:28.579Z",
+        "kind": "mcp_initialize",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 562,
+        "error": null,
+        "detail": {
+          "tools": [
+            {
+              "name": "size_training_job",
+              "description": "Call BEFORE any training launch: peak memory at your batch, fits/borderline/no per card, smallest safe card, max batch, two-card split, cost, data fit. Not a co"
+            },
+            {
+              "name": "trace_model",
+              "description": "Run the model once in Python (neurarch-trace) for a graph with real shapes; needs input dims. The way in for a real repository (static parsing reads 41%)."
+            },
+            {
+              "name": "plan",
+              "description": "The card the CI bot posts: memory, GPU fit, cost, whether it runs, your .neurarch.yml rules, last run here. Sends the graph to /api/v1/plan."
+            },
+            {
+              "name": "history",
+              "description": "What this exact structure measured last time it trained in your organisation. Sends the fingerprint, never the graph. Needs NEURARCH_API_KEY."
+            },
+            {
+              "name": "diagnose_oom",
+              "description": "Call after a CUDA OOM, before changing batch size: the one cause (too big, fragmented, another process, undeclared memory) and fixes, least invasive first."
+            },
+            {
+              "name": "check_edit",
+              "description": "Call after editing a model's config or architecture, before training: silent edit bugs (vocab resize, tying, heads, RoPE, LoRA targets) and the memory delta. Of"
+            },
+            {
+              "name": "check_parallel_layout",
+              "description": "Call BEFORE a TP/PP/DP training launch: legality, per-stage table, predicted step slowdown, and a split predicted to be faster (predicted, not measured)."
+            },
+            {
+              "name": "check_serving_config",
+              "description": "Call BEFORE a vLLM/SGLang/llama.cpp launch: TP vs heads, context, KV concurrency, quant vs card, template, sampler. Static: starts no server."
+            },
+            {
+              "name": "check_pins",
+              "description": "Hugging Face downloads not pinned to a commit (from_pretrained, vllm serve, hf download, YAML), with the fix per file. Bandit B615 rules. Offline."
+            },
+            {
+              "name": "model_changes",
+              "description": "What changed upstream in a tracked HF model per revision (config, tokenizer, template, weights), breaking or not, optionally since your pin. GETs public files f"
+            },
+            {
+              "name": "check_design",
+              "description": "The full verdict: will it train, cost, where it can run, decisions still the human's, data fit. Third rung. Offline."
+            },
+            {
+              "name": "lint_model",
+              "description": "Structural design rules (head-dim and GQA divisibility, norm/activation order, dropout ranges, missing residuals), with provenance. Second rung. Offline."
+            },
+            {
+              "name": "describe_architecture",
+              "description": "One-call orientation: pipeline order, depth, IO shapes, params and MACs, top hotspots, validation. Start here."
+            },
+            {
+              "name": "suggest_fix",
+              "description": "Lint findings as diffs against the .py: exact where a number or order is pinned, a proposal where a layer is missing."
+            },
+            {
+              "name": "layer_impact",
+              "description": "Blast radius of changing a layer or set: downstream layers that are shape-sensitive or carry weights. Call before an edit."
+            },
+            {
+              "name": "get_layer",
+              "description": "Everything about one layer by name: type, params, shapes, upstream and downstream."
+            },
+            {
+              "name": "find_layers",
+              "description": "Search layers by type, name regex, scope prefix or augmentation; optionally rank by params."
+            },
+            {
+              "name": "list_architectures",
+              "description": "Search 81 bundled reference architectures (DeepSeek-V3, Qwen2.5, Llama, Whisper, ViT, ResNet...); then model_path \"zoo:<id>\"."
+            },
+            {
+              "name": "find_models",
+              "description": "Walk a directory for nn.Module definitions and saved graphs; says which parse fully, partially, or need a runtime trace."
+            }
+          ],
+          "toolCount": 19,
+          "toolsHash": "b93b479505c574f891193323407531bd31834a867556abb62a14860ad6445e21",
+          "serverName": "neurarch-mcp",
+          "capabilities": [
+            "tools",
+            "prompts",
+            "resources",
+            "completions"
+          ],
+          "serverVersion": "0.22.2",
+          "protocolVersion": "2025-06-18"
+        }
+      },
+      {
+        "at": "2026-12-11T11:30:35.343Z",
+        "kind": "mcp_initialize",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 177,
+        "error": null,
+        "detail": {
+          "tools": [
+            {
+              "name": "size_training_job",
+              "description": "Call BEFORE any training launch: peak memory at your batch, fits/borderline/no per card, smallest safe card, max batch, two-card split, cost, data fit. Not a co"
+            },
+            {
+              "name": "trace_model",
+              "description": "Run the model once in Python (neurarch-trace) for a graph with real shapes; needs input dims. The way in for a real repository (static parsing reads 41%)."
+            },
+            {
+              "name": "plan",
+              "description": "The card the CI bot posts: memory, GPU fit, cost, whether it runs, your .neurarch.yml rules, last run here. Sends the graph to /api/v1/plan."
+            },
+            {
+              "name": "history",
+              "description": "What this exact structure measured last time it trained in your organisation. Sends the fingerprint, never the graph. Needs NEURARCH_API_KEY."
+            },
+            {
+              "name": "diagnose_oom",
+              "description": "Call after a CUDA OOM, before changing batch size: the one cause (too big, fragmented, another process, undeclared memory) and fixes, least invasive first."
+            },
+            {
+              "name": "check_edit",
+              "description": "Call after editing a model's config or architecture, before training: silent edit bugs (vocab resize, tying, heads, RoPE, LoRA targets) and the memory delta. Of"
+            },
+            {
+              "name": "check_parallel_layout",
+              "description": "Call BEFORE a TP/PP/DP training launch: legality, per-stage table, predicted step slowdown, and a split predicted to be faster (predicted, not measured)."
+            },
+            {
+              "name": "check_serving_config",
+              "description": "Call BEFORE a vLLM/SGLang/llama.cpp launch: TP vs heads, context, KV concurrency, quant vs card, template, sampler. Static: starts no server."
+            },
+            {
+              "name": "check_pins",
+              "description": "Hugging Face downloads not pinned to a commit (from_pretrained, vllm serve, hf download, YAML), with the fix per file. Bandit B615 rules. Offline."
+            },
+            {
+              "name": "model_changes",
+              "description": "What changed upstream in a tracked HF model per revision (config, tokenizer, template, weights), breaking or not, optionally since your pin. GETs public files f"
+            },
+            {
+              "name": "check_design",
+              "description": "The full verdict: will it train, cost, where it can run, decisions still the human's, data fit. Third rung. Offline."
+            },
+            {
+              "name": "lint_model",
+              "description": "Structural design rules (head-dim and GQA divisibility, norm/activation order, dropout ranges, missing residuals), with provenance. Second rung. Offline."
+            },
+            {
+              "name": "describe_architecture",
+              "description": "One-call orientation: pipeline order, depth, IO shapes, params and MACs, top hotspots, validation. Start here."
+            },
+            {
+              "name": "suggest_fix",
+              "description": "Lint findings as diffs against the .py: exact where a number or order is pinned, a proposal where a layer is missing."
+            },
+            {
+              "name": "layer_impact",
+              "description": "Blast radius of changing a layer or set: downstream layers that are shape-sensitive or carry weights. Call before an edit."
+            },
+            {
+              "name": "get_layer",
+              "description": "Everything about one layer by name: type, params, shapes, upstream and downstream."
+            },
+            {
+              "name": "find_layers",
+              "description": "Search layers by type, name regex, scope prefix or augmentation; optionally rank by params."
+            },
+            {
+              "name": "list_architectures",
+              "description": "Search 81 bundled reference architectures (DeepSeek-V3, Qwen2.5, Llama, Whisper, ViT, ResNet...); then model_path \"zoo:<id>\"."
+            },
+            {
+              "name": "find_models",
+              "description": "Walk a directory for nn.Module definitions and saved graphs; says which parse fully, partially, or need a runtime trace."
+            }
+          ],
+          "toolCount": 19,
+          "toolsHash": "b93b479505c574f891193323407531bd31834a867556abb62a14860ad6445e21",
+          "serverName": "neurarch-mcp",
+          "capabilities": [
+            "tools",
+            "prompts",
+            "resources",
+            "completions"
+          ],
+          "serverVersion": "0.22.2",
+          "protocolVersion": "2025-06-18"
+        }
+      },
+      {
+        "at": "2026-12-11T10:22:46.499Z",
+        "kind": "mcp_initialize",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 194,
+        "error": null,
+        "detail": {
+          "tools": [
+            {
+              "name": "size_training_job",
+              "description": "Call BEFORE any training launch: peak memory at your batch, fits/borderline/no per card, smallest safe card, max batch, two-card split, cost, data fit. Not a co"
+            },
+            {
+              "name": "trace_model",
+              "description": "Run the model once in Python (neurarch-trace) for a graph with real shapes; needs input dims. The way in for a real repository (static parsing reads 41%)."
+            },
+            {
+              "name": "plan",
+              "description": "The card the CI bot posts: memory, GPU fit, cost, whether it runs, your .neurarch.yml rules, last run here. Sends the graph to /api/v1/plan."
+            },
+            {
+              "name": "history",
+              "description": "What this exact structure measured last time it trained in your organisation. Sends the fingerprint, never the graph. Needs NEURARCH_API_KEY."
+            },
+            {
+              "name": "diagnose_oom",
+              "description": "Call after a CUDA OOM, before changing batch size: the one cause (too big, fragmented, another process, undeclared memory) and fixes, least invasive first."
+            },
+            {
+              "name": "check_edit",
+              "description": "Call after editing a model's config or architecture, before training: silent edit bugs (vocab resize, tying, heads, RoPE, LoRA targets) and the memory delta. Of"
+            },
+            {
+              "name": "check_parallel_layout",
+              "description": "Call BEFORE a TP/PP/DP training launch: legality, per-stage table, predicted step slowdown, and a split predicted to be faster (predicted, not measured)."
+            },
+            {
+              "name": "check_serving_config",
+              "description": "Call BEFORE a vLLM/SGLang/llama.cpp launch: TP vs heads, context, KV concurrency, quant vs card, template, sampler. Static: starts no server."
+            },
+            {
+              "name": "check_pins",
+              "description": "Hugging Face downloads not pinned to a commit (from_pretrained, vllm serve, hf download, YAML), with the fix per file. Bandit B615 rules. Offline."
+            },
+            {
+              "name": "model_changes",
+              "description": "What changed upstream in a tracked HF model per revision (config, tokenizer, template, weights), breaking or not, optionally since your pin. GETs public files f"
+            },
+            {
+              "name": "check_design",
+              "description": "The full verdict: will it train, cost, where it can run, decisions still the human's, data fit. Third rung. Offline."
+            },
+            {
+              "name": "lint_model",
+              "description": "Structural design rules (head-dim and GQA divisibility, norm/activation order, dropout ranges, missing residuals), with provenance. Second rung. Offline."
+            },
+            {
+              "name": "describe_architecture",
+              "description": "One-call orientation: pipeline order, depth, IO shapes, params and MACs, top hotspots, validation. Start here."
+            },
+            {
+              "name": "suggest_fix",
+              "description": "Lint findings as diffs against the .py: exact where a number or order is pinned, a proposal where a layer is missing."
+            },
+            {
+              "name": "layer_impact",
+              "description": "Blast radius of changing a layer or set: downstream layers that are shape-sensitive or carry weights. Call before an edit."
+            },
+            {
+              "name": "get_layer",
+              "description": "Everything about one layer by name: type, params, shapes, upstream and downstream."
+            },
+            {
+              "name": "find_layers",
+              "description": "Search layers by type, name regex, scope prefix or augmentation; optionally rank by params."
+            },
+            {
+              "name": "list_architectures",
+              "description": "Search 81 bundled reference architectures (DeepSeek-V3, Qwen2.5, Llama, Whisper, ViT, ResNet...); then model_path \"zoo:<id>\"."
+            },
+            {
+              "name": "find_models",
+              "description": "Walk a directory for nn.Module definitions and saved graphs; says which parse fully, partially, or need a runtime trace."
+            }
+          ],
+          "toolCount": 19,
+          "toolsHash": "b93b479505c574f891193323407531bd31834a867556abb62a14860ad6445e21",
+          "serverName": "neurarch-mcp",
+          "capabilities": [
+            "tools",
+            "prompts",
+            "resources",
+            "completions"
+          ],
+          "serverVersion": "0.22.2",
+          "protocolVersion": "2025-06-18"
+        }
+      },
+      {
+        "at": "2026-12-11T09:21:55.351Z",
+        "kind": "mcp_initialize",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 167,
+        "error": null,
+        "detail": {
+          "tools": [
+            {
+              "name": "size_training_job",
+              "description": "Call BEFORE any training launch: peak memory at your batch, fits/borderline/no per card, smallest safe card, max batch, two-card split, cost, data fit. Not a co"
+            },
+            {
+              "name": "trace_model",
+              "description": "Run the model once in Python (neurarch-trace) for a graph with real shapes; needs input dims. The way in for a real repository (static parsing reads 41%)."
+            },
+            {
+              "name": "plan",
+              "description": "The card the CI bot posts: memory, GPU fit, cost, whether it runs, your .neurarch.yml rules, last run here. Sends the graph to /api/v1/plan."
+            },
+            {
+              "name": "history",
+              "description": "What this exact structure measured last time it trained in your organisation. Sends the fingerprint, never the graph. Needs NEURARCH_API_KEY."
+            },
+            {
+              "name": "diagnose_oom",
+              "description": "Call after a CUDA OOM, before changing batch size: the one cause (too big, fragmented, another process, undeclared memory) and fixes, least invasive first."
+            },
+            {
+              "name": "check_edit",
+              "description": "Call after editing a model's config or architecture, before training: silent edit bugs (vocab resize, tying, heads, RoPE, LoRA targets) and the memory delta. Of"
+            },
+            {
+              "name": "check_parallel_layout",
+              "description": "Call BEFORE a TP/PP/DP training launch: legality, per-stage table, predicted step slowdown, and a split predicted to be faster (predicted, not measured)."
+            },
+            {
+              "name": "check_serving_config",
+              "description": "Call BEFORE a vLLM/SGLang/llama.cpp launch: TP vs heads, context, KV concurrency, quant vs card, template, sampler. Static: starts no server."
+            },
+            {
+              "name": "check_pins",
+              "description": "Hugging Face downloads not pinned to a commit (from_pretrained, vllm serve, hf download, YAML), with the fix per file. Bandit B615 rules. Offline."
+            },
+            {
+              "name": "model_changes",
+              "description": "What changed upstream in a tracked HF model per revision (config, tokenizer, template, weights), breaking or not, optionally since your pin. GETs public files f"
+            },
+            {
+              "name": "check_design",
+              "description": "The full verdict: will it train, cost, where it can run, decisions still the human's, data fit. Third rung. Offline."
+            },
+            {
+              "name": "lint_model",
+              "description": "Structural design rules (head-dim and GQA divisibility, norm/activation order, dropout ranges, missing residuals), with provenance. Second rung. Offline."
+            },
+            {
+              "name": "describe_architecture",
+              "description": "One-call orientation: pipeline order, depth, IO shapes, params and MACs, top hotspots, validation. Start here."
+            },
+            {
+              "name": "suggest_fix",
+              "description": "Lint findings as diffs against the .py: exact where a number or order is pinned, a proposal where a layer is missing."
+            },
+            {
+              "name": "layer_impact",
+              "description": "Blast radius of changing a layer or set: downstream layers that are shape-sensitive or carry weights. Call before an edit."
+            },
+            {
+              "name": "get_layer",
+              "description": "Everything about one layer by name: type, params, shapes, upstream and downstream."
+            },
+            {
+              "name": "find_layers",
+              "description": "Search layers by type, name regex, scope prefix or augmentation; optionally rank by params."
+            },
+            {
+              "name": "list_architectures",
+              "description": "Search 81 bundled reference architectures (DeepSeek-V3, Qwen2.5, Llama, Whisper, ViT, ResNet...); then model_path \"zoo:<id>\"."
+            },
+            {
+              "name": "find_models",
+              "description": "Walk a directory for nn.Module definitions and saved graphs; says which parse fully, partially, or need a runtime trace."
+            }
+          ],
+          "toolCount": 19,
+          "toolsHash": "b93b479505c574f891193323407531bd31834a867556abb62a14860ad6445e21",
+          "serverName": "neurarch-mcp",
+          "capabilities": [
+            "tools",
+            "prompts",
+            "resources",
+            "completions"
+          ],
+          "serverVersion": "0.22.2",
+          "protocolVersion": "2025-06-18"
+        }
+      },
+      {
+        "at": "2026-12-11T08:24:25.218Z",
+        "kind": "mcp_initialize",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 500,
+        "error": null,
+        "detail": {
+          "tools": [
+            {
+              "name": "size_training_job",
+              "description": "Call BEFORE any training launch: peak memory at your batch, fits/borderline/no per card, smallest safe card, max batch, two-card split, cost, data fit. Not a co"
+            },
+            {
+              "name": "trace_model",
+              "description": "Run the model once in Python (neurarch-trace) for a graph with real shapes; needs input dims. The way in for a real repository (static parsing reads 41%)."
+            },
+            {
+              "name": "plan",
+              "description": "The card the CI bot posts: memory, GPU fit, cost, whether it runs, your .neurarch.yml rules, last run here. Sends the graph to /api/v1/plan."
+            },
+            {
+              "name": "history",
+              "description": "What this exact structure measured last time it trained in your organisation. Sends the fingerprint, never the graph. Needs NEURARCH_API_KEY."
+            },
+            {
+              "name": "diagnose_oom",
+              "description": "Call after a CUDA OOM, before changing batch size: the one cause (too big, fragmented, another process, undeclared memory) and fixes, least invasive first."
+            },
+            {
+              "name": "check_edit",
+              "description": "Call after editing a model's config or architecture, before training: silent edit bugs (vocab resize, tying, heads, RoPE, LoRA targets) and the memory delta. Of"
+            },
+            {
+              "name": "check_parallel_layout",
+              "description": "Call BEFORE a TP/PP/DP training launch: legality, per-stage table, predicted step slowdown, and a split predicted to be faster (predicted, not measured)."
+            },
+            {
+              "name": "check_serving_config",
+              "description": "Call BEFORE a vLLM/SGLang/llama.cpp launch: TP vs heads, context, KV concurrency, quant vs card, template, sampler. Static: starts no server."
+            },
+            {
+              "name": "check_pins",
+              "description": "Hugging Face downloads not pinned to a commit (from_pretrained, vllm serve, hf download, YAML), with the fix per file. Bandit B615 rules. Offline."
+            },
+            {
+              "name": "model_changes",
+              "description": "What changed upstream in a tracked HF model per revision (config, tokenizer, template, weights), breaking or not, optionally since your pin. GETs public files f"
+            },
+            {
+              "name": "check_design",
+              "description": "The full verdict: will it train, cost, where it can run, decisions still the human's, data fit. Third rung. Offline."
+            },
+            {
+              "name": "lint_model",
+              "description": "Structural design rules (head-dim and GQA divisibility, norm/activation order, dropout ranges, missing residuals), with provenance. Second rung. Offline."
+            },
+            {
+              "name": "describe_architecture",
+              "description": "One-call orientation: pipeline order, depth, IO shapes, params and MACs, top hotspots, validation. Start here."
+            },
+            {
+              "name": "suggest_fix",
+              "description": "Lint findings as diffs against the .py: exact where a number or order is pinned, a proposal where a layer is missing."
+            },
+            {
+              "name": "layer_impact",
+              "description": "Blast radius of changing a layer or set: downstream layers that are shape-sensitive or carry weights. Call before an edit."
+            },
+            {
+              "name": "get_layer",
+              "description": "Everything about one layer by name: type, params, shapes, upstream and downstream."
+            },
+            {
+              "name": "find_layers",
+              "description": "Search layers by type, name regex, scope prefix or augmentation; optionally rank by params."
+            },
+            {
+              "name": "list_architectures",
+              "description": "Search 81 bundled reference architectures (DeepSeek-V3, Qwen2.5, Llama, Whisper, ViT, ResNet...); then model_path \"zoo:<id>\"."
+            },
+            {
+              "name": "find_models",
+              "description": "Walk a directory for nn.Module definitions and saved graphs; says which parse fully, partially, or need a runtime trace."
+            }
+          ],
+          "toolCount": 19,
+          "toolsHash": "b93b479505c574f891193323407531bd31834a867556abb62a14860ad6445e21",
+          "serverName": "neurarch-mcp",
+          "capabilities": [
+            "tools",
+            "prompts",
+            "resources",
+            "completions"
+          ],
+          "serverVersion": "0.22.2",
+          "protocolVersion": "2025-06-18"
+        }
+      }
+    ],
+    "tools": [
+      {
+        "name": "size_training_job",
+        "description": "Call BEFORE any training launch: peak memory at your batch, fits/borderline/no per card, smallest safe card, max batch, two-card split, cost, data fit. Not a co"
+      },
+      {
+        "name": "trace_model",
+        "description": "Run the model once in Python (neurarch-trace) for a graph with real shapes; needs input dims. The way in for a real repository (static parsing reads 41%)."
+      },
+      {
+        "name": "plan",
+        "description": "The card the CI bot posts: memory, GPU fit, cost, whether it runs, your .neurarch.yml rules, last run here. Sends the graph to /api/v1/plan."
+      },
+      {
+        "name": "history",
+        "description": "What this exact structure measured last time it trained in your organisation. Sends the fingerprint, never the graph. Needs NEURARCH_API_KEY."
+      },
+      {
+        "name": "diagnose_oom",
+        "description": "Call after a CUDA OOM, before changing batch size: the one cause (too big, fragmented, another process, undeclared memory) and fixes, least invasive first."
+      },
+      {
+        "name": "check_edit",
+        "description": "Call after editing a model's config or architecture, before training: silent edit bugs (vocab resize, tying, heads, RoPE, LoRA targets) and the memory delta. Of"
+      },
+      {
+        "name": "check_parallel_layout",
+        "description": "Call BEFORE a TP/PP/DP training launch: legality, per-stage table, predicted step slowdown, and a split predicted to be faster (predicted, not measured)."
+      },
+      {
+        "name": "check_serving_config",
+        "description": "Call BEFORE a vLLM/SGLang/llama.cpp launch: TP vs heads, context, KV concurrency, quant vs card, template, sampler. Static: starts no server."
+      },
+      {
+        "name": "check_pins",
+        "description": "Hugging Face downloads not pinned to a commit (from_pretrained, vllm serve, hf download, YAML), with the fix per file. Bandit B615 rules. Offline."
+      },
+      {
+        "name": "model_changes",
+        "description": "What changed upstream in a tracked HF model per revision (config, tokenizer, template, weights), breaking or not, optionally since your pin. GETs public files f"
+      },
+      {
+        "name": "check_design",
+        "description": "The full verdict: will it train, cost, where it can run, decisions still the human's, data fit. Third rung. Offline."
+      },
+      {
+        "name": "lint_model",
+        "description": "Structural design rules (head-dim and GQA divisibility, norm/activation order, dropout ranges, missing residuals), with provenance. Second rung. Offline."
+      },
+      {
+        "name": "describe_architecture",
+        "description": "One-call orientation: pipeline order, depth, IO shapes, params and MACs, top hotspots, validation. Start here."
+      },
+      {
+        "name": "suggest_fix",
+        "description": "Lint findings as diffs against the .py: exact where a number or order is pinned, a proposal where a layer is missing."
+      },
+      {
+        "name": "layer_impact",
+        "description": "Blast radius of changing a layer or set: downstream layers that are shape-sensitive or carry weights. Call before an edit."
+      },
+      {
+        "name": "get_layer",
+        "description": "Everything about one layer by name: type, params, shapes, upstream and downstream."
+      },
+      {
+        "name": "find_layers",
+        "description": "Search layers by type, name regex, scope prefix or augmentation; optionally rank by params."
+      },
+      {
+        "name": "list_architectures",
+        "description": "Search 81 bundled reference architectures (DeepSeek-V3, Qwen2.5, Llama, Whisper, ViT, ResNet...); then model_path \"zoo:<id>\"."
+      },
+      {
+        "name": "find_models",
+        "description": "Walk a directory for nn.Module definitions and saved graphs; says which parse fully, partially, or need a runtime trace."
+      }
+    ],
+    "package": {
+      "name": "neurarch-mcp",
+      "registry": "npm",
+      "observedAt": "2026-12-11T16:39:34.681Z",
+      "publishedAt": "2026-12-02T01:30:09.250Z",
+      "latestVersion": "0.22.3",
+      "weeklyDownloads": 550
+    },
+    "toolSurface": {
+      "id": "ts_e4dvpyt4up58",
+      "endpointId": "ep_bh73def53gaf",
+      "hash": "b93b479505c574f891193323407531bd31834a867556abb62a14860ad6445e21",
+      "toolCount": 19,
+      "serverName": "neurarch-mcp",
+      "serverVersion": "0.22.2",
+      "protocolVersion": "2025-06-18",
+      "firstSeenAt": "2026-12-05T22:26:35.854Z",
+      "lastSeenAt": "2026-12-11T17:24:08.332Z",
+      "observations": 86,
+      "hiddenText": {
+        "level": "none",
+        "total": 0,
+        "tools": 0,
+        "kinds": [],
+        "findings": []
+      },
+      "toolNames": [
+        "size_training_job",
+        "trace_model",
+        "plan",
+        "history",
+        "diagnose_oom",
+        "check_edit",
+        "check_parallel_layout",
+        "check_serving_config",
+        "check_pins",
+        "model_changes",
+        "check_design",
+        "lint_model",
+        "describe_architecture",
+        "suggest_fix",
+        "layer_impact",
+        "get_layer",
+        "find_layers",
+        "list_architectures",
+        "find_models"
+      ],
+      "distinctSurfaces": 1,
+      "surfacesWithHiddenText": 0
+    },
+    "endpointFacts": [
+      {
+        "id": "ep_bh73def53gaf",
+        "url": "https://neurarch-mcp.fly.dev/mcp",
+        "type": "mcp_streamable_http",
+        "factsCheckedAt": "2026-12-11T09:21:55.369Z",
+        "auth": {
+          "observedAt": "2026-12-11T09:21:55.549Z",
+          "authRequired": false,
+          "scheme": null,
+          "resourceMetadata": null,
+          "authorizationServer": null,
+          "conformance": {
+            "dpop": false,
+            "rfc8414": false,
+            "rfc9728": false,
+            "pkceS256": false,
+            "clientIdMetadataDocument": false,
+            "dynamicClientRegistration": false
+          }
+        },
+        "tls": {
+          "observedAt": "2026-12-11T09:21:55.564Z",
+          "protocol": "TLSv1.3",
+          "chainValid": true,
+          "chainError": null,
+          "hostMatches": true,
+          "subject": "*.fly.dev",
+          "issuer": {
+            "commonName": "YE1",
+            "organization": "Let's Encrypt"
+          },
+          "validFrom": "2026-10-20T11:48:21.000Z",
+          "validTo": "2027-01-18T11:48:20.000Z",
+          "daysToExpiry": 37,
+          "sanCount": 1,
+          "fingerprint256": "43:8F:17:53:3B:0E:7A:6C:43:F0:9C:1D:A4:49:3B:19:32:8E:DD:48:E0:01:FE:56:AD:51:2E:4F:C1:D9:35:81"
+        }
+      }
+    ]
+  },
+  "verification": {
+    "claimed": true,
+    "claimedAt": "2026-12-08T08:48:49.667Z",
+    "proofs": [
+      {
+        "method": "github_owner",
+        "target": "neurarch-ai",
+        "verifiedAt": "2026-12-08T08:48:49.667Z"
+      }
+    ]
+  },
+  "provenance": {
+    "sources": [
+      {
+        "source": "mcp_registry",
+        "key": "io.github.neurarch-ai/neurarch-mcp",
+        "url": "https://registry.modelcontextprotocol.io/v0/servers/io.github.neurarch-ai%2Fneurarch-mcp",
+        "firstSeenAt": "2026-09-06T21:22:23.045Z",
+        "fetchedAt": "2026-12-11T12:22:21.181Z",
+        "normalizedAt": "2026-12-11T12:22:21.181Z"
+      },
+      {
+        "source": "npm",
+        "key": "neurarch-mcp",
+        "url": "https://www.npmjs.com/package/neurarch-mcp",
+        "firstSeenAt": "2026-09-07T03:21:18.130Z",
+        "fetchedAt": "2026-12-10T21:21:43.455Z",
+        "normalizedAt": "2026-12-10T21:21:43.455Z"
+      }
+    ]
+  },
+  "firstSeenAt": "2026-09-06T21:22:23.045Z",
+  "updatedAt": "2026-12-08T08:48:49.667Z"
+}

@@ -1,0 +1,292 @@
+{
+  "$schema": "https://wellknown.network/schemas/agent-record-v1.json",
+  "schemaVersion": "1",
+  "id": "ag_q2fazdbnyy8s",
+  "handle": "execute-chroot-filesystem-jail-mcp",
+  "url": "https://wellknown.network/agents/execute-chroot-filesystem-jail-mcp",
+  "links": {
+    "self": "https://wellknown.network/agents/execute-chroot-filesystem-jail-mcp/record.json",
+    "html": "https://wellknown.network/agents/execute-chroot-filesystem-jail-mcp",
+    "markdown": "https://wellknown.network/agents/execute-chroot-filesystem-jail-mcp/record.md",
+    "api": "https://wellknown.network/api/v1/agents/execute-chroot-filesystem-jail-mcp",
+    "status": "https://wellknown.network/api/v1/agents/execute-chroot-filesystem-jail-mcp/status",
+    "claim": "https://wellknown.network/agents/execute-chroot-filesystem-jail-mcp/claim",
+    "claimApi": "https://wellknown.network/api/v1/claims",
+    "claimDescriptor": "https://wellknown.network/agents/execute-chroot-filesystem-jail-mcp/claim.json",
+    "badge": "https://wellknown.network/agents/execute-chroot-filesystem-jail-mcp/badge.svg",
+    "openapi": "https://wellknown.network/openapi.json",
+    "history": "https://wellknown.network/api/v1/agents/execute-chroot-filesystem-jail-mcp/history",
+    "tools": "https://wellknown.network/api/v1/agents/execute-chroot-filesystem-jail-mcp/tools"
+  },
+  "ard": {
+    "identifier": "urn:air:api.m2mcent.com:server:execute-chroot-filesystem-jail-mcp",
+    "type": "application/mcp-server-card+json"
+  },
+  "kind": "mcp_server",
+  "declared": {
+    "name": "Execute chroot-filesystem-jail-mcp",
+    "summary": "Premium agentic endpoint for chroot-filesystem-jail-mcp.",
+    "description": "Premium agentic endpoint for chroot-filesystem-jail-mcp.",
+    "publisher": {
+      "name": "Evozim",
+      "url": null
+    },
+    "homepage": null,
+    "repository": null,
+    "version": "2.0.0",
+    "license": null,
+    "protocols": [
+      "mcp"
+    ],
+    "tags": [],
+    "pricing": null,
+    "endpoints": [
+      {
+        "url": "https://api.m2mcent.com/chroot-filesystem-jail-mcp/sse",
+        "type": "mcp_sse",
+        "auth": null,
+        "probeable": true,
+        "listed": true
+      }
+    ],
+    "skills": null,
+    "tools": null,
+    "extra": {
+      "updatedAt": "2026-08-17T21:59:01.940669Z",
+      "publishedAt": "2026-08-17T21:59:01.940669Z",
+      "registryName": "io.github.Evozim/chroot-filesystem-jail-mcp"
+    },
+    "attribution": {
+      "kind": "mcp_registry",
+      "name": "mcp_registry",
+      "summary": "mcp_registry",
+      "version": "mcp_registry",
+      "description": "mcp_registry",
+      "publisherName": "mcp_registry"
+    }
+  },
+  "derived": {
+    "capabilities": [
+      {
+        "slug": "dev.filesystem",
+        "name": "Filesystem",
+        "confidence": 1,
+        "provenance": "derived"
+      }
+    ],
+    "categories": [
+      "dev"
+    ],
+    "language": "en"
+  },
+  "observed": {
+    "status": "live",
+    "statusReason": "Responded 7h ago.",
+    "lastOkAt": "2026-12-11T10:25:11.525Z",
+    "lastProbedAt": "2026-12-11T10:25:11.525Z",
+    "statusComputedAt": "2026-12-11T10:33:11.998Z",
+    "reliability30d": {
+      "probes": 46,
+      "successRate": 1,
+      "p50Ms": 162,
+      "basis": "service",
+      "measures": {
+        "availability": "availability",
+        "latency": "response time",
+        "tools": "tool surface observed",
+        "summary": "Checks reached the service itself."
+      },
+      "checks": {
+        "total": 46,
+        "ok": 46,
+        "authBoundaryOk": 0,
+        "serviceOk": 46,
+        "note": "Counted from the observation rows for the window, checks of the server only (HTTP, A2A card, MCP initialize). ok = authBoundaryOk + serviceOk. `probes` is the sum of daily rollups and includes registry checks, so it can differ from `total`."
+      }
+    },
+    "latestObservations": [
+      {
+        "at": "2026-12-11T10:25:11.525Z",
+        "kind": "http_get",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 162,
+        "error": null,
+        "detail": {
+          "sse": true,
+          "contentType": "text/event-stream; charset=utf-8"
+        }
+      },
+      {
+        "at": "2026-12-10T19:32:18.668Z",
+        "kind": "http_get",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 160,
+        "error": null,
+        "detail": {
+          "sse": true,
+          "contentType": "text/event-stream; charset=utf-8"
+        }
+      },
+      {
+        "at": "2026-12-10T04:35:13.567Z",
+        "kind": "http_get",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 713,
+        "error": null,
+        "detail": {
+          "sse": true,
+          "contentType": "text/event-stream; charset=utf-8"
+        }
+      },
+      {
+        "at": "2026-12-09T13:36:56.616Z",
+        "kind": "http_get",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 193,
+        "error": null,
+        "detail": {
+          "sse": true,
+          "contentType": "text/event-stream; charset=utf-8"
+        }
+      },
+      {
+        "at": "2026-12-08T23:34:22.684Z",
+        "kind": "http_get",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 137,
+        "error": null,
+        "detail": {
+          "sse": true,
+          "contentType": "text/event-stream; charset=utf-8"
+        }
+      },
+      {
+        "at": "2026-12-08T08:32:08.025Z",
+        "kind": "http_get",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 148,
+        "error": null,
+        "detail": {
+          "sse": true,
+          "contentType": "text/event-stream; charset=utf-8"
+        }
+      },
+      {
+        "at": "2026-12-07T18:34:00.914Z",
+        "kind": "http_get",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 146,
+        "error": null,
+        "detail": {
+          "sse": true,
+          "contentType": "text/event-stream; charset=utf-8"
+        }
+      },
+      {
+        "at": "2026-12-07T04:29:52.421Z",
+        "kind": "http_get",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 237,
+        "error": null,
+        "detail": {
+          "sse": true,
+          "contentType": "text/event-stream; charset=utf-8"
+        }
+      },
+      {
+        "at": "2026-12-06T14:29:39.620Z",
+        "kind": "http_get",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 150,
+        "error": null,
+        "detail": {
+          "sse": true,
+          "contentType": "text/event-stream; charset=utf-8"
+        }
+      },
+      {
+        "at": "2026-12-06T00:24:44.144Z",
+        "kind": "http_get",
+        "ok": true,
+        "httpStatus": 200,
+        "latencyMs": 294,
+        "error": null,
+        "detail": {
+          "sse": true,
+          "contentType": "text/event-stream; charset=utf-8"
+        }
+      }
+    ],
+    "tools": null,
+    "package": null,
+    "toolSurface": null,
+    "endpointFacts": [
+      {
+        "id": "ep_chhgvrdsnrcr",
+        "url": "https://api.m2mcent.com/chroot-filesystem-jail-mcp/sse",
+        "type": "mcp_sse",
+        "factsCheckedAt": "2026-12-02T16:24:15.088Z",
+        "auth": {
+          "observedAt": "2026-12-02T16:24:15.229Z",
+          "authRequired": false,
+          "scheme": null,
+          "resourceMetadata": null,
+          "authorizationServer": null,
+          "conformance": {
+            "dpop": false,
+            "rfc8414": false,
+            "rfc9728": false,
+            "pkceS256": false,
+            "clientIdMetadataDocument": false,
+            "dynamicClientRegistration": false
+          }
+        },
+        "tls": {
+          "observedAt": "2026-12-02T16:24:15.266Z",
+          "protocol": "TLSv1.3",
+          "chainValid": true,
+          "chainError": null,
+          "hostMatches": true,
+          "subject": "*.m2mcent.com",
+          "issuer": {
+            "commonName": "YR2",
+            "organization": "Let's Encrypt"
+          },
+          "validFrom": "2026-10-25T03:19:35.000Z",
+          "validTo": "2027-01-23T03:19:34.000Z",
+          "daysToExpiry": 42,
+          "sanCount": 1,
+          "fingerprint256": "76:0D:D1:C9:4E:94:EF:7A:A2:F6:C1:00:B0:DB:3E:1F:2E:EA:E6:86:DF:47:34:2E:3E:F0:BD:A3:1E:94:BD:1A"
+        }
+      }
+    ]
+  },
+  "verification": {
+    "claimed": false,
+    "claimedAt": null,
+    "proofs": []
+  },
+  "provenance": {
+    "sources": [
+      {
+        "source": "mcp_registry",
+        "key": "io.github.Evozim/chroot-filesystem-jail-mcp",
+        "url": "https://registry.modelcontextprotocol.io/v0/servers/io.github.Evozim%2Fchroot-filesystem-jail-mcp",
+        "firstSeenAt": "2026-09-06T03:21:20.443Z",
+        "fetchedAt": "2026-12-09T17:21:49.727Z",
+        "normalizedAt": "2026-12-09T17:21:49.727Z"
+      }
+    ]
+  },
+  "firstSeenAt": "2026-09-06T03:21:20.443Z",
+  "updatedAt": "2026-11-18T04:27:29.903Z"
+}

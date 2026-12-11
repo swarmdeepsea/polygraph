@@ -1,0 +1,595 @@
+{
+  "id": "ag_q2fazdbnyy8s",
+  "handle": "execute-chroot-filesystem-jail-mcp",
+  "status": "live",
+  "statusReason": "Responded 7h ago.",
+  "lastOkAt": "2026-12-11T10:25:11.525Z",
+  "lastProbedAt": "2026-12-11T10:25:11.525Z",
+  "computedAt": "2026-12-11T10:33:11.998Z",
+  "reliability": {
+    "windowDays": 30,
+    "probes": 46,
+    "okCount": 46,
+    "successRate": 1,
+    "p50Ms": 162,
+    "days": [
+      {
+        "day": "2026-11-18",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 148,
+        "p95Ms": 167
+      },
+      {
+        "day": "2026-11-19",
+        "probes": 3,
+        "ok": 3,
+        "p50Ms": 186,
+        "p95Ms": 235
+      },
+      {
+        "day": "2026-11-20",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 154,
+        "p95Ms": 157
+      },
+      {
+        "day": "2026-11-21",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 178,
+        "p95Ms": 218
+      },
+      {
+        "day": "2026-11-22",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 252,
+        "p95Ms": 272
+      },
+      {
+        "day": "2026-11-23",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 174,
+        "p95Ms": 186
+      },
+      {
+        "day": "2026-11-24",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 160,
+        "p95Ms": 178
+      },
+      {
+        "day": "2026-11-25",
+        "probes": 3,
+        "ok": 3,
+        "p50Ms": 157,
+        "p95Ms": 162
+      },
+      {
+        "day": "2026-11-26",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 156,
+        "p95Ms": 161
+      },
+      {
+        "day": "2026-11-27",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 152,
+        "p95Ms": 152
+      },
+      {
+        "day": "2026-11-28",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 199,
+        "p95Ms": 234
+      },
+      {
+        "day": "2026-11-29",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 202,
+        "p95Ms": 224
+      },
+      {
+        "day": "2026-11-30",
+        "probes": 1,
+        "ok": 1,
+        "p50Ms": 138,
+        "p95Ms": 138
+      },
+      {
+        "day": "2026-12-01",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 156,
+        "p95Ms": 166
+      },
+      {
+        "day": "2026-12-02",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 146,
+        "p95Ms": 150
+      },
+      {
+        "day": "2026-12-03",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 153,
+        "p95Ms": 169
+      },
+      {
+        "day": "2026-12-04",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 190,
+        "p95Ms": 205
+      },
+      {
+        "day": "2026-12-05",
+        "probes": 1,
+        "ok": 1,
+        "p50Ms": 171,
+        "p95Ms": 171
+      },
+      {
+        "day": "2026-12-06",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 222,
+        "p95Ms": 287
+      },
+      {
+        "day": "2026-12-07",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 192,
+        "p95Ms": 232
+      },
+      {
+        "day": "2026-12-08",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 142,
+        "p95Ms": 147
+      },
+      {
+        "day": "2026-12-09",
+        "probes": 1,
+        "ok": 1,
+        "p50Ms": 193,
+        "p95Ms": 193
+      },
+      {
+        "day": "2026-12-10",
+        "probes": 2,
+        "ok": 2,
+        "p50Ms": 436,
+        "p95Ms": 685
+      },
+      {
+        "day": "2026-12-11",
+        "probes": 1,
+        "ok": 1,
+        "p50Ms": 162,
+        "p95Ms": 162
+      }
+    ],
+    "basis": "service",
+    "authBoundaryOk": 0,
+    "serviceOk": 46,
+    "measures": {
+      "availability": "availability",
+      "latency": "response time",
+      "tools": "tool surface observed",
+      "summary": "Checks reached the service itself."
+    },
+    "checks": {
+      "total": 46,
+      "ok": 46,
+      "authBoundaryOk": 0,
+      "serviceOk": 46,
+      "note": "Counted from the observation rows for the window, checks of the server only (HTTP, A2A card, MCP initialize). ok = authBoundaryOk + serviceOk. `probes` is the sum of daily rollups and includes registry checks, so it can differ from `total`."
+    }
+  },
+  "receipts": {
+    "total": 0,
+    "completed": 0,
+    "failed": 0,
+    "disputed": 0,
+    "bothPartiesVerified": {
+      "total": 0,
+      "completed": 0,
+      "failed": 0,
+      "disputed": 0
+    }
+  },
+  "observations": [
+    {
+      "at": "2026-12-11T10:25:11.525Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 162,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-10T19:32:18.668Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 160,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-10T04:35:13.567Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 713,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-09T13:36:56.616Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 193,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-08T23:34:22.684Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 137,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-08T08:32:08.025Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 148,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-07T18:34:00.914Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 146,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-07T04:29:52.421Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 237,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-06T14:29:39.620Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 150,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-06T00:24:44.144Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 294,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-05T10:26:00.885Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 171,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-04T21:29:51.819Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 174,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-04T07:33:33.047Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 207,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-03T18:29:44.538Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 171,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-03T05:31:10.008Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 135,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-02T16:24:15.085Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 142,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-02T03:24:19.926Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 150,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-01T14:31:46.223Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 167,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-12-01T01:25:26.216Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 146,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    },
+    {
+      "at": "2026-11-30T12:25:08.296Z",
+      "kind": "http_get",
+      "ok": true,
+      "httpStatus": 200,
+      "latencyMs": 138,
+      "error": null,
+      "detail": {
+        "sse": true,
+        "contentType": "text/event-stream; charset=utf-8"
+      }
+    }
+  ],
+  "toolSurface": null,
+  "endpoints": [
+    {
+      "id": "ep_chhgvrdsnrcr",
+      "url": "https://api.m2mcent.com/chroot-filesystem-jail-mcp/sse",
+      "type": "mcp_sse",
+      "factsCheckedAt": "2026-12-02T16:24:15.088Z",
+      "auth": {
+        "observedAt": "2026-12-02T16:24:15.229Z",
+        "authRequired": false,
+        "scheme": null,
+        "resourceMetadata": null,
+        "authorizationServer": null,
+        "conformance": {
+          "dpop": false,
+          "rfc8414": false,
+          "rfc9728": false,
+          "pkceS256": false,
+          "clientIdMetadataDocument": false,
+          "dynamicClientRegistration": false
+        }
+      },
+      "tls": {
+        "observedAt": "2026-12-02T16:24:15.266Z",
+        "protocol": "TLSv1.3",
+        "chainValid": true,
+        "chainError": null,
+        "hostMatches": true,
+        "subject": "*.m2mcent.com",
+        "issuer": {
+          "commonName": "YR2",
+          "organization": "Let's Encrypt"
+        },
+        "validFrom": "2026-10-25T03:19:35.000Z",
+        "validTo": "2027-01-23T03:19:34.000Z",
+        "daysToExpiry": 42,
+        "sanCount": 1,
+        "fingerprint256": "76:0D:D1:C9:4E:94:EF:7A:A2:F6:C1:00:B0:DB:3E:1F:2E:EA:E6:86:DF:47:34:2E:3E:F0:BD:A3:1E:94:BD:1A"
+      }
+    }
+  ],
+  "recentEvents": [
+    {
+      "id": "ev_ubd97kmfv7xa",
+      "kind": "tls_changed",
+      "at": "2026-12-02T16:24:15.271Z",
+      "endpointId": "ep_chhgvrdsnrcr",
+      "before": {
+        "issuer": {
+          "commonName": "YR1",
+          "organization": "Let's Encrypt"
+        },
+        "subject": "*.m2mcent.com",
+        "validTo": "2026-11-22T05:37:35.000Z",
+        "protocol": "TLSv1.3",
+        "chainError": null,
+        "chainValid": true,
+        "hostMatches": true,
+        "fingerprint256": "0D:DD:7B:BD:97:BB:61:99:5D:A5:92:B6:8E:6D:F8:2B:B8:BC:5A:6D:FD:49:84:99:4D:61:55:6B:EF:1A:CE:E2"
+      },
+      "after": {
+        "issuer": {
+          "commonName": "YR2",
+          "organization": "Let's Encrypt"
+        },
+        "subject": "*.m2mcent.com",
+        "validTo": "2027-01-23T03:19:34.000Z",
+        "protocol": "TLSv1.3",
+        "chainError": null,
+        "chainValid": true,
+        "hostMatches": true,
+        "fingerprint256": "76:0D:D1:C9:4E:94:EF:7A:A2:F6:C1:00:B0:DB:3E:1F:2E:EA:E6:86:DF:47:34:2E:3E:F0:BD:A3:1E:94:BD:1A"
+      },
+      "observationId": "ob_88y789wkughf",
+      "claimId": null
+    },
+    {
+      "id": "ev_ewdpq34cc6bn",
+      "kind": "status_changed",
+      "at": "2026-11-18T04:27:29.908Z",
+      "endpointId": null,
+      "before": {
+        "status": "unavailable"
+      },
+      "after": {
+        "reason": "Responded {ok} ago.",
+        "status": "live",
+        "lastOkAt": "2026-11-18T04:24:41.511Z"
+      },
+      "observationId": null,
+      "claimId": null
+    },
+    {
+      "id": "ev_rnbmakd36h3w",
+      "kind": "auth_posture_changed",
+      "at": "2026-09-28T13:25:53.601Z",
+      "endpointId": "ep_chhgvrdsnrcr",
+      "before": null,
+      "after": {
+        "issuer": null,
+        "scheme": null,
+        "conformance": {
+          "dpop": false,
+          "rfc8414": false,
+          "rfc9728": false,
+          "pkceS256": false,
+          "clientIdMetadataDocument": false,
+          "dynamicClientRegistration": false
+        },
+        "authRequired": false,
+        "resourceMetadata": null,
+        "authorizationServers": null
+      },
+      "observationId": "ob_hy85dvu8fszc",
+      "claimId": null
+    },
+    {
+      "id": "ev_52d43vzwun72",
+      "kind": "tls_changed",
+      "at": "2026-09-14T05:24:05.093Z",
+      "endpointId": "ep_chhgvrdsnrcr",
+      "before": null,
+      "after": {
+        "issuer": {
+          "commonName": "YR1",
+          "organization": "Let's Encrypt"
+        },
+        "subject": "*.m2mcent.com",
+        "validTo": "2026-11-22T05:37:35.000Z",
+        "protocol": "TLSv1.3",
+        "chainError": null,
+        "chainValid": true,
+        "hostMatches": true,
+        "fingerprint256": "0D:DD:7B:BD:97:BB:61:99:5D:A5:92:B6:8E:6D:F8:2B:B8:BC:5A:6D:FD:49:84:99:4D:61:55:6B:EF:1A:CE:E2"
+      },
+      "observationId": "ob_mvbwjccnwtst",
+      "claimId": null
+    }
+  ]
+}

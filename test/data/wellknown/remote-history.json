@@ -1,0 +1,116 @@
+{
+  "id": "ag_q2fazdbnyy8s",
+  "handle": "execute-chroot-filesystem-jail-mcp",
+  "kinds": [
+    "status_changed",
+    "tool_surface_observed",
+    "tool_surface_changed",
+    "endpoint_added",
+    "ownership_changed",
+    "ownership_contested",
+    "auth_posture_changed",
+    "tls_changed",
+    "hidden_text_changed",
+    "record_split",
+    "split_from"
+  ],
+  "count": 4,
+  "events": [
+    {
+      "id": "ev_ubd97kmfv7xa",
+      "kind": "tls_changed",
+      "at": "2026-12-02T16:24:15.271Z",
+      "endpointId": "ep_chhgvrdsnrcr",
+      "before": {
+        "issuer": {
+          "commonName": "YR1",
+          "organization": "Let's Encrypt"
+        },
+        "subject": "*.m2mcent.com",
+        "validTo": "2026-11-22T05:37:35.000Z",
+        "protocol": "TLSv1.3",
+        "chainError": null,
+        "chainValid": true,
+        "hostMatches": true,
+        "fingerprint256": "0D:DD:7B:BD:97:BB:61:99:5D:A5:92:B6:8E:6D:F8:2B:B8:BC:5A:6D:FD:49:84:99:4D:61:55:6B:EF:1A:CE:E2"
+      },
+      "after": {
+        "issuer": {
+          "commonName": "YR2",
+          "organization": "Let's Encrypt"
+        },
+        "subject": "*.m2mcent.com",
+        "validTo": "2027-01-23T03:19:34.000Z",
+        "protocol": "TLSv1.3",
+        "chainError": null,
+        "chainValid": true,
+        "hostMatches": true,
+        "fingerprint256": "76:0D:D1:C9:4E:94:EF:7A:A2:F6:C1:00:B0:DB:3E:1F:2E:EA:E6:86:DF:47:34:2E:3E:F0:BD:A3:1E:94:BD:1A"
+      },
+      "observationId": "ob_88y789wkughf",
+      "claimId": null
+    },
+    {
+      "id": "ev_ewdpq34cc6bn",
+      "kind": "status_changed",
+      "at": "2026-11-18T04:27:29.908Z",
+      "endpointId": null,
+      "before": {
+        "status": "unavailable"
+      },
+      "after": {
+        "reason": "Responded {ok} ago.",
+        "status": "live",
+        "lastOkAt": "2026-11-18T04:24:41.511Z"
+      },
+      "observationId": null,
+      "claimId": null
+    },
+    {
+      "id": "ev_rnbmakd36h3w",
+      "kind": "auth_posture_changed",
+      "at": "2026-09-28T13:25:53.601Z",
+      "endpointId": "ep_chhgvrdsnrcr",
+      "before": null,
+      "after": {
+        "issuer": null,
+        "scheme": null,
+        "conformance": {
+          "dpop": false,
+          "rfc8414": false,
+          "rfc9728": false,
+          "pkceS256": false,
+          "clientIdMetadataDocument": false,
+          "dynamicClientRegistration": false
+        },
+        "authRequired": false,
+        "resourceMetadata": null,
+        "authorizationServers": null
+      },
+      "observationId": "ob_hy85dvu8fszc",
+      "claimId": null
+    },
+    {
+      "id": "ev_52d43vzwun72",
+      "kind": "tls_changed",
+      "at": "2026-09-14T05:24:05.093Z",
+      "endpointId": "ep_chhgvrdsnrcr",
+      "before": null,
+      "after": {
+        "issuer": {
+          "commonName": "YR1",
+          "organization": "Let's Encrypt"
+        },
+        "subject": "*.m2mcent.com",
+        "validTo": "2026-11-22T05:37:35.000Z",
+        "protocol": "TLSv1.3",
+        "chainError": null,
+        "chainValid": true,
+        "hostMatches": true,
+        "fingerprint256": "0D:DD:7B:BD:97:BB:61:99:5D:A5:92:B6:8E:6D:F8:2B:B8:BC:5A:6D:FD:49:84:99:4D:61:55:6B:EF:1A:CE:E2"
+      },
+      "observationId": "ob_mvbwjccnwtst",
+      "claimId": null
+    }
+  ]
+}

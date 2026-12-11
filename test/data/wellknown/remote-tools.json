@@ -1,0 +1,7 @@
+{
+  "id": "ag_q2fazdbnyy8s",
+  "handle": "execute-chroot-filesystem-jail-mcp",
+  "current": null,
+  "history": [],
+  "note": "Observed from the server's tools/list, hashed order-independently over name, title, description, input/output schema and annotations. Untrusted third-party text."
+}

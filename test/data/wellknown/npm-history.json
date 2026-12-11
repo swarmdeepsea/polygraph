@@ -1,0 +1,151 @@
+{
+  "id": "ag_mquc3aqq9urj",
+  "handle": "neurarch-mcp",
+  "kinds": [
+    "status_changed",
+    "tool_surface_observed",
+    "tool_surface_changed",
+    "endpoint_added",
+    "ownership_changed",
+    "ownership_contested",
+    "auth_posture_changed",
+    "tls_changed",
+    "hidden_text_changed",
+    "record_split",
+    "split_from"
+  ],
+  "count": 6,
+  "events": [
+    {
+      "id": "ev_xydy828b3d6u",
+      "kind": "ownership_changed",
+      "at": "2026-12-08T08:48:49.705Z",
+      "endpointId": null,
+      "before": {
+        "verifiedAt": null,
+        "developerId": null
+      },
+      "after": {
+        "method": "github_owner",
+        "target": "neurarch-ai",
+        "verifiedAt": "2026-12-08T08:48:49.667Z",
+        "developerId": "dv_p6e6ph47v2ee"
+      },
+      "observationId": null,
+      "claimId": "cl_5mxgc4nwhv96"
+    },
+    {
+      "id": "ev_avbw8sx8adbw",
+      "kind": "status_changed",
+      "at": "2026-12-05T22:31:46.983Z",
+      "endpointId": null,
+      "before": {
+        "status": "unknown"
+      },
+      "after": {
+        "reason": "Responded {ok} ago.",
+        "status": "live",
+        "lastOkAt": "2026-12-05T22:26:35.825Z"
+      },
+      "observationId": null,
+      "claimId": null
+    },
+    {
+      "id": "ev_r698txkpg8h9",
+      "kind": "tls_changed",
+      "at": "2026-12-05T22:26:36.072Z",
+      "endpointId": "ep_bh73def53gaf",
+      "before": null,
+      "after": {
+        "issuer": {
+          "commonName": "YE1",
+          "organization": "Let's Encrypt"
+        },
+        "subject": "*.fly.dev",
+        "validTo": "2027-01-18T11:48:20.000Z",
+        "protocol": "TLSv1.3",
+        "chainError": null,
+        "chainValid": true,
+        "hostMatches": true,
+        "fingerprint256": "43:8F:17:53:3B:0E:7A:6C:43:F0:9C:1D:A4:49:3B:19:32:8E:DD:48:E0:01:FE:56:AD:51:2E:4F:C1:D9:35:81"
+      },
+      "observationId": "ob_nm6zhyushts4",
+      "claimId": null
+    },
+    {
+      "id": "ev_9wwpcueshr4j",
+      "kind": "auth_posture_changed",
+      "at": "2026-12-05T22:26:36.051Z",
+      "endpointId": "ep_bh73def53gaf",
+      "before": null,
+      "after": {
+        "issuer": null,
+        "scheme": null,
+        "conformance": {
+          "dpop": false,
+          "rfc8414": false,
+          "rfc9728": false,
+          "pkceS256": false,
+          "clientIdMetadataDocument": false,
+          "dynamicClientRegistration": false
+        },
+        "authRequired": false,
+        "resourceMetadata": null,
+        "authorizationServers": null
+      },
+      "observationId": "ob_nm6zhyushts4",
+      "claimId": null
+    },
+    {
+      "id": "ev_g2nufgurk69t",
+      "kind": "tool_surface_observed",
+      "at": "2026-12-05T22:26:35.865Z",
+      "endpointId": "ep_bh73def53gaf",
+      "before": null,
+      "after": {
+        "hash": "b93b479505c574f891193323407531bd31834a867556abb62a14860ad6445e21",
+        "tools": [
+          "size_training_job",
+          "trace_model",
+          "plan",
+          "history",
+          "diagnose_oom",
+          "check_edit",
+          "check_parallel_layout",
+          "check_serving_config",
+          "check_pins",
+          "model_changes",
+          "check_design",
+          "lint_model",
+          "describe_architecture",
+          "suggest_fix",
+          "layer_impact",
+          "get_layer",
+          "find_layers",
+          "list_architectures",
+          "find_models"
+        ],
+        "toolCount": 19,
+        "serverVersion": "0.22.2"
+      },
+      "observationId": "ob_nm6zhyushts4",
+      "claimId": null
+    },
+    {
+      "id": "ev_v82hd7xtymys",
+      "kind": "endpoint_added",
+      "at": "2026-12-05T14:19:11.256Z",
+      "endpointId": "ep_bh73def53gaf",
+      "before": null,
+      "after": {
+        "url": "https://neurarch-mcp.fly.dev/mcp",
+        "type": "mcp_streamable_http",
+        "source": "mcp_registry",
+        "authHint": null,
+        "newRecord": false
+      },
+      "observationId": null,
+      "claimId": null
+    }
+  ]
+}

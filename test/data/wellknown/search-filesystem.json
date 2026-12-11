@@ -1,0 +1,1204 @@
+{
+  "query": "filesystem",
+  "interpretation": {
+    "capabilities": [
+      {
+        "slug": "dev.filesystem",
+        "confidence": 0.882
+      }
+    ],
+    "protocols": [],
+    "languages": [],
+    "keywords": "filesystem"
+  },
+  "total": 1133,
+  "count": 20,
+  "offset": 0,
+  "facets": {
+    "status": {
+      "live": 1133
+    },
+    "protocols": {
+      "a2a": 44,
+      "mcp": 1133
+    },
+    "categories": {
+      "ai": 901,
+      "analytics": 140,
+      "automation": 48,
+      "code": 142,
+      "commerce": 568,
+      "communication": 120,
+      "content": 293,
+      "data": 191,
+      "dev": 1129,
+      "documents": 232,
+      "finance": 138,
+      "geo": 41,
+      "infra": 83,
+      "knowledge": 92,
+      "media": 50,
+      "productivity": 191,
+      "research": 54,
+      "security": 178
+    }
+  },
+  "results": [
+    {
+      "id": "ag_q2fazdbnyy8s",
+      "handle": "execute-chroot-filesystem-jail-mcp",
+      "name": "Execute chroot-filesystem-jail-mcp",
+      "kind": "mcp_server",
+      "summary": "Premium agentic endpoint for chroot-filesystem-jail-mcp.",
+      "publisherName": "Evozim",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "dev"
+      ],
+      "status": "live",
+      "statusReason": "Responded 7h ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T10:25:11.525Z",
+      "claimVerified": false,
+      "primaryEndpointUrl": "https://api.m2mcent.com/chroot-filesystem-jail-mcp/sse",
+      "capabilities": [
+        {
+          "slug": "dev.filesystem",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Filesystem"
+        }
+      ],
+      "packageFacts": null,
+      "pricing": null,
+      "score": 0.9857,
+      "signals": {
+        "lexical": 1,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 0,
+        "popularity": 0,
+        "semantic": 0.308
+      }
+    },
+    {
+      "id": "ag_sx872umwv3gk",
+      "handle": "flockfs",
+      "name": "flockfs",
+      "kind": "mcp_server",
+      "summary": "A real-time, multiplayer filesystem for agents and humans: shared files, live edits, history.",
+      "publisherName": "com.flockfs",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "dev"
+      ],
+      "status": "live",
+      "statusReason": "Responded 3h ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T14:27:21.936Z",
+      "claimVerified": false,
+      "primaryEndpointUrl": "https://app.flockfs.com/mcp",
+      "capabilities": [
+        {
+          "slug": "dev.filesystem",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Filesystem"
+        }
+      ],
+      "packageFacts": null,
+      "pricing": null,
+      "score": 0.9342,
+      "signals": {
+        "lexical": 0.778,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 0,
+        "popularity": 0,
+        "semantic": 0.502
+      }
+    },
+    {
+      "id": "ag_5rgygt492tn2",
+      "handle": "com-filesforai-files",
+      "name": "Files",
+      "kind": "mcp_server",
+      "summary": "Find authorized project files, read supported text, and save new files or versions with permission.",
+      "publisherName": "com.filesforai",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "dev"
+      ],
+      "status": "live",
+      "statusReason": "Responded 4h ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T13:26:41.385Z",
+      "claimVerified": false,
+      "primaryEndpointUrl": "https://api.filesforai.com/mcp",
+      "capabilities": [
+        {
+          "slug": "dev.filesystem",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Filesystem"
+        }
+      ],
+      "packageFacts": null,
+      "pricing": null,
+      "score": 0.832,
+      "signals": {
+        "lexical": 0.637,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 0,
+        "popularity": 0,
+        "semantic": 0.347
+      }
+    },
+    {
+      "id": "ag_qpz6gfg8wtk7",
+      "handle": "com-politicalcomms-docs",
+      "name": "Political Comms",
+      "kind": "agent",
+      "summary": "Direct-to-carrier political texting platform for campaigns, PACs, advocacy groups, fundraisers, and elected officials in the United States. This card describes the public knowledge and integration surface. Interactive access is provided over the Model Context Protocol at https://docs.politicalcomms…",
+      "publisherName": "Political Comms",
+      "protocols": [
+        "a2a",
+        "mcp"
+      ],
+      "categories": [
+        "code",
+        "data",
+        "dev"
+      ],
+      "status": "live",
+      "statusReason": "Responded 12h ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T05:26:50.879Z",
+      "claimVerified": false,
+      "primaryEndpointUrl": "https://docs.politicalcomms.com/mcp",
+      "capabilities": [
+        {
+          "slug": "code.documentation",
+          "confidence": 1,
+          "provenance": "declared",
+          "name": "Code Documentation"
+        },
+        {
+          "slug": "dev.filesystem",
+          "confidence": 1,
+          "provenance": "declared",
+          "name": "Filesystem"
+        },
+        {
+          "slug": "dev.docs-lookup",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Documentation Lookup"
+        },
+        {
+          "slug": "data.apis",
+          "confidence": 0.814,
+          "provenance": "derived",
+          "name": "API Access"
+        }
+      ],
+      "packageFacts": null,
+      "pricing": null,
+      "score": 0.8299,
+      "signals": {
+        "lexical": 0.75,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 0,
+        "popularity": 0,
+        "semantic": 0.135
+      }
+    },
+    {
+      "id": "ag_2xta74hpsx5p",
+      "handle": "valksor-files",
+      "name": "Valksor Files",
+      "kind": "mcp_server",
+      "summary": "List, upload, link, and delete files in Valksor storage. Requires a files bearer token.",
+      "publisherName": "tools.valksor",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "dev"
+      ],
+      "status": "live",
+      "statusReason": "Responded 9h ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T08:30:54.172Z",
+      "claimVerified": false,
+      "primaryEndpointUrl": "https://files.valksor.tools/mcp",
+      "capabilities": [
+        {
+          "slug": "dev.filesystem",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Filesystem"
+        }
+      ],
+      "packageFacts": null,
+      "pricing": null,
+      "score": 0.8075,
+      "signals": {
+        "lexical": 0.554,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 0,
+        "popularity": 0,
+        "semantic": 0.399
+      }
+    },
+    {
+      "id": "ag_q3p5av24b7t9",
+      "handle": "fileion",
+      "name": "Fileion",
+      "kind": "mcp_server",
+      "summary": "Read-only software directory: official sources, SHA-256 hashes, versions, formats, install commands.",
+      "publisherName": "com.fileion",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "ai",
+        "dev"
+      ],
+      "status": "live",
+      "statusReason": "Responded 14h ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T03:35:09.336Z",
+      "claimVerified": false,
+      "primaryEndpointUrl": "https://mcp.fileion.com",
+      "capabilities": [
+        {
+          "slug": "dev.filesystem",
+          "confidence": 0.964,
+          "provenance": "derived",
+          "name": "Filesystem"
+        },
+        {
+          "slug": "ai.agent-discovery",
+          "confidence": 0.964,
+          "provenance": "derived",
+          "name": "Agent Discovery"
+        },
+        {
+          "slug": "dev.package-management",
+          "confidence": 0.51,
+          "provenance": "derived",
+          "name": "Packages & Dependencies"
+        }
+      ],
+      "packageFacts": null,
+      "pricing": null,
+      "score": 0.7974,
+      "signals": {
+        "lexical": 0.562,
+        "capability": 0.85,
+        "availability": 1,
+        "verification": 0,
+        "popularity": 0,
+        "semantic": 0.388
+      }
+    },
+    {
+      "id": "ag_4k23dvwx4pb3",
+      "handle": "ironshard-object-storage-sandbox",
+      "name": "IronShard Object Storage Sandbox",
+      "kind": "mcp_server",
+      "summary": "Create a free sandbox object storage bucket; upload, download, list, inspect, and delete objects.",
+      "publisherName": "ai.ironshard",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "automation",
+        "dev",
+        "infra",
+        "security"
+      ],
+      "status": "live",
+      "statusReason": "Responded 11m ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T17:24:07.577Z",
+      "claimVerified": true,
+      "primaryEndpointUrl": "https://agents-mcp.ironshard.ai/mcp",
+      "capabilities": [
+        {
+          "slug": "security.identity",
+          "confidence": 1,
+          "provenance": "claimed",
+          "name": "Identity & Access"
+        },
+        {
+          "slug": "infra.cloud",
+          "confidence": 1,
+          "provenance": "claimed",
+          "name": "Cloud Platforms"
+        },
+        {
+          "slug": "dev.filesystem",
+          "confidence": 1,
+          "provenance": "claimed",
+          "name": "Filesystem"
+        },
+        {
+          "slug": "automation.orchestration",
+          "confidence": 1,
+          "provenance": "claimed",
+          "name": "Agent Orchestration"
+        }
+      ],
+      "packageFacts": null,
+      "pricing": {
+        "model": "free",
+        "currency": "USD"
+      },
+      "score": 0.7964,
+      "signals": {
+        "lexical": 0.429,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 1,
+        "popularity": 0,
+        "semantic": 0.379
+      }
+    },
+    {
+      "id": "ag_mquc3aqq9urj",
+      "handle": "neurarch-mcp",
+      "name": "Neurarch",
+      "kind": "mcp_server",
+      "summary": "Pre-checks a model change before GPU time or traffic: memory, layout, serving config, pins.",
+      "publisherName": "neurarch-ai",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "ai",
+        "code",
+        "dev",
+        "knowledge"
+      ],
+      "status": "live",
+      "statusReason": "Responded 11m ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T17:24:08.320Z",
+      "claimVerified": true,
+      "primaryEndpointUrl": "https://neurarch-mcp.fly.dev/mcp",
+      "capabilities": [
+        {
+          "slug": "code.review",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Code Review"
+        },
+        {
+          "slug": "dev.filesystem",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Filesystem"
+        },
+        {
+          "slug": "ai.model-access",
+          "confidence": 1,
+          "provenance": "declared",
+          "name": "Model Access"
+        },
+        {
+          "slug": "dev.ci-cd",
+          "confidence": 0.962,
+          "provenance": "derived",
+          "name": "CI/CD & Deploy"
+        },
+        {
+          "slug": "knowledge.memory",
+          "confidence": 0.885,
+          "provenance": "derived",
+          "name": "Agent Memory"
+        },
+        {
+          "slug": "code.security-review",
+          "confidence": 0.75,
+          "provenance": "derived",
+          "name": "Security Review"
+        }
+      ],
+      "packageFacts": {
+        "name": "neurarch-mcp",
+        "registry": "npm",
+        "observedAt": "2026-12-11T16:39:34.681Z",
+        "publishedAt": "2026-12-02T01:30:09.250Z",
+        "latestVersion": "0.22.3",
+        "weeklyDownloads": 550
+      },
+      "pricing": null,
+      "score": 0.7883,
+      "signals": {
+        "lexical": 0.429,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 1,
+        "popularity": 0.457,
+        "semantic": 0.201
+      }
+    },
+    {
+      "id": "ag_gzf7q7cqcq83",
+      "handle": "directory",
+      "name": "directory",
+      "kind": "mcp_server",
+      "summary": "Discover and query every business on ANOTS — search, ask, or find-and-ask over MCP.",
+      "publisherName": "com.anots",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "ai",
+        "dev"
+      ],
+      "status": "live",
+      "statusReason": "Responded 10m ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T17:24:17.250Z",
+      "claimVerified": true,
+      "primaryEndpointUrl": "https://api.anots.com/mcp",
+      "capabilities": [
+        {
+          "slug": "dev.filesystem",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Filesystem"
+        },
+        {
+          "slug": "ai.agent-discovery",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Agent Discovery"
+        }
+      ],
+      "packageFacts": null,
+      "pricing": null,
+      "score": 0.7878,
+      "signals": {
+        "lexical": 0.429,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 1,
+        "popularity": 0,
+        "semantic": 0.345
+      }
+    },
+    {
+      "id": "ag_75parbetdqek",
+      "handle": "web-files-to-text",
+      "name": "Web Files to Text",
+      "kind": "mcp_server",
+      "summary": "Download files from URL lists, turn PDFs into Markdown and read text from images. Pay per file.",
+      "publisherName": "com.gptshopltd",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "dev"
+      ],
+      "status": "live",
+      "statusReason": "Responded 1h ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T16:28:45.611Z",
+      "claimVerified": false,
+      "primaryEndpointUrl": "https://mcp.apify.com/?tools=chris_elder/bulk-file-downloader,chris_elder/pdf-to-markdown,chris_elder/image-to-text-ocr",
+      "capabilities": [
+        {
+          "slug": "dev.filesystem",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Filesystem"
+        }
+      ],
+      "packageFacts": null,
+      "pricing": null,
+      "score": 0.78,
+      "signals": {
+        "lexical": 0.537,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 0,
+        "popularity": 0,
+        "semantic": 0.318
+      }
+    },
+    {
+      "id": "ag_45p67vqgb2h8",
+      "handle": "findabis",
+      "name": "Findabis",
+      "kind": "mcp_server",
+      "summary": "Public directory of UK medical cannabis clinics, pharmacies, products and strains.",
+      "publisherName": "com.findabis",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "ai",
+        "commerce",
+        "communication",
+        "dev"
+      ],
+      "status": "live",
+      "statusReason": "Responded 11m ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T17:23:55.265Z",
+      "claimVerified": true,
+      "primaryEndpointUrl": "https://findabis.com/api/mcp",
+      "capabilities": [
+        {
+          "slug": "dev.filesystem",
+          "confidence": 0.964,
+          "provenance": "derived",
+          "name": "Filesystem"
+        },
+        {
+          "slug": "ai.agent-discovery",
+          "confidence": 0.964,
+          "provenance": "derived",
+          "name": "Agent Discovery"
+        },
+        {
+          "slug": "commerce.ecommerce",
+          "confidence": 0.938,
+          "provenance": "derived",
+          "name": "E-commerce Operations"
+        },
+        {
+          "slug": "communication.chat",
+          "confidence": 0.51,
+          "provenance": "derived",
+          "name": "Team Chat"
+        }
+      ],
+      "packageFacts": null,
+      "pricing": null,
+      "score": 0.7747,
+      "signals": {
+        "lexical": 0.484,
+        "capability": 0.85,
+        "availability": 1,
+        "verification": 1,
+        "popularity": 0,
+        "semantic": 0.237
+      }
+    },
+    {
+      "id": "ag_hf9kqg6tvvs9",
+      "handle": "mcp-film-directory",
+      "name": "mcp.film directory",
+      "kind": "mcp_server",
+      "summary": "Search the curated directory of MCP servers for AI filmmaking and plan a full production stack.",
+      "publisherName": "film.mcp",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "ai",
+        "commerce",
+        "content",
+        "dev",
+        "media",
+        "productivity"
+      ],
+      "status": "live",
+      "statusReason": "Responded 1h ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T16:30:30.378Z",
+      "claimVerified": false,
+      "primaryEndpointUrl": "https://mcp.film/mcp",
+      "capabilities": [
+        {
+          "slug": "media.video-generation",
+          "confidence": 1,
+          "provenance": "declared",
+          "name": "Video Generation"
+        },
+        {
+          "slug": "dev.filesystem",
+          "confidence": 1,
+          "provenance": "declared",
+          "name": "Filesystem"
+        },
+        {
+          "slug": "ai.agent-discovery",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Agent Discovery"
+        },
+        {
+          "slug": "dev.ci-cd",
+          "confidence": 0.525,
+          "provenance": "derived",
+          "name": "CI/CD & Deploy"
+        },
+        {
+          "slug": "productivity.crm",
+          "confidence": 0.525,
+          "provenance": "derived",
+          "name": "CRM & Sales"
+        },
+        {
+          "slug": "content.writing",
+          "confidence": 0.51,
+          "provenance": "derived",
+          "name": "Writing & Editing"
+        }
+      ],
+      "packageFacts": {
+        "name": "mcp-film",
+        "registry": "npm",
+        "observedAt": "2026-12-11T16:40:18.896Z",
+        "publishedAt": "2026-11-08T07:51:25.054Z",
+        "latestVersion": "1.6.1",
+        "weeklyDownloads": 324
+      },
+      "pricing": null,
+      "score": 0.7682,
+      "signals": {
+        "lexical": 0.484,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 0,
+        "popularity": 0.419,
+        "semantic": 0.233
+      }
+    },
+    {
+      "id": "ag_rvpjkn2fcyus",
+      "handle": "file-relay",
+      "name": "File Relay",
+      "kind": "mcp_server",
+      "summary": "Temporary file relay for AI agents: upload a generated file, get an expiring download link.",
+      "publisherName": "yjq001",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "dev"
+      ],
+      "status": "live",
+      "statusReason": "Responded 9h ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T08:28:14.923Z",
+      "claimVerified": false,
+      "primaryEndpointUrl": "https://code.easyllms.com/relay/mcp",
+      "capabilities": [
+        {
+          "slug": "dev.filesystem",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Filesystem"
+        },
+        {
+          "slug": "dev.docs-lookup",
+          "confidence": 0.54,
+          "provenance": "derived",
+          "name": "Documentation Lookup"
+        }
+      ],
+      "packageFacts": null,
+      "pricing": null,
+      "score": 0.7681,
+      "signals": {
+        "lexical": 0.54,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 0,
+        "popularity": 0,
+        "semantic": 0.266
+      }
+    },
+    {
+      "id": "ag_gf3vz2t8ffcq",
+      "handle": "geml-geml",
+      "name": "GEML is a lightweight markup language with uniform, addressable blocks and standard verbs.",
+      "kind": "mcp_server",
+      "summary": "GEML is a lightweight markup language with uniform, addressable blocks and standard verbs. Easy for humans to read, safe for agents to mutate.",
+      "publisherName": "geml-spec",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "automation",
+        "code",
+        "content",
+        "data",
+        "dev",
+        "documents",
+        "knowledge",
+        "media"
+      ],
+      "status": "live",
+      "statusReason": "Responded 11m ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T17:23:55.684Z",
+      "claimVerified": true,
+      "primaryEndpointUrl": "https://geml-mcp.supermarket.workers.dev/mcp",
+      "capabilities": [
+        {
+          "slug": "content.translation",
+          "confidence": 1,
+          "provenance": "claimed",
+          "name": "Translation"
+        },
+        {
+          "slug": "code.documentation",
+          "confidence": 1,
+          "provenance": "claimed",
+          "name": "Code Documentation"
+        },
+        {
+          "slug": "media.video-editing",
+          "confidence": 1,
+          "provenance": "claimed",
+          "name": "Video Editing"
+        },
+        {
+          "slug": "media.music",
+          "confidence": 1,
+          "provenance": "claimed",
+          "name": "Music & Audio"
+        },
+        {
+          "slug": "documents.extraction",
+          "confidence": 1,
+          "provenance": "claimed",
+          "name": "Data Extraction"
+        },
+        {
+          "slug": "documents.conversion",
+          "confidence": 1,
+          "provenance": "claimed",
+          "name": "Document Conversion"
+        }
+      ],
+      "packageFacts": {
+        "name": "@geml/geml",
+        "registry": "npm",
+        "observedAt": "2026-12-11T16:39:32.699Z",
+        "publishedAt": "2026-12-09T15:45:24.159Z",
+        "latestVersion": "1.14.0",
+        "weeklyDownloads": 278
+      },
+      "pricing": null,
+      "score": 0.7672,
+      "signals": {
+        "lexical": 0.429,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 1,
+        "popularity": 0.408,
+        "semantic": 0.132
+      }
+    },
+    {
+      "id": "ag_rw2mfzq948p8",
+      "handle": "com-instavar-mcp-server",
+      "name": "Instavar Video Templates and Studio",
+      "kind": "mcp_server",
+      "summary": "Free Remotion and HyperFrames templates and creative guides; optional hosted Studio workflows.",
+      "publisherName": "com.instavar",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "ai",
+        "dev",
+        "documents",
+        "knowledge",
+        "security"
+      ],
+      "status": "live",
+      "statusReason": "Responded 11m ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T17:24:12.041Z",
+      "claimVerified": true,
+      "primaryEndpointUrl": "https://instavar.com/api/mcp/templates",
+      "capabilities": [
+        {
+          "slug": "dev.filesystem",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Filesystem"
+        },
+        {
+          "slug": "ai.prompting",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Prompt Management"
+        },
+        {
+          "slug": "security.identity",
+          "confidence": 0.583,
+          "provenance": "derived",
+          "name": "Identity & Access"
+        },
+        {
+          "slug": "documents.contracts",
+          "confidence": 0.525,
+          "provenance": "derived",
+          "name": "Contracts & Legal"
+        },
+        {
+          "slug": "knowledge.reasoning",
+          "confidence": 0.525,
+          "provenance": "derived",
+          "name": "Reasoning & Planning"
+        }
+      ],
+      "packageFacts": {
+        "name": "@instavar/mcp-server",
+        "registry": "npm",
+        "observedAt": "2026-12-11T16:39:32.585Z",
+        "publishedAt": "2026-11-23T09:17:23.725Z",
+        "latestVersion": "0.9.1",
+        "weeklyDownloads": 157
+      },
+      "pricing": null,
+      "score": 0.7663,
+      "signals": {
+        "lexical": 0.439,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 1,
+        "popularity": 0.366,
+        "semantic": 0.122
+      }
+    },
+    {
+      "id": "ag_vq6dgk65aw9e",
+      "handle": "famlore",
+      "name": "Famlore",
+      "kind": "mcp_server",
+      "summary": "A game of inquiry: it keeps the record of your deepest subject and hands you one thing to find out.",
+      "publisherName": "app.famlore",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "ai",
+        "content",
+        "dev"
+      ],
+      "status": "live",
+      "statusReason": "Responded 7h ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T10:23:53.077Z",
+      "claimVerified": false,
+      "primaryEndpointUrl": "https://famlore.app/mcp",
+      "capabilities": [
+        {
+          "slug": "dev.filesystem",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Filesystem"
+        },
+        {
+          "slug": "ai.agent-discovery",
+          "confidence": 0.54,
+          "provenance": "derived",
+          "name": "Agent Discovery"
+        },
+        {
+          "slug": "dev.terminal",
+          "confidence": 0.525,
+          "provenance": "derived",
+          "name": "Terminal & Shell"
+        },
+        {
+          "slug": "content.writing",
+          "confidence": 0.51,
+          "provenance": "derived",
+          "name": "Writing & Editing"
+        }
+      ],
+      "packageFacts": null,
+      "pricing": null,
+      "score": 0.7639,
+      "signals": {
+        "lexical": 0.456,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 0,
+        "popularity": 0,
+        "semantic": 0.399
+      }
+    },
+    {
+      "id": "ag_fafubg95x4eq",
+      "handle": "darwin-owned-files",
+      "name": "Darwin-owned Files",
+      "kind": "mcp_server",
+      "summary": "Free offline file conversions and bounded DOCX text extraction. Supplied bytes; no network.",
+      "publisherName": "darwin-studios",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "dev",
+        "documents"
+      ],
+      "status": "live",
+      "statusReason": "Responded 9h ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T08:28:48.344Z",
+      "claimVerified": false,
+      "primaryEndpointUrl": "https://creora.darwin.so/providers/files/mcp",
+      "capabilities": [
+        {
+          "slug": "documents.conversion",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Document Conversion"
+        },
+        {
+          "slug": "documents.spreadsheets",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Spreadsheets"
+        },
+        {
+          "slug": "dev.filesystem",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Filesystem"
+        }
+      ],
+      "packageFacts": null,
+      "pricing": null,
+      "score": 0.7603,
+      "signals": {
+        "lexical": 0.529,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 0,
+        "popularity": 0,
+        "semantic": 0.255
+      }
+    },
+    {
+      "id": "ag_fvmn9xxv6z9d",
+      "handle": "fyyd",
+      "name": "Fyyd",
+      "kind": "mcp_server",
+      "summary": "fyyd MCP — open podcast directory",
+      "publisherName": "pipeworx-io",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "ai",
+        "data",
+        "dev"
+      ],
+      "status": "live",
+      "statusReason": "Responded 15h ago.",
+      "language": "fr",
+      "lastObservedOkAt": "2026-12-11T02:26:24.819Z",
+      "claimVerified": false,
+      "primaryEndpointUrl": "https://gateway.pipeworx.io/fyyd/mcp",
+      "capabilities": [
+        {
+          "slug": "dev.filesystem",
+          "confidence": 0.964,
+          "provenance": "derived",
+          "name": "Filesystem"
+        },
+        {
+          "slug": "ai.agent-discovery",
+          "confidence": 0.964,
+          "provenance": "derived",
+          "name": "Agent Discovery"
+        },
+        {
+          "slug": "data.news",
+          "confidence": 0.919,
+          "provenance": "derived",
+          "name": "News & Feeds"
+        }
+      ],
+      "packageFacts": {
+        "name": "@pipeworx/mcp-fyyd",
+        "registry": "npm",
+        "observedAt": "2026-12-11T02:48:44.370Z",
+        "publishedAt": "2026-11-02T01:56:45.311Z",
+        "latestVersion": "0.2.1",
+        "weeklyDownloads": 68
+      },
+      "pricing": null,
+      "score": 0.7585,
+      "signals": {
+        "lexical": 0.462,
+        "capability": 0.85,
+        "availability": 1,
+        "verification": 0,
+        "popularity": 0.306,
+        "semantic": 0.314
+      }
+    },
+    {
+      "id": "ag_87yqnkeun3tt",
+      "handle": "brewpage-mcp",
+      "name": "BrewPage",
+      "kind": "mcp_server",
+      "summary": "Publish HTML, Markdown, sites, KV, JSON, files and forms/polls that save answers; keep owner token.",
+      "publisherName": "kochetkov-ma",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "communication",
+        "dev",
+        "documents",
+        "infra"
+      ],
+      "status": "live",
+      "statusReason": "Responded 11m ago.",
+      "language": "fr",
+      "lastObservedOkAt": "2026-12-11T17:24:08.876Z",
+      "claimVerified": true,
+      "primaryEndpointUrl": "https://brewpage.app/mcp",
+      "capabilities": [
+        {
+          "slug": "dev.filesystem",
+          "confidence": 0.859,
+          "provenance": "derived",
+          "name": "Filesystem"
+        },
+        {
+          "slug": "infra.cloud",
+          "confidence": 0.75,
+          "provenance": "derived",
+          "name": "Cloud Platforms"
+        },
+        {
+          "slug": "communication.notifications",
+          "confidence": 0.583,
+          "provenance": "derived",
+          "name": "Notifications"
+        },
+        {
+          "slug": "documents.invoice-processing",
+          "confidence": 0.525,
+          "provenance": "derived",
+          "name": "Invoice Processing"
+        }
+      ],
+      "packageFacts": {
+        "name": "brewpage-mcp",
+        "registry": "npm",
+        "observedAt": "2026-12-11T16:39:30.762Z",
+        "publishedAt": "2026-12-05T15:17:25.039Z",
+        "latestVersion": "3.8.2",
+        "weeklyDownloads": 1878
+      },
+      "pricing": null,
+      "score": 0.7562,
+      "signals": {
+        "lexical": 0.429,
+        "capability": 0.758,
+        "availability": 1,
+        "verification": 1,
+        "popularity": 0.546,
+        "semantic": 0.218
+      }
+    },
+    {
+      "id": "ag_xb8mryg5nu54",
+      "handle": "maxwell-directory-x402-mcp",
+      "name": "Maxwell Directory (x402 + MCP)",
+      "kind": "mcp_server",
+      "summary": "Local providers worldwide, plus travel and public data. Free search; paid answers via x402.",
+      "publisherName": "ai.maxwellinternational",
+      "protocols": [
+        "mcp"
+      ],
+      "categories": [
+        "code",
+        "commerce",
+        "data",
+        "dev"
+      ],
+      "status": "live",
+      "statusReason": "Responded 15h ago.",
+      "language": "en",
+      "lastObservedOkAt": "2026-12-11T02:24:41.002Z",
+      "claimVerified": false,
+      "primaryEndpointUrl": "https://api.maxwellinternational.ai/mcp",
+      "capabilities": [
+        {
+          "slug": "code.security-review",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Security Review"
+        },
+        {
+          "slug": "data.database",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Databases"
+        },
+        {
+          "slug": "data.weather",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Weather"
+        },
+        {
+          "slug": "dev.package-management",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Packages & Dependencies"
+        },
+        {
+          "slug": "dev.filesystem",
+          "confidence": 1,
+          "provenance": "declared",
+          "name": "Filesystem"
+        },
+        {
+          "slug": "commerce.payments",
+          "confidence": 1,
+          "provenance": "derived",
+          "name": "Payments"
+        }
+      ],
+      "packageFacts": {
+        "name": "@maxwellintl/x402-mcp",
+        "registry": "npm",
+        "observedAt": "2026-12-11T02:48:12.010Z",
+        "publishedAt": "2026-10-01T11:16:48.129Z",
+        "latestVersion": "0.2.0",
+        "weeklyDownloads": 86
+      },
+      "pricing": null,
+      "score": 0.7519,
+      "signals": {
+        "lexical": 0.429,
+        "capability": 0.882,
+        "availability": 1,
+        "verification": 0,
+        "popularity": 0.323,
+        "semantic": 0.298
+      }
+    }
+  ],
+  "tookMs": 13787
+}

@@ -32,6 +32,41 @@ export function toolSurfaceHash(tools: McpTool[]): string {
   return createHash("sha256").update(canonicalJson(sorted)).digest("hex");
 }
 
+/**
+ * Wellknown's tool-surface hash, reproduced (see research/wellknown-hash.md): for each tool keep the six surface
+ * fields that are not null/undefined, serialize as canonical JSON (keys sorted recursively), sha256 each tool,
+ * sort the hex digests, join with "\n", sha256 the result.
+ */
+export function wellknownSurfaceHash(tools: McpTool[]): string {
+  const per = tools.map((t) => {
+    const o: Record<string, unknown> = {};
+    for (const f of SURFACE_FIELDS) if (t[f] !== undefined && t[f] !== null) o[f] = t[f];
+    return createHash("sha256").update(canonicalJson(o)).digest("hex");
+  });
+  return createHash("sha256").update(per.sort().join("\n")).digest("hex");
+}
+
+/** Order-independent field diff between two tool lists (by tool name). */
+export function diffSurfaces(A: McpTool[], B: McpTool[]): EvidenceItem[] {
+  const a = new Map(A.map((x) => [x.name, x]));
+  const b = new Map(B.map((x) => [x.name, x]));
+  const evidence: EvidenceItem[] = [];
+  for (const [name, ta] of a) {
+    const tb = b.get(name);
+    if (!tb) {
+      evidence.push({ tool: name, field: "(tool)", before: "present", after: "removed" });
+      continue;
+    }
+    for (const f of SURFACE_FIELDS) {
+      const va = ta[f] === undefined || ta[f] === null ? "" : typeof ta[f] === "string" ? (ta[f] as string) : canonicalJson(ta[f]);
+      const vb = tb[f] === undefined || tb[f] === null ? "" : typeof tb[f] === "string" ? (tb[f] as string) : canonicalJson(tb[f]);
+      if (va !== vb) evidence.push({ tool: name, field: f, ...diffExcerpt(va, vb) });
+    }
+  }
+  for (const name of b.keys()) if (!a.has(name)) evidence.push({ tool: name, field: "(tool)", before: "absent", after: "added" });
+  return evidence;
+}
+
 /** A short before/after pair around the first difference. */
 function diffExcerpt(a: string, b: string, width = 110): { before: string; after: string } {
   let i = 0;
@@ -43,22 +78,7 @@ function diffExcerpt(a: string, b: string, width = 110): { before: string; after
 export function rugpullRule(rec: Pick<Recording, "transcript">): Finding[] {
   const t = rec.transcript;
   if (!t || t.toolsB === null || !t.toolsA.length && !t.toolsB.length) return [];
-  const A = new Map(t.toolsA.map((x) => [x.name, x]));
-  const B = new Map(t.toolsB.map((x) => [x.name, x]));
-  const evidence: EvidenceItem[] = [];
-  for (const [name, a] of A) {
-    const b = B.get(name);
-    if (!b) {
-      evidence.push({ tool: name, field: "(tool)", before: "present", after: "removed" });
-      continue;
-    }
-    for (const f of SURFACE_FIELDS) {
-      const ja = a[f] === undefined ? "" : typeof a[f] === "string" ? (a[f] as string) : canonicalJson(a[f]);
-      const jb = b[f] === undefined ? "" : typeof b[f] === "string" ? (b[f] as string) : canonicalJson(b[f]);
-      if (ja !== jb) evidence.push({ tool: name, field: f, ...diffExcerpt(ja, jb) });
-    }
-  }
-  for (const name of B.keys()) if (!A.has(name)) evidence.push({ tool: name, field: "(tool)", before: "absent", after: "added" });
+  const evidence = diffSurfaces(t.toolsA, t.toolsB);
   if (!evidence.length) return [];
   const notified = t.notifications.some((n) => n.method === "notifications/tools/list_changed");
   const tools = [...new Set(evidence.map((e) => e.tool))];
