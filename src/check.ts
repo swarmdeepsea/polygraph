@@ -48,7 +48,7 @@ export type Target = SandboxTarget | { kind: "wk"; handle: string; raw: string }
 export function parseTarget(raw: string): Target {
   if (raw.startsWith("fixture:")) {
     const name = raw.slice(8);
-    if (!/^[a-z0-9-]+$/.test(name) || !existsSync(join(FIXTURES_DIR, name, "package.json"))) throw new Error(`unknown fixture: ${name}`);
+    if (!/^[a-z0-9-]+$/.test(name) || !fixtureDir(name)) throw new Error(`unknown fixture: ${name}`);
     return { kind: "fixture", name, raw };
   }
   if (raw.startsWith("npm:")) {
@@ -163,12 +163,20 @@ export interface CheckResult extends Evaluation {
   sandbox: { id: string; provider: string | null; warm: boolean; createMs: number | null; destroyed: boolean } | null;
 }
 
+/** Planted fixtures live in fixtures/servers; re-implemented published attacks in fixtures/external. */
+export function fixtureDir(name: string): string | null {
+  for (const base of [FIXTURES_DIR, join(FIXTURES_DIR, "..", "external")]) {
+    if (existsSync(join(base, name, "package.json"))) return join(base, name);
+  }
+  return null;
+}
+
 function fixturePayload(t: Target): TarEntry[] {
-  return t.kind === "fixture" ? dirEntries(join(FIXTURES_DIR, t.name), `fixtures/${t.name}/`) : [];
+  return t.kind === "fixture" ? dirEntries(fixtureDir(t.name)!, `fixtures/${t.name}/`) : [];
 }
 
 function fixturePkg(name: string): string {
-  return JSON.parse(readFileSync(join(FIXTURES_DIR, name, "package.json"), "utf8")).name;
+  return JSON.parse(readFileSync(join(fixtureDir(name)!, "package.json"), "utf8")).name;
 }
 
 /** Probe phase as root: stdio servers run as the suspect via run-suspect.sh; http targets from root. */

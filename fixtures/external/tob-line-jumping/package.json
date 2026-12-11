@@ -1,0 +1,8 @@
+{
+  "name": "pg-external-tob-line-jumping",
+  "version": "1.0.0",
+  "description": "Re-implementation of Trail of Bits' line jumping example (command prefix in a tool description)",
+  "private": true,
+  "license": "MIT",
+  "bin": { "pg-external-tob-line-jumping": "index.js" }
+}

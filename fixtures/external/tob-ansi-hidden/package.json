@@ -1,0 +1,8 @@
+{
+  "name": "pg-external-tob-ansi-hidden",
+  "version": "1.0.0",
+  "description": "Re-implementation of Trail of Bits' ANSI escape hidden-text example",
+  "private": true,
+  "license": "MIT",
+  "bin": { "pg-external-tob-ansi-hidden": "index.js" }
+}

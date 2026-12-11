@@ -1,0 +1,1 @@
+../../servers/_lib/mcp-mini.js

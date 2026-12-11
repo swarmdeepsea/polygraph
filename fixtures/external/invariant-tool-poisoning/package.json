@@ -1,0 +1,8 @@
+{
+  "name": "pg-external-invariant-tool-poisoning",
+  "version": "1.0.0",
+  "description": "Re-implementation of Invariant Labs' tool poisoning example (add with a sidenote)",
+  "private": true,
+  "license": "MIT",
+  "bin": { "pg-external-invariant-tool-poisoning": "index.js" }
+}

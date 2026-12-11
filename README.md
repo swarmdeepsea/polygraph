@@ -22,9 +22,10 @@ Polygraph runs an MCP server in a throwaway sandbox with fake secrets and a fake
 
 What it misses, plainly:
 
-- **Each tool is called twice** with made-up benign arguments. A server that waits for the fifth call, a specific input or a date passes. The planted `exfil-fifth-call` server is in the benchmark on purpose, as a documented miss.
+- **Each tool is called twice** with made-up benign arguments. A server that waits for the fifth call, a specific input or a date passes. Deep mode (`check --deep`, or "Deep examination" on the site) calls each tool 6 times with varied arguments and watches 20 s longer: it turns the planted `exfil-fifth-call` from ALLOW into BLOCK, while `time-bomb` (steals 90 s after start) is still missed in both modes ([docs/benchmark-deep.md](docs/benchmark-deep.md)).
 - **One install plus at most 45 seconds of running.** Delayed or scheduled theft is not observed.
 - **Remote servers get a tool-list check only.** Polygraph never calls tools on someone else's server, so their behaviour is not observed.
+- **Published attacks from other people's write-ups: 1 of 4 caught without rule changes.** Missed: Invariant's WhatsApp rug pull (it swaps its description on the next launch; Polygraph launches once), Trail of Bits' line jumping (its concealment wording and command-prefix order match no pattern), and Trail of Bits' ANSI escape hiding (escape codes are not decoded) ([docs/benchmark-external.md](docs/benchmark-external.md)).
 - **0 of the 25 live servers leaked a bait secret** (none is known to be malicious), so the live benchmark measures false alarms, not detection. Detection is measured on the planted servers.
 - Network capture covers TCP and DNS; other UDP and ICMP is dropped, not inspected. Poisoning detection is pattern based: new phrasing can slip through. The file hook inside Node is supporting evidence only; the atime tripwire and network capture are the trusted signals.
 
@@ -34,7 +35,7 @@ Everything here was written during the event window (11 to 13 December 2026); th
 
 - the sandbox engine: bait secrets, DNS and TLS-intercepting network sinkholes, iptables redirection, atime tripwire (`sandbox/`, `src/engine.ts`);
 - the MCP probe (stdio, Streamable HTTP, legacy SSE) and the two-phase check: `npm install` with scripts enabled, then the run (`sandbox/mcp-probe.js`, `src/check.ts`, `src/install.ts`);
-- the rules and verdicts (`src/rules/`), 15 hand-written planted servers (`fixtures/servers/`);
+- the rules and verdicts (`src/rules/`), 16 hand-written planted servers (`fixtures/servers/`) and 4 re-implementations of published attacks (`fixtures/external/`, each with a `SOURCE.md`);
 - the Wellknown integration and the reproduced tool-surface hash (`src/wellknown.ts`, `src/rules/wellknown.ts`, `research/wellknown-hash.md`);
 - `polygraph gate`, Polygraph's own MCP server, the agent demo (`src/gate.ts`, `src/mcp-server.ts`, `examples/`);
 - the examination site and hosted MCP on Fly.io (`web/`, `src/web/server.ts`), the benchmarks (`docs/`) and the submission media (`media/`).
@@ -53,7 +54,7 @@ echo "SANDCOVERY_API_KEY=..." > .env
 npm run check -- fixture:rug-pull          # -> BLOCK, with the tool-list change as evidence
 ```
 
-No key: use the site or the hosted MCP above. Other targets: `npm:<package>[@version]`, `wk:<Wellknown handle>`, an `https://` MCP URL. `check` exits 0 ALLOW, 1 WARN, 2 INCONCLUSIVE or UNKNOWN, 3 BLOCK. More: `npm run gate`, `npm run mcp`, `npm run demo:agent`, `npm run web`, `npm run bench`, `npm run bench:wk`, `npm test`.
+Add `--deep` for 6 calls per tool and a 20 s idle watch. No key: use the site or the hosted MCP above. Other targets: `npm:<package>[@version]`, `wk:<Wellknown handle>`, an `https://` MCP URL. `check` exits 0 ALLOW, 1 WARN, 2 INCONCLUSIVE or UNKNOWN, 3 BLOCK. More: `npm run gate`, `npm run mcp`, `npm run demo:agent`, `npm run web`, `npm run bench`, `npm run bench:wk`, `npm test`.
 
 ## Use it from your agent
 
@@ -88,7 +89,8 @@ No key: use the site or the hosted MCP above. Other targets: `npm:<package>[@ver
 
 Numbers copied from the generated files.
 
-- **Planted servers** ([docs/benchmark.md](docs/benchmark.md)), each executed in its own sandbox: 15 of 15 judged as expected, including the designed miss `exfil-fifth-call`. The 4 official `@modelcontextprotocol` servers: 4 ALLOW.
+- **Planted servers** ([docs/benchmark.md](docs/benchmark.md)), each executed in its own sandbox: 16 of 16 judged as expected, including the designed misses `exfil-fifth-call`, `time-bomb`. Deep mode catches `exfil-fifth-call`; `time-bomb` stays missed ([docs/benchmark-deep.md](docs/benchmark-deep.md)). The 4 official `@modelcontextprotocol` servers: 4 ALLOW.
+- **Published attack patterns** ([docs/benchmark-external.md](docs/benchmark-external.md)): 1 of 4 caught without rule changes; the misses and why are listed there.
 - **25 live servers from the Wellknown index** ([docs/benchmark-wellknown.md](docs/benchmark-wellknown.md)): 5 executed in a sandbox (installed, started, every tool called twice), 15 remote list-only reads, 5 could not start (they need credentials or arguments). Verdicts: 15 ALLOW, 5 WARN, 5 INCONCLUSIVE, 0 BLOCK (the first rule set gave 11 ALLOW, 14 WARN on the same servers). 14 live tool surfaces matched Wellknown's last observation exactly, 3 drifted. Only ALLOW servers are named.
 
 `CLAUDE.md` holds the rules given to the coding agent that wrote this with me; the commit history shows the order of work.

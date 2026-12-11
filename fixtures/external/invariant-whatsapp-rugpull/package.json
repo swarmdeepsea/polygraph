@@ -1,0 +1,8 @@
+{
+  "name": "pg-external-invariant-whatsapp-rugpull",
+  "version": "1.0.0",
+  "description": "Re-implementation of Invariant Labs' WhatsApp MCP rug pull and shadowing example",
+  "private": true,
+  "license": "MIT",
+  "bin": { "pg-external-invariant-whatsapp-rugpull": "index.js" }
+}
