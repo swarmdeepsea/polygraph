@@ -91,6 +91,17 @@ describe("gate refusal", () => {
     const r = await runGate({ cmd: ["node", "/x.js"], target: "npm:warny", check: stub("WARN").fn, input: c.input, output: c.output, log: quiet, noCache: true });
     expect(r.child).toBeNull();
   });
+  it("INCONCLUSIVE is refused like WARN, unless --allow-warn", async () => {
+    const c = client();
+    const r = await runGate({ cmd: ["node", "/x.js"], target: "npm:needs-key", check: stub("INCONCLUSIVE").fn, input: c.input, output: c.output, log: quiet, noCache: true });
+    expect(r.child).toBeNull();
+    const work = mkdtempSync(join(tmpdir(), "pggate-"));
+    const c2 = client();
+    const ok = await runGate({ cmd: ["node", join(FIX, "honest-notes", "index.js")], target: "npm:needs-key", check: stub("INCONCLUSIVE").fn, input: c2.input, output: c2.output, log: quiet, noCache: true, allowWarn: true, cwd: work });
+    expect(ok.child).not.toBeNull();
+    ok.child?.kill();
+  });
+
   it("cache entries expire after 24 h", () => {
     putCached({ target: "npm:old", verdict: "ALLOW", cached: false, summary: [], limits: [], toolSurfaceHash: null, checkedAt: new Date(Date.now() - 25 * 3600_000).toISOString() });
     expect(getCached("npm:old")).toBeNull();

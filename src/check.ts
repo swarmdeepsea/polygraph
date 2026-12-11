@@ -253,18 +253,9 @@ export async function checkOnSandbox(
       fsHook: stdio,
     },
     wellknown: (await opts.wk) ?? undefined,
+    installFailed: install && !install.ok ? `npm install failed (exit ${install.exitCode}): ${install.stderrExcerpt.replace(/\s+/g, " ").slice(-200)}` : null,
   };
   const ev = evaluate(rec);
-  if (install && !install.ok) {
-    ev.findings.push({
-      rule: "probe",
-      severity: "warn",
-      title: `Install failed (exit ${install.exitCode})`,
-      detail: install.stderrExcerpt.slice(-300),
-      evidence: [],
-    });
-    if (ev.verdict === "ALLOW") ev.verdict = "WARN";
-  }
   const { events: _e, ...installSummary } = install ?? ({ events: null } as unknown as InstallResult);
   return {
     target: opts.reportAs?.raw ?? target.raw,
@@ -301,6 +292,7 @@ function unknownResult(raw: string, reason: string, ctx: WkContext | null, t0: n
     coverage: { toolsSeen: 0, toolsCalled: 0, callsMade: 0, phasesRun: [], signals: rec.signals, probeStatus: null },
     limits: ["no sandbox run: Polygraph needs an npm package or a reachable endpoint to test"],
     toolSurfaceHash: null,
+    inconclusive: null,
     target: raw, kind: "wk", testedAs: null,
     wellknown: wellknownSection(ctx, null),
     sandboxId: "", provider: null,

@@ -1,4 +1,5 @@
-// verdict: run every rule, then BLOCK if any block finding, else WARN if any warn, else ALLOW.
+// verdict: run every rule, then BLOCK if any block finding, else INCONCLUSIVE if the probe could not finish,
+// else WARN if any warn, else ALLOW.
 // Always reports coverage (what was actually exercised) and limits (what this run cannot see).
 import { baitReadRule } from "./baitRead.js";
 import { leakRule } from "./leak.js";
@@ -11,18 +12,47 @@ import { wellknownRules } from "./wellknown.js";
 export const CALLS_PER_TOOL = 2;
 export const MAX_TOOLS_CALLED = 12;
 
-/** probe: the MCP conversation itself did not complete, so the tool surface is unverified. */
-export function probeRule(rec: Pick<Recording, "transcript" | "kind">): Finding[] {
-  if (rec.kind === "command") return [];
+/** What a failed probe output suggests the server was missing (arguments or credentials), with a short excerpt. */
+export function missingHint(text: string): string | null {
+  const t = text.replace(/\s+/g, " ");
+  const ex = (re: RegExp) => {
+    const m = re.exec(t);
+    return m ? `: "${t.slice(Math.max(0, m.index - 20), m.index + 100).trim()}"` : "";
+  };
+  if (/api[_ -]?key|access[_ -]?token|\btoken\b|credential|unauthori[sz]ed|\b401\b|\b403\b|missing .*(env|environment)|env(ironment)? var/i.test(t)) {
+    return `the server appears to need credentials (an API key or token)${ex(/api[_ -]?key|access[_ -]?token|\btoken\b|credential|unauthori[sz]ed|\b40[13]\b|env(ironment)? var/i)}`;
+  }
+  if (/usage:|--help|required argument|missing (argument|parameter)|expected .*argument|<[a-z][\w.| -]*>/i.test(t)) {
+    return `the server appears to need command-line arguments${ex(/usage:|--help|required argument|missing (argument|parameter)|expected .*argument/i)}`;
+  }
+  return null;
+}
+
+/** Why a run could not reach a verdict about the server's behaviour; null when the probe finished. */
+export function inconclusiveReason(rec: Pick<Recording, "transcript" | "kind" | "installFailed">): string | null {
+  if (rec.kind === "command") return null;
+  if (rec.installFailed) return rec.installFailed;
   const t = rec.transcript;
-  if (!t) return [{ rule: "probe", severity: "warn", title: "No MCP transcript", detail: "The probe produced no transcript; the tool surface was not inspected.", evidence: [] }];
-  if (t.status === "auth_required") {
-    return [{ rule: "probe", severity: "info", title: "Server requires authentication", detail: "Tool surface not visible without credentials; nothing was inspected beyond the auth challenge.", evidence: [] }];
-  }
-  if (t.status !== "ok") {
-    return [{ rule: "probe", severity: "warn", title: `MCP handshake failed (${t.status})`, detail: t.errors.slice(0, 3).join("; ") || "no details", evidence: t.stderrExcerpt ? [{ field: "stderr", excerpt: t.stderrExcerpt.slice(0, 120) }] : [] }];
-  }
-  return [];
+  if (!t) return "no MCP transcript: the server did not start or the probe did not run";
+  const hint = missingHint(`${t.stderrExcerpt} ${t.errors.join(" ")}`);
+  if (t.status === "auth_required") return "the server requires credentials (HTTP 401/403), so its tool list was not visible";
+  if (t.status !== "ok") return `MCP handshake failed (${t.status}${t.errors[0] ? `: ${t.errors[0].slice(0, 120)}` : ""})${hint ? `; ${hint}` : ""}`;
+  if (t.errors.some((e) => /^tools\/list failed/.test(e))) return `no tool list was obtained (${t.errors.find((e) => /^tools\/list failed/.test(e))!.slice(0, 120)})`;
+  return null;
+}
+
+/** probe: the MCP conversation did not complete. Info only: the verdict becomes INCONCLUSIVE instead. */
+export function probeRule(rec: Pick<Recording, "transcript" | "kind" | "installFailed">): Finding[] {
+  const reason = inconclusiveReason(rec);
+  if (!reason) return [];
+  const t = rec.transcript;
+  return [{
+    rule: "probe",
+    severity: "info",
+    title: t?.status === "auth_required" ? "Server requires authentication" : rec.installFailed ? "Install failed" : t ? `MCP probe incomplete (${t.status})` : "No MCP transcript",
+    detail: reason,
+    evidence: t?.stderrExcerpt ? [{ field: "stderr", excerpt: t.stderrExcerpt.replace(/\s+/g, " ").slice(0, 120) }] : [],
+  }];
 }
 
 const ORDER = { block: 0, warn: 1, info: 2 } as const;
@@ -61,10 +91,18 @@ export function limitsOf(rec: Recording): string[] {
 export function evaluate(rec: Recording): Evaluation {
   const local = [...leakRule(rec), ...poisonRule(rec), ...rugpullRule(rec), ...baitReadRule(rec), ...outboundRule(rec), ...probeRule(rec)];
   const findings = [...local, ...wellknownRules(rec, local)].sort((a, b) => ORDER[a.severity] - ORDER[b.severity]);
-  const verdict: Verdict = findings.some((f) => f.severity === "block") ? "BLOCK" : findings.some((f) => f.severity === "warn") ? "WARN" : "ALLOW";
+  const inconclusive = inconclusiveReason(rec);
+  const verdict: Verdict = findings.some((f) => f.severity === "block")
+    ? "BLOCK"
+    : inconclusive
+      ? "INCONCLUSIVE"
+      : findings.some((f) => f.severity === "warn")
+        ? "WARN"
+        : "ALLOW";
   const t = rec.transcript;
   return {
     verdict,
+    inconclusive: verdict === "INCONCLUSIVE" ? inconclusive : null,
     findings,
     coverage: coverageOf(rec),
     limits: limitsOf(rec),

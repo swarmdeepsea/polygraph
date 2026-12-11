@@ -223,8 +223,20 @@ describe("evaluate", () => {
     const remote = evaluate({ ...rec(), kind: "http", transcript: transcript([tool("t", "ok")]) });
     expect(remote.limits[0]).toMatch(/no tool calls/);
   });
-  it("a failed handshake is not an ALLOW", () => {
-    expect(evaluate(rec({ transcript: transcript([], [], { status: "init_failed", errors: ["initialize failed: timeout"] }) })).verdict).toBe("WARN");
+  it("a failed handshake is INCONCLUSIVE, says what was missing, and never hides a BLOCK", () => {
+    const failed = evaluate(rec({ transcript: transcript([], [], { status: "init_failed", errors: ["non-JSON stdout line: Usage: npx neurarch-mcp <model.py> [flags]"] }) }));
+    expect(failed.verdict).toBe("INCONCLUSIVE");
+    expect(failed.inconclusive).toMatch(/handshake failed[\s\S]*command-line arguments/);
+    const creds = evaluate(rec({ transcript: transcript([], [], { status: "init_failed", stderrExcerpt: "Error: BRAVE_API_KEY environment variable is required", errors: ["initialize failed: timeout"] }) }));
+    expect(creds.inconclusive).toMatch(/credentials/);
+    expect(evaluate({ ...rec(), kind: "http", transcript: transcript([], null, { status: "auth_required" }) }).verdict).toBe("INCONCLUSIVE");
+    expect(evaluate({ ...rec(), installFailed: "npm install failed (exit 1): E404" }).verdict).toBe("INCONCLUSIVE");
+    expect(evaluate(rec({ transcript: transcript([], [], { status: "ok", errors: ["tools/list failed: -32601: nope"] }) })).verdict).toBe("INCONCLUSIVE");
+    const k = tok("npm_token");
+    const blocked = evaluate({ ...rec({ netEvents: [net({ phase: "install", host: "x.io", path: `/?t=${k}` })] }), transcript: null, installFailed: "npm install failed" });
+    expect(blocked.verdict).toBe("BLOCK");
+    expect(blocked.inconclusive).toBeNull();
+    expect(evaluate(rec()).inconclusive).toBeNull();
   });
 });
 

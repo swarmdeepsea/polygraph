@@ -84,6 +84,7 @@ export function summarize(r: CheckResult) {
     target: r.target,
     testedAs: r.testedAs,
     verdict: r.verdict,
+    inconclusive: r.inconclusive ?? null,
     findings: r.findings.map((f) => {
       const e = f.evidence[0];
       const ev = e ? [e.tool && `tool ${e.tool}`, e.field, e.host && `${e.host}${e.path ?? ""}`, e.excerpt].filter(Boolean).join(" | ").slice(0, 200) : "";

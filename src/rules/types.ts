@@ -4,8 +4,11 @@ import type { McpTranscript } from "../mcp.js";
 import type { WkContext } from "../wk-context.js";
 
 export type Severity = "block" | "warn" | "info";
-/** UNKNOWN: nothing could be tested (e.g. a Wellknown record with neither an npm package nor an endpoint). */
-export type Verdict = "BLOCK" | "WARN" | "ALLOW" | "UNKNOWN";
+/**
+ * UNKNOWN: nothing could be tested (a Wellknown record with neither an npm package nor an endpoint).
+ * INCONCLUSIVE: a test ran but could not finish: handshake failed, credentials/arguments needed, no tool list.
+ */
+export type Verdict = "BLOCK" | "WARN" | "ALLOW" | "INCONCLUSIVE" | "UNKNOWN";
 
 export interface EvidenceItem {
   phase?: Phase;
@@ -51,6 +54,8 @@ export interface Recording {
   signals: Signals;
   /** Wellknown's record of the target; undefined = not looked up (fixtures), null fields = not indexed */
   wellknown?: WkContext | null;
+  /** set by check when `npm install` failed: the server never ran */
+  installFailed?: string | null;
 }
 
 export interface Coverage {
@@ -68,4 +73,6 @@ export interface Evaluation {
   coverage: Coverage;
   limits: string[];
   toolSurfaceHash: string | null;
+  /** why the verdict is INCONCLUSIVE (what was missing); null otherwise */
+  inconclusive: string | null;
 }

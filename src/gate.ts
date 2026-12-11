@@ -95,12 +95,15 @@ export function putCached(d: GateDecision): void {
   writeFileSync(p, JSON.stringify(all, null, 2));
 }
 
-export function decisionFrom(target: string, r: Pick<CheckResult, "verdict" | "findings" | "limits" | "toolSurfaceHash">): GateDecision {
+export function decisionFrom(target: string, r: Pick<CheckResult, "verdict" | "findings" | "limits" | "toolSurfaceHash"> & { inconclusive?: string | null }): GateDecision {
   return {
     target,
     verdict: r.verdict,
     cached: false,
-    summary: r.findings.filter((f) => f.severity !== "info").map((f) => `[${f.severity.toUpperCase()}] ${f.rule}: ${f.title}${f.evidence[0]?.excerpt ? ` (${f.evidence[0].excerpt.slice(0, 100)})` : ""}`),
+    summary: [
+      ...(r.inconclusive ? [`[INCONCLUSIVE] ${r.inconclusive}`] : []),
+      ...r.findings.filter((f) => f.severity !== "info").map((f) => `[${f.severity.toUpperCase()}] ${f.rule}: ${f.title}${f.evidence[0]?.excerpt ? ` (${f.evidence[0].excerpt.slice(0, 100)})` : ""}`),
+    ],
     limits: r.limits,
     toolSurfaceHash: r.toolSurfaceHash,
     checkedAt: new Date().toISOString(),
@@ -108,7 +111,8 @@ export function decisionFrom(target: string, r: Pick<CheckResult, "verdict" | "f
 }
 
 export function allowed(d: GateDecision, allowWarn: boolean): boolean {
-  return d.verdict === "ALLOW" || d.verdict === "PIN_ONLY" || (allowWarn && d.verdict === "WARN");
+  // INCONCLUSIVE (and UNKNOWN) are treated like WARN: refused unless --allow-warn
+  return d.verdict === "ALLOW" || d.verdict === "PIN_ONLY" || (allowWarn && (d.verdict === "WARN" || d.verdict === "INCONCLUSIVE" || d.verdict === "UNKNOWN"));
 }
 
 export function reportText(d: GateDecision, extra: string[] = []): string {

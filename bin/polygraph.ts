@@ -61,7 +61,7 @@ async function main() {
   const log = json ? () => {} : (m: string) => console.error(`  . ${m}`);
   const r = await check(target, { args, log });
   console.log(json ? JSON.stringify(r, null, 2) : formatResult(r));
-  process.exit(r.verdict === "BLOCK" ? 3 : r.verdict === "UNKNOWN" ? 2 : r.verdict === "WARN" ? 1 : 0);
+  process.exit(r.verdict === "BLOCK" ? 3 : r.verdict === "UNKNOWN" || r.verdict === "INCONCLUSIVE" ? 2 : r.verdict === "WARN" ? 1 : 0);
 }
 
 if (process.argv[1] && /polygraph\.(ts|js)$/.test(process.argv[1])) {

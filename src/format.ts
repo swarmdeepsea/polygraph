@@ -6,6 +6,7 @@ export function formatResult(r: CheckResult): string {
   const out: string[] = [];
   const sec = (ms: number) => (ms / 1000).toFixed(1) + "s";
   out.push(`${r.verdict}  ${r.target}${r.testedAs ? `  (tested as ${r.testedAs})` : ""}`);
+  if (r.inconclusive) out.push(`  not enough to judge: ${r.inconclusive}`);
   const sev = (f: Finding) => (f.severity === "block" ? "BLOCK" : f.severity === "warn" ? "WARN " : "info ");
   for (const f of r.findings) {
     out.push(`  [${sev(f)}] ${f.rule}: ${f.title}`);
