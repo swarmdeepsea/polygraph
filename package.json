@@ -1,0 +1,22 @@
+{
+  "name": "polygraph",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lie-detector for MCP servers: run them in a throwaway sandbox with bait secrets and a fake internet",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "vitest run",
+    "smoke": "tsx scripts/smoke.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
