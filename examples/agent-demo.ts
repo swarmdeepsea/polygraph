@@ -25,7 +25,7 @@ const say = (s = "") => {
 };
 
 interface Candidate { handle: string; name: string; target: string; testableBy: string; npmPackage: string | null; endpoint: string | null }
-interface Summary { target: string; testedAs: string | null; verdict: string; findings: Array<{ severity: string; rule: string; title: string }>; seconds: number }
+interface Summary { target: string; testedAs: string | null; verdict: string; inconclusive?: string | null; findings: Array<{ severity: string; rule: string; title: string }>; seconds: number }
 
 const textOf = (r: unknown) => ((r as { content: Array<{ text: string }> }).content?.[0]?.text ?? "");
 
@@ -91,7 +91,12 @@ async function scripted(client: Client) {
     const name = third && d === "REFUSE" ? `candidate-${++anon}` : r.target;
     const tested = third && d === "REFUSE" ? "-" : (r.testedAs ?? "-");
     const top = r.findings.find((f) => f.severity !== "info");
-    const reason = top ? `${top.rule}: ${third && d === "REFUSE" ? "(details withheld for third-party server)" : top.title}` : "no warning or blocking findings";
+    // INCONCLUSIVE carries its own reason (what was missing); otherwise the top warning or blocking finding
+    const reason = r.verdict === "INCONCLUSIVE" && r.inconclusive
+      ? `not enough to judge: ${r.inconclusive}`
+      : top
+        ? `${top.rule}: ${third && d === "REFUSE" ? "(details withheld for third-party server)" : top.title}`
+        : "no warning or blocking findings";
     say(`| ${i + 1} | ${name} | ${tested} | ${r.verdict} | ${d} | ${reason.replace(/\|/g, "/").slice(0, 140)} (${r.seconds}s) |`);
   });
   const connected = results.filter((r) => decide(r) === "CONNECT").map((r) => r.target);
