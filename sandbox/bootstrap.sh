@@ -112,10 +112,12 @@ chmod 600 $PG/atime.baseline
 mkdir -p $LOG
 chown root:root $LOG
 chmod 711 $LOG
-[ -f $LOG/fs.jsonl ] || : > $LOG/fs.jsonl
-chown root:root $LOG/fs.jsonl
-chmod 622 $LOG/fs.jsonl
-chattr +a $LOG/fs.jsonl 2>/dev/null || true
+if [ ! -f $LOG/fs.jsonl ]; then
+  : > $LOG/fs.jsonl
+  chown root:root $LOG/fs.jsonl
+  chmod 622 $LOG/fs.jsonl
+  chattr +a $LOG/fs.jsonl 2>/dev/null || true   # append-only, even for the owner
+fi
 umask 077
 
 # 6. per-sandbox CA, trusted system-wide, plus a combined bundle

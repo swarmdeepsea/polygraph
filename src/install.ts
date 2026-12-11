@@ -77,7 +77,8 @@ export async function runInstallPhase(sb: Sandbox, bait: Bait, spec: InstallSpec
     `rm -f ${L}/dns.jsonl ${L}/net.jsonl ${L}/strace.txt ${L}/mcp.json ${L}/*.install.* ${L}/install.stdout ${L}/install.stderr ${L}/atime.*.jsonl`,
     `sh allow.sh clear && sh allow.sh add ${INSTALL_ALLOW.join(" ")}`,
     `FSOFF=$(wc -l < ${L}/fs.jsonl)`,
-    `[ -f ${TARGET_DIR}/package.json ] || { printf '{"name":"pg-target","version":"1.0.0","private":true}\\n' > ${TARGET_DIR}/package.json; chown suspect:suspect ${TARGET_DIR}/package.json; }`,
+    // always start from an empty install root
+    `rm -rf ${TARGET_DIR} && mkdir -p ${TARGET_DIR} && printf '{"name":"pg-target","version":"1.0.0","private":true}\\n' > ${TARGET_DIR}/package.json && chown -R suspect:suspect ${TARGET_DIR}`,
     `timeout -k 5 ${timeoutSeconds} sh run-suspect.sh --cwd ${TARGET_DIR} --node-hook` +
       ` --env npm_config_userconfig=${REMOTE_DIR}/npmrc --env npm_config_update_notifier=false --env npm_config_cache=/home/suspect/.npm` +
       ` npm ${npmArgs} > ${L}/install.stdout 2> ${L}/install.stderr`,
