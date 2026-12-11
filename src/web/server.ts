@@ -370,6 +370,31 @@ function llmsTxt(origin: string) {
 `;
 }
 
+const htmlEsc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** What a person sees when they open /mcp in a browser. */
+export function mcpPage(origin: string): string {
+  const url = `${origin}/mcp`;
+  const config = JSON.stringify({ mcpServers: { polygraph: { url } } }, null, 2);
+  const curl = `curl -s ${url} \\\n  -H 'content-type: application/json' \\\n  -H 'accept: application/json, text/event-stream' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polygraph MCP endpoint</title><link rel="stylesheet" href="/styles.css"></head><body>
+<header class="masthead"><p class="brand"><a class="wordmark plainlink" href="/">POLYGRAPH</a> <span class="tagline">Lie detector for MCP servers</span></p>
+<nav aria-label="Links"><a href="/">Examination page</a><a href="https://github.com/swarmdeepsea/polygraph">GitHub</a></nav></header>
+<main class="mcp-page">
+<section><h1>This is an MCP endpoint</h1>
+<p><code>${htmlEsc(url)}</code> speaks the Model Context Protocol over Streamable HTTP (stateless). Agents POST JSON-RPC here. A browser only gets this page.</p></section>
+<section><h2>Three tools</h2><ul class="plain">
+<li><code>search_servers(query, limit?)</code>: search the Wellknown index for MCP servers; each result says how Polygraph can test it.</li>
+<li><code>check_server(target)</code>: run a server in a throwaway sandbox with fake secrets and a fake internet, return BLOCK, WARN, INCONCLUSIVE or ALLOW with evidence. Target is <code>wk:&lt;handle&gt;</code>, <code>npm:&lt;package&gt;</code> or an https URL${ALLOW_FIXTURES_MCP ? ", or <code>fixture:&lt;name&gt;</code> (planted attack servers, enabled here)" : ""}. Takes 20 to 120 s.</li>
+<li><code>explain_verdict(target)</code>: the full report of a target already checked.</li></ul>
+<p class="small">Limits: 2 checks at a time, ${LIMITS.perHourGlobal} per hour for the site, ${LIMITS.perHourPerIp} per hour per client. Results are cached for 6 hours.</p></section>
+<section><h2>Add it to your MCP client</h2><pre class="snippet">${htmlEsc(config)}</pre></section>
+<section><h2>Try it with curl</h2><pre class="snippet">${htmlEsc(curl)}</pre></section>
+<section><p class="small">Machine-readable: <a href="/llms.txt">/llms.txt</a> and <a href="/.well-known/agent-card.json">agent card</a>.</p></section>
+</main></body></html>`;
+}
+
 // ---------- server ----------
 export function createApp(opts: { log?: (m: string) => void } = {}) {
   const log = opts.log ?? ((m: string) => process.stderr.write(`[web] ${m}\n`));
@@ -463,6 +488,8 @@ export function createApp(opts: { log?: (m: string) => void } = {}) {
       }
 
       if (p === "/mcp") {
+        // a browser opening the endpoint gets a page that explains it; JSON-RPC clients are unaffected
+        if (req.method === "GET" && String(req.headers.accept ?? "").includes("text/html")) return send(res, 200, mcpPage(origin), "text/html; charset=utf-8");
         if (req.method !== "POST") return send(res, 405, { error: "POST JSON-RPC to /mcp (Streamable HTTP, stateless)." });
         const raw = await readBody(req, 64 * 1024);
         if (raw === null) return send(res, 413, { error: "Request too large." });

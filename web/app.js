@@ -278,12 +278,14 @@
     const startedAt = performance.now();
     current = {
       target, mode, startedAt,
-      timer: setInterval(() => { $("subject-elapsed").textContent = `${((performance.now() - startedAt) / 1000).toFixed(1)} s`; }, 100),
+      timer: mode === "live" ? setInterval(() => { $("subject-elapsed").textContent = `${((performance.now() - startedAt) / 1000).toFixed(1)} s`; }, 100) : null,
     };
   }
 
   function handleEvent(e) {
     const d = e.data || {};
+    // recorded and cached runs show the run's own clock, never the compressed playback time
+    if (current && current.mode !== "live") $("subject-elapsed").textContent = `${((e.t || 0) / 1000).toFixed(1)} s into the recorded run`;
     const hit = !!d.canary;
     logLine(e, hit ? "hit" : e.stage === "verdict" ? "verdict" : "");
     const ch = CHANNEL[e.stage];
@@ -339,7 +341,7 @@
   function renderReport(r) {
     $("report").hidden = false;
     const [stampText, cls] = STAMP[r.verdict] || STAMP.INCONCLUSIVE;
-    $("verdict-line").replaceChildren(el("span", { class: `v-${cls}` }, r.verdict), `  ${stampText.toLowerCase()}  ·  ${r.target}${r.testedAs ? `  (tested as ${r.testedAs})` : ""}  ·  ${(r.timings.total / 1000).toFixed(1)} s`);
+    $("verdict-line").replaceChildren(el("span", { class: `v-${cls}` }, r.verdict), `  ${stampText.toLowerCase()}  ·  ${r.target}${r.testedAs ? `  (tested as ${r.testedAs})` : ""}  ·  ${current && current.mode !== "live" ? "recorded run took " : ""}${(r.timings.total / 1000).toFixed(1)} s`);
     const box = $("findings");
     box.replaceChildren();
     if (r.inconclusive) box.append(el("div", { class: "finding info" }, el("h3", {}, el("span", { class: "sev" }, "INCONCLUSIVE"), "Not enough to judge"), el("p", {}, r.inconclusive)));
@@ -388,6 +390,8 @@
     es.addEventListener("progress", (m) => handleEvent(JSON.parse(m.data)));
     es.addEventListener("result", (m) => {
       const r = JSON.parse(m.data);
+      const total = (r.timings.total / 1000).toFixed(1);
+      $("subject-elapsed").textContent = current.mode === "live" ? `${total} s` : `recorded run took ${total} s`;
       renderReport(r);
       es.close();
       clearInterval(current.timer);
@@ -446,12 +450,14 @@
       const miss = fixtures.find((r) => r.status === "expected miss");
       const s = w.summary;
       const tested = s.tested.npm + s.tested.remote;
+      const v = (k) => s.byVerdict[k] || 0;
+      const ex = s.examined || { executed: "?", listOnly: "?", couldNotStart: "?" };
       const verdicts = Object.entries(s.byVerdict).sort((a, b2) => b2[1] - a[1]).map(([k, v]) => `${v} ${k}`).join(", ");
       const fig = (n, d) => el("div", { class: "figure" }, el("span", { class: "n" }, n), el("span", { class: "d" }, d));
       $("figures").replaceChildren(
         fig(`${ok}/${fixtures.length}`, `planted attack and control servers judged as expected. The designed miss: ${miss ? miss.target.replace("fixture:", "") : "none"} only steals on its fifth call.`),
-        fig(String(tested), `live servers from the Wellknown index examined: ${s.tested.npm} npm packages in full, ${s.tested.remote} remote endpoints by tool list.`),
-        fig(verdicts.split(",")[0], `verdicts on those servers: ${verdicts}.`),
+        fig(`${s.hashRecipe.reproduced}/${s.hashRecipe.reproduced + s.hashRecipe.failed}`, `Wellknown tool-surface hashes reproduced exactly from Wellknown's own published tool lists.`),
+        fig(`${tested} examined`, `${v("ALLOW")} allowed, ${v("WARN")} warned, ${v("INCONCLUSIVE")} inconclusive, ${v("BLOCK")} blocked. ${ex.executed} were executed in a sandbox, ${ex.listOnly} were remote list-only reads, ${ex.couldNotStart} could not start.`),
         fig(`${s.wellknownSurface.matched}`, `live tool surfaces that hash exactly to Wellknown's last observation (${s.wellknownSurface.drifted} drifted).`),
         fig(`${s.medianSeconds.npm} s`, `median per npm examination, sandbox create to verdict. Fixture run median ${b.median} s.`),
       );

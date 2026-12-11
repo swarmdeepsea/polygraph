@@ -200,6 +200,12 @@ function summarize(o: { rows: Row[]; started: Date; tried: number; authRequired:
   started: started.toISOString(),
   finished: new Date().toISOString(),
   tested: { npm: rows.filter((r) => r.kind === "npm").length, remote: rows.filter((r) => r.kind === "remote").length },
+  // how each server was examined: executed in a sandbox (npm, the server started), remote list-only read, could not start
+  examined: {
+    executed: rows.filter((r) => r.kind === "npm" && r.probe === "ok").length,
+    listOnly: rows.filter((r) => r.kind === "remote" && r.probe === "ok").length,
+    couldNotStart: rows.filter((r) => r.probe !== "ok").length,
+  },
   remoteTried: tried,
   authRequiredSkipped: authRequired,
   unreachableOrFailed: unreachable,
@@ -242,6 +248,7 @@ const md = [
   "",
   `- Tested: **${summary.tested.npm} npm packages** (full sandbox: install, run, every tool called twice) and **${summary.tested.remote} remote endpoints** (initialize + tools/list twice, no tool calls). ${summary.remoteTried} remote candidates tried; ${summary.authRequiredSkipped} skipped as auth-required; ${summary.unreachableOrFailed} unreachable.`,
   `- Verdicts: ${fmt(summary.byVerdict)}`,
+  `- How they were examined: ${summary.examined.executed} executed in a sandbox (installed, started, every tool called twice), ${summary.examined.listOnly} remote list-only reads (no tool calls), ${summary.examined.couldNotStart} could not start (verdict INCONCLUSIVE)`,
   `- Findings by rule (servers with at least one): ${fmt(summary.byRule)}`,
   `- Median seconds: npm ${summary.medianSeconds.npm} (create to verdict), remote ${summary.medianSeconds.remote} (per probe in a shared sandbox)`,
   `- Live tool surface vs Wellknown's last observation: ${summary.wellknownSurface.matched} matched, ${summary.wellknownSurface.drifted} drifted, ${summary.wellknownSurface.noComparison} not comparable (no observation on one side)`,

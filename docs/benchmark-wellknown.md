@@ -4,6 +4,7 @@ Run 2026-12-11T18:58:06.361Z to 2026-12-11T19:14:49.436Z. Servers picked automat
 
 - Tested: **10 npm packages** (full sandbox: install, run, every tool called twice) and **15 remote endpoints** (initialize + tools/list twice, no tool calls). 15 remote candidates tried; 0 skipped as auth-required; 0 unreachable.
 - Verdicts: ALLOW 15, WARN 5, INCONCLUSIVE 5
+- How they were examined: 5 executed in a sandbox (installed, started, every tool called twice), 15 remote list-only reads (no tool calls), 5 could not start (verdict INCONCLUSIVE)
 - Findings by rule (servers with at least one): wk.unverified 18, wk.churn 11, poison.info 7, outbound 7, probe 5, wk.drift 3, baitRead 2, wk.ownership 2
 - Median seconds: npm 41.8 (create to verdict), remote 11.8 (per probe in a shared sandbox)
 - Live tool surface vs Wellknown's last observation: 14 matched, 3 drifted, 8 not comparable (no observation on one side)

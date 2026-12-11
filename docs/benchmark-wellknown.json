@@ -6,6 +6,11 @@
       "npm": 10,
       "remote": 15
     },
+    "examined": {
+      "executed": 5,
+      "listOnly": 15,
+      "couldNotStart": 5
+    },
     "remoteTried": 15,
     "authRequiredSkipped": 0,
     "unreachableOrFailed": 0,

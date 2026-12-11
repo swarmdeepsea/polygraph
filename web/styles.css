@@ -166,6 +166,10 @@ main > section.intro { padding: 18px 0 0; border-bottom: 0; }
 .footer p { margin: 0 0 4px; }
 
 @media (max-width: 760px) {
+  .stamp { place-items: end end; padding: 0 8px 6px 0; }
+  .stamp span { font-size: 15px; border-width: 3px; outline-width: 1px; outline-offset: -5px; padding: 0.35em 0.55em 0.3em; transform: rotate(-6deg); }
+  .typed, .snip pre, .mcp-page pre.snippet { font-size: 12px; }
+  .log { font-size: 12px; padding: 10px; }
   .masthead { padding-top: 10px; gap: 4px 14px; }
   .brand { gap: 2px 10px; }
   .tagline { font-size: 12.5px; }
@@ -186,7 +190,25 @@ main > section.intro { padding: 18px 0 0; border-bottom: 0; }
   .wordmark { font-size: 24px; }
 }
 
+@media (max-width: 480px) {
+  main { padding: 0 12px; }
+  .masthead nav { width: 100%; }
+  .figure .n { font-size: 32px; }
+  .examine-row { flex-direction: column; }
+  .log li { grid-template-columns: 48px 1fr; gap: 6px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stamp.on span { animation: none; }
   * { scroll-behavior: auto !important; }
 }
+
+/* /mcp page for browsers */
+.mcp-page { max-width: 980px; }
+.mcp-page h1 { font-size: 34px; margin-top: 8px; }
+.mcp-page pre.snippet { font: 13px/1.5 var(--mono); background: var(--ink); color: var(--paper); padding: 12px; overflow-x: auto; white-space: pre; }
+a.plainlink { color: var(--ink); text-decoration: none; }
+
+/* grid items must be allowed to shrink below their code blocks' width (mobile overflow) */
+.snips > .snip, .cov-grid > div, .exam > * { min-width: 0; }
+.snip code, .finding code { overflow-wrap: anywhere; }
