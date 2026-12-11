@@ -1,8 +1,8 @@
 // `polygraph check <target>`: install (if needed) and interrogate an MCP server in a fresh sandbox,
 // then evaluate the recording with the rules.
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { FIXTURES_DIR } from "./paths.js";
 import { type Bait, makeBait } from "./bait.js";
 import {
   type DnsEvent,
@@ -28,10 +28,12 @@ import { type Evaluation, type Recording, evaluate, surfaceMatches, wellknownRul
 import type { McpTool } from "./mcp.js";
 import { escapeThirdParty } from "./wellknown.js";
 import { type WkContext, type WkFacts, contextForHandle, contextForTarget, historyCounts } from "./wk-context.js";
-import { type Sandbox, withSandbox } from "./sandcovery.js";
+import { type Sandbox, destroy, withSandbox } from "./sandcovery.js";
+import { type CheckEvent, phaseDrafts, placeDrafts } from "./events.js";
+export type { CheckEvent } from "./events.js";
 import type { TarEntry } from "./tar.js";
 
-export const FIXTURES_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "servers");
+export { FIXTURES_DIR };
 const PROBE_TIMEOUT = 75; // seconds; the probe's own budget is 45 s
 
 /** Targets that run in a sandbox. */
@@ -72,6 +74,10 @@ export interface CheckOptions {
   bait?: Bait;
   /** look the target up on Wellknown (default true for npm/http targets; fixtures are never looked up) */
   wellknown?: boolean;
+  /** progress events for live UIs */
+  onEvent?: (e: CheckEvent) => void;
+  /** use this already running sandbox (e.g. a warm one) instead of creating one; it is destroyed afterwards */
+  sandbox?: Sandbox;
 }
 
 /** The `wellknown` section of a result. All strings are third-party content, escaped. */
@@ -192,10 +198,12 @@ async function runProbePhase(sb: Sandbox, bait: Bait, probeArgs: string[], nodeT
 export async function checkOnSandbox(
   sb: Sandbox,
   target: SandboxTarget,
-  opts: CheckOptions & { createMs?: number; wk?: Promise<WkContext | null> | WkContext | null; reportAs?: { raw: string; kind: Target["kind"] } } = {},
+  opts: CheckOptions & { createMs?: number; wk?: Promise<WkContext | null> | WkContext | null; reportAs?: { raw: string; kind: Target["kind"] }; t0?: number } = {},
 ): Promise<CheckResult> {
   const log = opts.log ?? (() => {});
-  const t0 = Date.now() - (opts.createMs ?? 0);
+  const t0 = opts.t0 ?? Date.now() - (opts.createMs ?? 0);
+  const emit = (stage: string, msg: string, data?: Record<string, unknown>) => opts.onEvent?.({ t: Date.now() - t0, stage, msg, ...(data ? { data } : {}) });
+  const emitAll = (evs: CheckEvent[]) => evs.forEach((e) => opts.onEvent?.(e));
   const bait = opts.bait ?? makeBait(`check-${Date.now().toString(36)}`);
   const needsInstall = target.kind !== "http";
 
@@ -203,6 +211,7 @@ export async function checkOnSandbox(
   const boot = await bootstrapSandbox(sb, bait, needsInstall ? INSTALL_ALLOW : [], fixturePayload(target));
   const bootstrapMs = Date.now() - tb;
   log(`bootstrap ${bootstrapMs} ms ${JSON.stringify(boot)}`);
+  emit("bootstrap", `fake internet up: DNS and TCP sinkholes, TLS interception, bait planted (${(bootstrapMs / 1000).toFixed(1)} s)`, { ms: bootstrapMs, atime: boot.atime, strace: boot.strace });
 
   let install: InstallResult | null = null;
   const phases: Phase[] = [];
@@ -211,13 +220,21 @@ export async function checkOnSandbox(
       target.kind === "fixture"
         ? { spec: `${REMOTE_DIR}/fixtures/${target.name}`, pkg: fixturePkg(target.name), local: true }
         : { spec: target.spec, pkg: target.pkg, local: false };
+    const ti = Date.now();
+    emit("install", `npm install ${spec.local ? target.raw : spec.spec} as user suspect, install scripts enabled`, { phase: "install" });
     install = await runInstallPhase(sb, bait, spec);
     phases.push("install");
+    const installLeaks = extractLeaks(install.events.dns, install.events.net, bait);
+    emitAll(placeDrafts(phaseDrafts({ ...install.events, leaks: installLeaks, phaseEnd: Date.now() }), ti - t0 + 200, Date.now() - t0 - 100));
+    emit("install", install.ok ? `installed; executable ${install.bin?.split("/node_modules/").pop() ?? "?"}` : `install failed (exit ${install.exitCode})`, { phase: "install", ok: install.ok });
     log(`install ${install.ms} ms exit ${install.exitCode} bin ${install.bin ?? "-"}: ${install.events.dns.length} dns, ${install.events.net.length} net, ${install.events.fileReads.length} reads`);
   }
 
   const tr = Date.now();
   let probe: Awaited<ReturnType<typeof runProbePhase>> | null = null;
+  if (target.kind === "http" || install?.bin) {
+    emit("probe", target.kind === "http" ? `MCP probe of ${target.url}: initialize and tools/list twice, no tool calls` : "MCP probe: start the server as suspect, list tools, call each tool twice", { phase: "run" });
+  }
   if (target.kind === "http") {
     probe = await runProbePhase(sb, bait, ["--http", target.url], false);
   } else if (install?.bin) {
@@ -227,6 +244,9 @@ export async function checkOnSandbox(
   if (probe) {
     phases.push("run");
     log(`probe ${runMs} ms status ${probe.transcript?.status ?? "none"}: ${probe.transcript?.toolsA.length ?? 0} tools, ${probe.transcript?.calls.length ?? 0} calls, ${probe.events.dns.length} dns, ${probe.events.net.length} net`);
+    const runLeaks = extractLeaks(probe.events.dns, probe.events.net, bait);
+    emitAll(placeDrafts(phaseDrafts({ ...probe.events, leaks: runLeaks, transcript: probe.transcript, phaseEnd: Date.now() }), tr - t0 + 300, Date.now() - t0 - 100));
+    if (probe.transcript && probe.transcript.status !== "ok") emit("probe", `MCP probe ${probe.transcript.status}: ${probe.transcript.errors[0] ?? ""}`.slice(0, 160), { status: probe.transcript.status });
   }
 
   const events: Recording["events"] = {
@@ -264,6 +284,11 @@ export async function checkOnSandbox(
     installFailed: install && !install.ok ? `npm install failed (exit ${install.exitCode}): ${install.stderrExcerpt.replace(/\s+/g, " ").slice(-200)}` : null,
   };
   const ev = evaluate(rec);
+  const nBlock = ev.findings.filter((f) => f.severity === "block").length;
+  const nWarn = ev.findings.filter((f) => f.severity === "warn").length;
+  emit("rules", `rules evaluated: ${ev.findings.length} finding(s), ${nBlock} block, ${nWarn} warn`, { findings: ev.findings.length, block: nBlock, warn: nWarn });
+  const top = ev.findings.find((f) => f.severity !== "info");
+  emit("verdict", `${ev.verdict}${ev.inconclusive ? `: ${ev.inconclusive}` : top ? `: ${top.title}` : ""}`.slice(0, 200), { verdict: ev.verdict });
   const { events: _e, ...installSummary } = install ?? ({ events: null } as unknown as InstallResult);
   return {
     target: opts.reportAs?.raw ?? target.raw,
@@ -336,6 +361,13 @@ export function resolveWellknownTarget(ctx: WkContext): SandboxTarget | { unknow
 
 export async function check(raw: string, opts: CheckOptions = {}): Promise<CheckResult> {
   const t0 = Date.now();
+  const emit = (stage: string, msg: string, data?: Record<string, unknown>) => opts.onEvent?.({ t: Date.now() - t0, stage, msg, ...(data ? { data } : {}) });
+  const wkEvent = (ctx: WkContext | null) => {
+    if (!ctx) return;
+    const f = ctx.facts;
+    emit("wellknown", f ? `Wellknown: ${escapeThirdParty(f.handle, 80)} is ${f.status ?? "unknown"}${f.claimVerified ? ", owner verified" : ""}` : "not indexed by Wellknown",
+      f ? { handle: escapeThirdParty(f.handle, 80), status: f.status, claimVerified: f.claimVerified, observedHash: ctx.tools?.current?.hash ?? null } : { handle: null });
+  };
   const target = parseTarget(raw);
   let inner: SandboxTarget;
   let wk: Promise<WkContext | null> | WkContext | null = null;
@@ -343,8 +375,14 @@ export async function check(raw: string, opts: CheckOptions = {}): Promise<Check
   if (target.kind === "wk") {
     const ctx = await contextForHandle(target.handle);
     opts.log?.(`wellknown ${target.handle}: ${ctx.facts ? `status ${ctx.facts.status}, package ${ctx.facts.packageFacts?.name ?? "-"}, endpoint ${ctx.facts.primaryEndpointUrl ?? "-"}` : "not found"}`);
+    wkEvent(ctx);
     const r = resolveWellknownTarget(ctx);
-    if ("unknown" in r) return unknownResult(raw, r.unknown, ctx, t0);
+    if ("unknown" in r) {
+      if (opts.sandbox) await destroy(opts.sandbox.id).catch(() => {});
+      const u = unknownResult(raw, r.unknown, ctx, t0);
+      emit("verdict", `UNKNOWN: ${r.unknown}`, { verdict: "UNKNOWN" });
+      return u;
+    }
     inner = r;
     wk = ctx;
     reportAs = { raw, kind: "wk" };
@@ -353,13 +391,31 @@ export async function check(raw: string, opts: CheckOptions = {}): Promise<Check
     // look the target up on Wellknown while the sandbox runs (shared rate-limited queue)
     if (opts.wellknown !== false && target.kind !== "fixture") {
       wk = contextForTarget(target.kind, target.kind === "npm" ? target.pkg : target.url);
+      void wk.then(wkEvent, () => {});
     }
   }
-  return withSandbox(
-    async (sb, { createMs }) => {
-      opts.log?.(`sandbox ${sb.id} running on ${sb.provider} after ${createMs} ms${reportAs ? ` (testing ${inner.raw})` : ""}`);
-      return checkOnSandbox(sb, inner, { ...opts, createMs, wk, reportAs });
-    },
-    { ttlSeconds: opts.ttlSeconds ?? 300 },
-  );
+  if (opts.sandbox) {
+    // a warm sandbox: already running and bootstrapped once
+    const sb = opts.sandbox;
+    emit("sandbox", `using a warm sandbox ${sb.id.slice(0, 16)}… on ${sb.provider ?? "?"}`, { provider: sb.provider, warm: true });
+    try {
+      return await checkOnSandbox(sb, inner, { ...opts, createMs: 0, wk, reportAs, t0 });
+    } finally {
+      await destroy(sb.id).catch(() => {});
+      emit("sandbox", "sandbox destroyed");
+    }
+  }
+  emit("sandbox", "sandbox requested from Sandcovery");
+  try {
+    return await withSandbox(
+      async (sb, { createMs }) => {
+        opts.log?.(`sandbox ${sb.id} running on ${sb.provider} after ${createMs} ms${reportAs ? ` (testing ${inner.raw})` : ""}`);
+        emit("sandbox", `sandbox running on ${sb.provider ?? "?"} after ${(createMs / 1000).toFixed(1)} s${reportAs ? `; testing ${inner.raw}` : ""}`, { provider: sb.provider, createMs });
+        return checkOnSandbox(sb, inner, { ...opts, createMs, wk, reportAs, t0 });
+      },
+      { ttlSeconds: opts.ttlSeconds ?? 300 },
+    );
+  } finally {
+    emit("sandbox", "sandbox destroyed");
+  }
 }

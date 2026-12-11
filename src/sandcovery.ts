@@ -93,7 +93,9 @@ export async function createSandbox(opts: { ttlSeconds?: number; slug?: string }
   if (!Number.isInteger(ttl) || ttl < 60 || ttl > MAX_TTL) {
     throw new Error(`ttlSeconds must be an integer in [60, ${MAX_TTL}], got ${ttl}`);
   }
-  if (liveCount() >= MAX_LIVE) throw new Error(`refusing to create more than ${MAX_LIVE} live sandboxes from this process`);
+  // the web server raises this to 3 (two checks plus one warm box); never above the API key's limit of 3
+  const max = Math.min(3, Number(process.env.POLYGRAPH_MAX_LIVE) || MAX_LIVE);
+  if (liveCount() >= max) throw new Error(`refusing to create more than ${max} live sandboxes from this process`);
   pending++;
   try {
     const sb: Sandbox = await request("POST", "/sandboxes", {

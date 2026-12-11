@@ -2,14 +2,13 @@
 //   npm run check -- <target> [--json] [--arg <value>]...
 //   target: fixture:<name> | npm:<package>[@version] | https://...
 import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { ROOT } from "../src/paths.js";
 import { runGate } from "../src/gate.js";
 import { check } from "../src/check.js";
 import { formatResult } from "../src/format.js";
 export { formatResult };
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 function loadEnv() {
   // MCP clients start the gate from any directory: read the repo's .env, never the client's cwd
   const p = join(ROOT, ".env");

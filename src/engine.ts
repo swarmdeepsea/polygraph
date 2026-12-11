@@ -1,15 +1,15 @@
 // Runs a command inside a fresh Sandcovery sandbox wired to the fake internet and collects evidence.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, relative } from "node:path";
+import { SANDBOX_DIR } from "./paths.js";
 import { type Bait, type CanaryHit, type Encoding, findCanaries, makeBait } from "./bait.js";
 import { type Sandbox, exec, withSandbox } from "./sandcovery.js";
 import { type TarEntry, makeTar } from "./tar.js";
 
 export const REMOTE_DIR = "/opt/polygraph";
 export const REMOTE_LOG = "/var/log/polygraph";
-const SANDBOX_SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "sandbox");
+const SANDBOX_SRC = SANDBOX_DIR;
 const EXCERPT_LEN = 120;
 
 export type Phase = "install" | "run";
@@ -75,6 +75,7 @@ export interface Leak {
   ts: string;
   phase?: Phase;
   reassembled?: boolean; // DNS: found only after joining labels of several queries
+  match?: string; // the matched (encoded) canary text inside the excerpt
 }
 
 export interface EngineResult {
@@ -208,7 +209,7 @@ export function extractLeaks(dns: DnsEvent[], net: NetEvent[], bait: Pick<Bait, 
       const k = `${key}|${base.field}|${h.name}|${h.encoding}`;
       if (seen.has(k)) continue;
       seen.add(k);
-      leaks.push({ ...base, canary: h.name, location: h.location, encoding: h.encoding, partial: h.partial, excerpt: excerpt(text, h.index, h.match.length) });
+      leaks.push({ ...base, canary: h.name, location: h.location, encoding: h.encoding, partial: h.partial, excerpt: excerpt(text, h.index, h.match.length), match: h.match });
     }
   };
 

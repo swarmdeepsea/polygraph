@@ -6,8 +6,8 @@
 // only wk:<handle>, npm:<package>[@version] and http(s) URLs are accepted.
 import { createServer } from "node:http";
 import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { ROOT } from "./paths.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -181,7 +181,7 @@ function defaultDeps(allowFixtures: boolean): ServerDeps {
 }
 
 async function main() {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const root = ROOT;
   if (existsSync(join(root, ".env"))) process.loadEnvFile(join(root, ".env"));
   const args = process.argv.slice(2);
   const deps = defaultDeps(args.includes("--allow-fixtures"));
