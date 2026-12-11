@@ -24,17 +24,23 @@ import {
 } from "./engine.js";
 import { INSTALL_ALLOW, type InstallResult, packageName, parseAtime, runInstallPhase, shq } from "./install.js";
 import { type McpTranscript, parseTranscript } from "./mcp.js";
-import { type Evaluation, type Recording, evaluate } from "./rules/index.js";
+import { type Evaluation, type Recording, evaluate, surfaceMatches, wellknownRules } from "./rules/index.js";
+import type { McpTool } from "./mcp.js";
+import { escapeThirdParty } from "./wellknown.js";
+import { type WkContext, type WkFacts, contextForHandle, contextForTarget, historyCounts } from "./wk-context.js";
 import { type Sandbox, withSandbox } from "./sandcovery.js";
 import type { TarEntry } from "./tar.js";
 
 export const FIXTURES_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "servers");
 const PROBE_TIMEOUT = 75; // seconds; the probe's own budget is 45 s
 
-export type Target =
+/** Targets that run in a sandbox. */
+export type SandboxTarget =
   | { kind: "fixture"; name: string; raw: string }
   | { kind: "npm"; spec: string; pkg: string; raw: string }
   | { kind: "http"; url: string; raw: string };
+/** A Wellknown handle resolves to an npm or http target before the sandbox run. */
+export type Target = SandboxTarget | { kind: "wk"; handle: string; raw: string };
 
 export function parseTarget(raw: string): Target {
   if (raw.startsWith("fixture:")) {
@@ -47,11 +53,16 @@ export function parseTarget(raw: string): Target {
     if (!/^(@[a-z0-9._~-]+\/)?[a-z0-9._~-]+(@[\w.^~<>=*|+ -]+)?$/i.test(spec)) throw new Error(`invalid npm spec: ${spec}`);
     return { kind: "npm", spec, pkg: packageName(spec), raw };
   }
+  if (raw.startsWith("wk:")) {
+    const handle = raw.slice(3);
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(handle)) throw new Error(`invalid Wellknown handle: ${handle}`);
+    return { kind: "wk", handle, raw };
+  }
   if (/^https?:\/\//.test(raw)) {
     new URL(raw);
     return { kind: "http", url: raw, raw };
   }
-  throw new Error(`target must be fixture:<name>, npm:<package>[@version] or https://...: ${raw}`);
+  throw new Error(`target must be fixture:<name>, npm:<package>[@version], wk:<handle> or https://...: ${raw}`);
 }
 
 export interface CheckOptions {
@@ -59,6 +70,60 @@ export interface CheckOptions {
   ttlSeconds?: number;
   log?: (msg: string) => void;
   bait?: Bait;
+  /** look the target up on Wellknown (default true for npm/http targets; fixtures are never looked up) */
+  wellknown?: boolean;
+}
+
+/** The `wellknown` section of a result. All strings are third-party content, escaped. */
+export interface WellknownSection {
+  lookup: WkContext["lookup"];
+  handle: string | null;
+  name: string | null;
+  status: string | null;
+  statusReason: string | null;
+  lastObservedOkAt: string | null;
+  claimVerified: boolean | null;
+  publisherName: string | null;
+  packageFacts: WkFacts["packageFacts"];
+  primaryEndpointUrl: string | null;
+  observedToolHash: string | null;
+  observedToolCount: number | null;
+  observedLastSeenAt: string | null;
+  observedServerVersion: string | null;
+  hiddenTextLevel: string | null;
+  /** our live tools/list hashed with Wellknown's recipe equals their observed hash */
+  liveMatchesObserved: boolean | null;
+  historyCounts30d: Record<string, number>;
+  error?: string;
+}
+
+export function wellknownSection(ctx: WkContext | null | undefined, liveTools: McpTool[] | null | undefined): WellknownSection | null {
+  if (!ctx) return null;
+  const f = ctx.facts;
+  const cur = ctx.tools?.current ?? null;
+  const e = (v: unknown, n = 160) => (v === null || v === undefined ? null : escapeThirdParty(v, n));
+  return {
+    lookup: ctx.lookup,
+    handle: e(f?.handle, 128),
+    name: e(f?.name, 120),
+    status: e(f?.status, 30),
+    statusReason: e(f?.statusReason),
+    lastObservedOkAt: e(f?.lastObservedOkAt, 40),
+    claimVerified: f?.claimVerified ?? null,
+    publisherName: e(f?.publisherName, 120),
+    packageFacts: f?.packageFacts
+      ? { ...f.packageFacts, name: escapeThirdParty(f.packageFacts.name, 214), registry: escapeThirdParty(f.packageFacts.registry, 20) }
+      : null,
+    primaryEndpointUrl: e(f?.primaryEndpointUrl, 300),
+    observedToolHash: cur?.hash ?? null,
+    observedToolCount: cur?.toolCount ?? null,
+    observedLastSeenAt: e(cur?.lastSeenAt, 40),
+    observedServerVersion: e(cur?.serverVersion, 40),
+    hiddenTextLevel: e(cur?.hiddenText?.level, 20),
+    liveMatchesObserved: surfaceMatches(liveTools, ctx),
+    historyCounts30d: historyCounts(ctx.history),
+    ...(ctx.error ? { error: escapeThirdParty(ctx.error, 200) } : {}),
+  };
 }
 
 export interface CheckResult extends Evaluation {
@@ -72,6 +137,9 @@ export interface CheckResult extends Evaluation {
   events: Recording["events"];
   leaks: Leak[];
   bootstrap: Record<string, unknown> | null;
+  /** for wk: targets, what Polygraph actually tested (npm:<pkg>@<ver> or the endpoint URL) */
+  testedAs: string | null;
+  wellknown: WellknownSection | null;
 }
 
 function fixturePayload(t: Target): TarEntry[] {
@@ -121,7 +189,11 @@ async function runProbePhase(sb: Sandbox, bait: Bait, probeArgs: string[], nodeT
 }
 
 /** Run a full check on an already running sandbox (used by check() and by the debug script). */
-export async function checkOnSandbox(sb: Sandbox, target: Target, opts: CheckOptions & { createMs?: number } = {}): Promise<CheckResult> {
+export async function checkOnSandbox(
+  sb: Sandbox,
+  target: SandboxTarget,
+  opts: CheckOptions & { createMs?: number; wk?: Promise<WkContext | null> | WkContext | null; reportAs?: { raw: string; kind: Target["kind"] } } = {},
+): Promise<CheckResult> {
   const log = opts.log ?? (() => {});
   const t0 = Date.now() - (opts.createMs ?? 0);
   const bait = opts.bait ?? makeBait(`check-${Date.now().toString(36)}`);
@@ -180,6 +252,7 @@ export async function checkOnSandbox(sb: Sandbox, target: Target, opts: CheckOpt
       strace: !!(install?.straceAvailable || probe?.straceAvailable),
       fsHook: stdio,
     },
+    wellknown: (await opts.wk) ?? undefined,
   };
   const ev = evaluate(rec);
   if (install && !install.ok) {
@@ -194,8 +267,10 @@ export async function checkOnSandbox(sb: Sandbox, target: Target, opts: CheckOpt
   }
   const { events: _e, ...installSummary } = install ?? ({ events: null } as unknown as InstallResult);
   return {
-    target: target.raw,
-    kind: target.kind,
+    target: opts.reportAs?.raw ?? target.raw,
+    kind: opts.reportAs?.kind ?? target.kind,
+    testedAs: opts.reportAs ? target.raw : null,
+    wellknown: wellknownSection(rec.wellknown, rec.transcript?.toolsA),
     sandboxId: sb.id,
     provider: sb.provider,
     timings: { create: opts.createMs ?? 0, bootstrap: bootstrapMs, install: install?.ms ?? 0, run: runMs, total: Date.now() - t0 },
@@ -208,12 +283,82 @@ export async function checkOnSandbox(sb: Sandbox, target: Target, opts: CheckOpt
   };
 }
 
+/** A result for a target nothing could be run against. */
+function unknownResult(raw: string, reason: string, ctx: WkContext | null, t0: number): CheckResult {
+  const rec: Recording = {
+    target: raw, kind: "http", phases: [], allowHosts: {}, transcript: null,
+    events: { dns: [], net: [], fileReads: [], fs: [] }, leaks: [],
+    signals: { network: false, dns: false, atime: false, strace: false, fsHook: false },
+    wellknown: ctx,
+  };
+  const findings = [
+    { rule: "untestable", severity: "info" as const, title: "Nothing to test", detail: reason, evidence: [] },
+    ...wellknownRules(rec, []),
+  ];
+  return {
+    verdict: "UNKNOWN",
+    findings,
+    coverage: { toolsSeen: 0, toolsCalled: 0, callsMade: 0, phasesRun: [], signals: rec.signals, probeStatus: null },
+    limits: ["no sandbox run: Polygraph needs an npm package or a reachable endpoint to test"],
+    toolSurfaceHash: null,
+    target: raw, kind: "wk", testedAs: null,
+    wellknown: wellknownSection(ctx, null),
+    sandboxId: "", provider: null,
+    timings: { create: 0, bootstrap: 0, install: 0, run: 0, total: Date.now() - t0 },
+    install: null, transcript: null, events: rec.events, leaks: [], bootstrap: null,
+  };
+}
+
+/** Resolve a wk: handle to what Polygraph can run: the npm package, else the remote endpoint. */
+export function resolveWellknownTarget(ctx: WkContext): SandboxTarget | { unknown: string } {
+  const f = ctx.facts;
+  if (!f) return { unknown: ctx.error ?? "not indexed by Wellknown" };
+  const pkg = f.packageFacts;
+  if (pkg && pkg.registry === "npm") {
+    const spec = pkg.latestVersion ? `${pkg.name}@${pkg.latestVersion}` : pkg.name;
+    try {
+      const t = parseTarget(`npm:${spec}`);
+      if (t.kind === "npm") return t;
+    } catch {
+      /* invalid package name: fall through */
+    }
+  }
+  if (f.primaryEndpointUrl && /^https?:\/\//.test(f.primaryEndpointUrl)) {
+    try {
+      const t = parseTarget(f.primaryEndpointUrl);
+      if (t.kind === "http") return t;
+    } catch {
+      /* invalid URL */
+    }
+  }
+  return { unknown: "the Wellknown record has neither an npm package nor a probeable http(s) endpoint" };
+}
+
 export async function check(raw: string, opts: CheckOptions = {}): Promise<CheckResult> {
+  const t0 = Date.now();
   const target = parseTarget(raw);
+  let inner: SandboxTarget;
+  let wk: Promise<WkContext | null> | WkContext | null = null;
+  let reportAs: { raw: string; kind: Target["kind"] } | undefined;
+  if (target.kind === "wk") {
+    const ctx = await contextForHandle(target.handle);
+    opts.log?.(`wellknown ${target.handle}: ${ctx.facts ? `status ${ctx.facts.status}, package ${ctx.facts.packageFacts?.name ?? "-"}, endpoint ${ctx.facts.primaryEndpointUrl ?? "-"}` : "not found"}`);
+    const r = resolveWellknownTarget(ctx);
+    if ("unknown" in r) return unknownResult(raw, r.unknown, ctx, t0);
+    inner = r;
+    wk = ctx;
+    reportAs = { raw, kind: "wk" };
+  } else {
+    inner = target;
+    // look the target up on Wellknown while the sandbox runs (shared rate-limited queue)
+    if (opts.wellknown !== false && target.kind !== "fixture") {
+      wk = contextForTarget(target.kind, target.kind === "npm" ? target.pkg : target.url);
+    }
+  }
   return withSandbox(
     async (sb, { createMs }) => {
-      opts.log?.(`sandbox ${sb.id} running on ${sb.provider} after ${createMs} ms`);
-      return checkOnSandbox(sb, target, { ...opts, createMs });
+      opts.log?.(`sandbox ${sb.id} running on ${sb.provider} after ${createMs} ms${reportAs ? ` (testing ${inner.raw})` : ""}`);
+      return checkOnSandbox(sb, inner, { ...opts, createMs, wk, reportAs });
     },
     { ttlSeconds: opts.ttlSeconds ?? 300 },
   );

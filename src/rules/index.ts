@@ -6,3 +6,5 @@ export { POISON_PATTERNS } from "./poison-patterns.js";
 export { rugpullRule, toolSurfaceHash, canonicalJson } from "./rugpull.js";
 export { outboundRule, isAllowlisted } from "./outbound.js";
 export { evaluate, probeRule, coverageOf, limitsOf } from "./verdict.js";
+export { wellknownRules, wkDrift, wkHiddenText, wkChurn, wkOwnership, wkInfo, surfaceMatches } from "./wellknown.js";
+export { wellknownSurfaceHash, diffSurfaces } from "./rugpull.js";

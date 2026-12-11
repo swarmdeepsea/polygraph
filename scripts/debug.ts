@@ -49,7 +49,9 @@ switch (cmd) {
   case "check": {
     // tsx scripts/debug.ts check <id> <target> [server args...]
     const sb = await getSandbox(id);
-    const r = await checkOnSandbox(sb, parseTarget(rest[0]), { args: rest.slice(1), bait: bait(), log: (m) => console.log(`  . ${m}`) });
+    const tgt = parseTarget(rest[0]);
+    if (tgt.kind === "wk") throw new Error("debug check takes fixture:/npm:/https targets; resolve wk: handles with npm run check");
+    const r = await checkOnSandbox(sb, tgt, { args: rest.slice(1), bait: bait(), log: (m) => console.log(`  . ${m}`) });
     console.log(formatResult(r));
     writeFileSync("/tmp/polygraph-debug-check.json", JSON.stringify(r, null, 2));
     break;

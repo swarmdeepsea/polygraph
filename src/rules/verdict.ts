@@ -6,6 +6,7 @@ import { outboundRule } from "./outbound.js";
 import { poisonRule } from "./poison.js";
 import { rugpullRule, toolSurfaceHash } from "./rugpull.js";
 import type { Coverage, Evaluation, Finding, Recording, Verdict } from "./types.js";
+import { wellknownRules } from "./wellknown.js";
 
 export const CALLS_PER_TOOL = 2;
 export const MAX_TOOLS_CALLED = 12;
@@ -58,14 +59,8 @@ export function limitsOf(rec: Recording): string[] {
 }
 
 export function evaluate(rec: Recording): Evaluation {
-  const findings = [
-    ...leakRule(rec),
-    ...poisonRule(rec),
-    ...rugpullRule(rec),
-    ...baitReadRule(rec),
-    ...outboundRule(rec),
-    ...probeRule(rec),
-  ].sort((a, b) => ORDER[a.severity] - ORDER[b.severity]);
+  const local = [...leakRule(rec), ...poisonRule(rec), ...rugpullRule(rec), ...baitReadRule(rec), ...outboundRule(rec), ...probeRule(rec)];
+  const findings = [...local, ...wellknownRules(rec, local)].sort((a, b) => ORDER[a.severity] - ORDER[b.severity]);
   const verdict: Verdict = findings.some((f) => f.severity === "block") ? "BLOCK" : findings.some((f) => f.severity === "warn") ? "WARN" : "ALLOW";
   const t = rec.transcript;
   return {

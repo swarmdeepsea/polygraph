@@ -8,7 +8,7 @@ import type { Finding } from "../src/rules/index.js";
 export function formatResult(r: CheckResult): string {
   const out: string[] = [];
   const sec = (ms: number) => (ms / 1000).toFixed(1) + "s";
-  out.push(`${r.verdict}  ${r.target}`);
+  out.push(`${r.verdict}  ${r.target}${r.testedAs ? `  (tested as ${r.testedAs})` : ""}`);
   const sev = (f: Finding) => (f.severity === "block" ? "BLOCK" : f.severity === "warn" ? "WARN " : "info ");
   for (const f of r.findings) {
     out.push(`  [${sev(f)}] ${f.rule}: ${f.title}`);
@@ -24,6 +24,15 @@ export function formatResult(r: CheckResult): string {
   const sig = Object.entries(c.signals).map(([k, v]) => `${k}${v ? "" : "(off)"}`).join(" ");
   out.push(`  coverage: ${c.toolsSeen} tools seen, ${c.toolsCalled} called, ${c.callsMade} calls; phases ${c.phasesRun.join("+") || "-"}; probe ${c.probeStatus ?? "-"}; signals ${sig}`);
   if (r.toolSurfaceHash) out.push(`  tool surface hash: ${r.toolSurfaceHash}`);
+  const w = r.wellknown;
+  if (w) {
+    if (!w.handle) out.push(`  wellknown: not indexed${w.error ? ` (${w.error})` : ""}`);
+    else {
+      const hist = Object.entries(w.historyCounts30d).map(([k, v]) => `${k} ${v}`).join(", ") || "none";
+      out.push(`  wellknown (${w.lookup}): ${w.handle} | status ${w.status}${w.statusReason ? ` (${w.statusReason})` : ""} | last ok ${w.lastObservedOkAt ?? "-"} | claim verified ${w.claimVerified} | publisher ${w.publisherName ?? "-"}`);
+      out.push(`             observed tools ${w.observedToolCount ?? "-"} hash ${w.observedToolHash?.slice(0, 16) ?? "-"} last seen ${w.observedLastSeenAt ?? "-"} | live matches observed: ${w.liveMatchesObserved ?? "n/a"} | hidden text ${w.hiddenTextLevel ?? "-"} | 30-day history: ${hist}`);
+    }
+  }
   const t = r.timings;
   out.push(`  timings: create ${sec(t.create)}, bootstrap ${sec(t.bootstrap)}, install ${sec(t.install)}, run ${sec(t.run)}, total ${sec(t.total)} (sandbox ${r.sandboxId} on ${r.provider})`);
   out.push("  limits:");
@@ -43,14 +52,14 @@ async function main() {
     else if (!target) target = argv[i];
   }
   if (!target) {
-    console.error("usage: npm run check -- <fixture:<name> | npm:<package>[@version] | https://...> [--json] [--arg <value>]...");
+    console.error("usage: npm run check -- <fixture:<name> | npm:<package>[@version] | wk:<handle> | https://...> [--json] [--arg <value>]...");
     process.exit(2);
   }
   if (existsSync(".env")) process.loadEnvFile(".env");
   const log = json ? () => {} : (m: string) => console.error(`  . ${m}`);
   const r = await check(target, { args, log });
   console.log(json ? JSON.stringify(r, null, 2) : formatResult(r));
-  process.exit(r.verdict === "BLOCK" ? 3 : r.verdict === "WARN" ? 1 : 0);
+  process.exit(r.verdict === "BLOCK" ? 3 : r.verdict === "UNKNOWN" ? 2 : r.verdict === "WARN" ? 1 : 0);
 }
 
 if (process.argv[1] && /polygraph\.(ts|js)$/.test(process.argv[1])) {

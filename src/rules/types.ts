@@ -1,9 +1,11 @@
 // Shared types for the rules. Every rule is a pure function Recording -> Finding[].
 import type { DnsEvent, FileRead, FsEvent, Leak, NetEvent, Phase } from "../engine.js";
 import type { McpTranscript } from "../mcp.js";
+import type { WkContext } from "../wk-context.js";
 
 export type Severity = "block" | "warn" | "info";
-export type Verdict = "BLOCK" | "WARN" | "ALLOW";
+/** UNKNOWN: nothing could be tested (e.g. a Wellknown record with neither an npm package nor an endpoint). */
+export type Verdict = "BLOCK" | "WARN" | "ALLOW" | "UNKNOWN";
 
 export interface EvidenceItem {
   phase?: Phase;
@@ -47,6 +49,8 @@ export interface Recording {
   events: { dns: DnsEvent[]; net: NetEvent[]; fileReads: FileRead[]; fs: FsEvent[] };
   leaks: Leak[];
   signals: Signals;
+  /** Wellknown's record of the target; undefined = not looked up (fixtures), null fields = not indexed */
+  wellknown?: WkContext | null;
 }
 
 export interface Coverage {
