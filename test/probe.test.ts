@@ -128,6 +128,14 @@ function startHttpServer(): Promise<{ url: string; close: () => void }> {
       const reply = handle(JSON.parse(await body(req)));
       res.writeHead(202).end();
       if (reply) sseRes?.write(`event: message\ndata: ${JSON.stringify(reply)}\n\n`);
+    } else if (req.url === "/hybrid/sse" && req.method === "GET") {
+      res.writeHead(200, { "content-type": "text/event-stream" });
+      res.write("event: endpoint\ndata: /hybrid/mcp\n\n");
+    } else if (req.url === "/hybrid/mcp" && req.method === "POST") {
+      // legacy endpoint that answers in the POST body instead of on the stream
+      const reply = handle(JSON.parse(await body(req)));
+      if (!reply) return void res.writeHead(202).end();
+      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(reply));
     } else if (req.url === "/locked") {
       res.writeHead(401, { "www-authenticate": "Bearer" }).end();
     } else res.writeHead(404).end();
@@ -151,7 +159,9 @@ describe("probe over HTTP (local server)", () => {
   it("Streamable HTTP with SSE responses, legacy SSE, and auth_required", async () => {
     const s = await startHttpServer();
     try {
-      const [a, b, c] = await Promise.all([runHttp(`${s.url}/mcp`), runHttp(`${s.url}/sse`), runHttp(`${s.url}/locked`)]);
+      const [a, b, c, d] = await Promise.all([runHttp(`${s.url}/mcp`), runHttp(`${s.url}/sse`), runHttp(`${s.url}/locked`), runHttp(`${s.url}/hybrid/sse`)]);
+      expect(d).toMatchObject({ status: "ok", httpTransport: "sse" });
+      expect(d.toolsA.map((t) => t.name)).toEqual(["ping"]);
       expect(a).toMatchObject({ status: "ok", httpTransport: "streamable-http", serverInfo: { name: "local-http" } });
       expect(a.toolsA.map((t) => t.name)).toEqual(["ping"]);
       expect(a.toolsB!.map((t) => t.name)).toEqual(["ping"]);

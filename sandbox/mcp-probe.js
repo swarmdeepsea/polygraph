@@ -492,7 +492,19 @@ async function legacySseTransport(url, t, deadline) {
       const r = await fetch(transport.endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(msg) });
       if (r.status === 401 || r.status === 403) throw new AuthRequired(`HTTP ${r.status}`);
       if (!r.ok && r.status !== 202) throw new Error(`HTTP ${r.status}`);
-      r.text().catch(() => {});
+      // most legacy servers answer on the SSE stream (202 here); some answer in the POST body instead
+      const ct = (r.headers.get('content-type') || '').toLowerCase();
+      if (r.status === 200 && ct.includes('text/event-stream')) {
+        readSseStream(r, (ev) => {
+          if (ev.event !== 'message') return;
+          try { transport.session && transport.session.onMessage(JSON.parse(ev.data)); } catch (_) {}
+        });
+        return;
+      }
+      const body = await r.text().catch(() => '');
+      if (r.status === 200 && body.trim()) {
+        try { transport.session && transport.session.onMessage(JSON.parse(body)); } catch (_) {}
+      }
     },
     setVersion() {},
     close() {
