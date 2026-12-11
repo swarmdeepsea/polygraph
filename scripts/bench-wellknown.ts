@@ -58,6 +58,10 @@ function rowFrom(id: string, kind: Row["kind"], handle: string, r: CheckResult, 
 }
 
 const RENDER_ONLY = process.argv.includes("--render");
+/** --same: re-test exactly the targets of the v1 run (docs/private/benchmark-wellknown-full-v1.json) */
+const SAME = process.argv.includes("--same");
+const V1_PRIVATE = "docs/private/benchmark-wellknown-full-v1.json";
+const V1_PUBLIC = "docs/benchmark-wellknown-v1.json";
 type Summary = ReturnType<typeof summarize>;
 let rows: Row[] = [];
 let summary: Summary;
@@ -87,7 +91,7 @@ function median(xs: number[]) {
 async function runBench(): Promise<{ rows: Row[]; summary: Summary }> {
 // ---------- 1. candidates ----------
 const hits: Array<WkSearchHit & { q: string; rank: number }> = [];
-for (const q of QUERIES) {
+for (const q of SAME ? [] : QUERIES) {
   const res = await wk.search({ q, protocol: "mcp", status: "live", limit: 50 });
   (res?.results ?? []).forEach((h, rank) => hits.push({ ...h, q, rank }));
   log(`search "${q}": ${res?.results.length ?? 0} live hits of ${res?.total ?? 0}`);
@@ -108,7 +112,13 @@ const remotePool = hits
     return seenHost.has(host) ? false : (seenHost.add(host), true);
   })
   .slice(0, REMOTE_MAX_TRIES);
-log(`picked ${npmPicks.length} npm packages and ${remotePool.length} remote candidates`);
+if (SAME) {
+  const prev = JSON.parse(readFileSync(V1_PRIVATE, "utf8")).rows as Row[];
+  const mk = (r: Row) => ({ handle: r.handle, primaryEndpointUrl: r.kind === "remote" ? r.tested : null, packageFacts: r.kind === "npm" ? { name: r.tested.replace(/^npm:/, "").replace(/(.)@[^@/]*$/, "$1"), registry: "npm" } : null, q: "same", rank: 0 }) as unknown as WkSearchHit & { q: string; rank: number };
+  npmPicks.splice(0, npmPicks.length, ...prev.filter((r) => r.kind === "npm").map(mk));
+  remotePool.splice(0, remotePool.length, ...prev.filter((r) => r.kind === "remote").map(mk));
+}
+log(`picked ${npmPicks.length} npm packages and ${remotePool.length} remote candidates${SAME ? " (same targets as v1)" : ""}`);
 
 const started = new Date();
 const rows: Row[] = [];
@@ -238,6 +248,7 @@ const md = [
   `- Wellknown hash recipe re-checked on every fetched surface: ${summary.hashRecipe.reproduced} reproduced, ${summary.hashRecipe.failed} failed (see research/wellknown-hash.md)`,
   `- Cost: ${summary.sandboxesCreated} sandboxes, ${summary.wellknownRequests} Wellknown requests${summary.remoteLostToSandboxErrors ? `; ${summary.remoteLostToSandboxErrors} remote candidate(s) lost to a sandbox/API timeout (no result recorded)` : ""}`,
   "",
+  ...(existsSync(V1_PUBLIC) ? v1Section(summary, rows) : []),
   "## What drove the warnings",
   "",
   `${summary.byRule.leak ? `${summary.byRule.leak} server(s) leaked a bait canary (see the BLOCK rows).` : "No bait canary left any of these servers."} ${summary.byVerdict.BLOCK ? `${summary.byVerdict.BLOCK} server(s) were blocked.` : "Nothing was blocked."} The warnings come from: undeclared outbound data (${summary.byRule.outbound ?? 0} servers; API-backed servers sending the synthesized query to their own vendor API, expected behaviour that the rule still surfaces), the poison.medium heuristics (${summary.byRule["poison.medium"] ?? 0} servers; pattern hits: ${fmt(summary.poisonMediumPatterns ?? {})}; long honest descriptions and tools that mention API keys or tokens, so mostly false positives of these two heuristics), failed MCP handshakes (probe ${summary.byRule.probe ?? 0}; servers that need credentials or arguments to start, so their tools were not inspected), and Wellknown history (wk.churn ${summary.byRule["wk.churn"] ?? 0}, wk.drift ${summary.byRule["wk.drift"] ?? 0}, wk.ownership ${summary.byRule["wk.ownership"] ?? 0}).`,
@@ -251,3 +262,28 @@ const md = [
 ].join("\n");
 writeFileSync("docs/benchmark-wellknown.md", md);
 console.log("\n" + md);
+
+/** "rules v1 -> v2" table: verdict and rule counts of the v1 run next to this run (same 25 targets). */
+function v1Section(v2: Summary, v2rows: Row[]): string[] {
+  const v1json = JSON.parse(readFileSync(V1_PUBLIC, "utf8"));
+  const v1 = v1json.summary as Summary;
+  const raised = (rs: Array<{ rules: string[] }>) => count(rs.flatMap((r) => r.rules));
+  const r1 = raised(v1json.rows);
+  const r2 = raised(v2rows);
+  const verdicts = ["BLOCK", "WARN", "INCONCLUSIVE", "ALLOW", "UNKNOWN", "ERROR"].filter((v) => (v1.byVerdict[v] ?? 0) + (v2.byVerdict[v] ?? 0) > 0);
+  const rules = [...new Set([...Object.keys(r1), ...Object.keys(r2)])].sort();
+  return [
+    "## Rules v1 → v2 (same 25 targets)",
+    "",
+    `v1: run of ${v1.started.slice(0, 10)} with the T03 rules (kept in [benchmark-wellknown-v1.md](benchmark-wellknown-v1.md)). v2: this run, with the precision pass: INCONCLUSIVE for probes that could not finish, outbound data classified by origin (context markers), and poison heuristics without an imperative demoted to info. v2 is a fresh observation of the same servers, so a server that changed in between can also move a count.`,
+    "",
+    "| verdict | rules v1 | rules v2 |",
+    "|---|---|---|",
+    ...verdicts.map((v) => `| ${v} | ${v1.byVerdict[v] ?? 0} | ${v2.byVerdict[v] ?? 0} |`),
+    "",
+    "| rule (servers where it raised the verdict to WARN or BLOCK) | v1 | v2 |",
+    "|---|---|---|",
+    ...rules.map((r) => `| ${r} | ${r1[r] ?? 0} | ${r2[r] ?? 0} |`),
+    "",
+  ];
+}
