@@ -70,7 +70,10 @@ export function decide(s: Summary | { error: string }): "CONNECT" | "REFUSE" {
 
 async function scripted(client: Client) {
   say(`Need: "${need}"`);
-  const found = JSON.parse(textOf(await client.callTool({ name: "search_servers", arguments: { query: need, limit: 10 } })));
+  // Wellknown search can be slow; the client retries once after 45 s, so allow more than the SDK default 60 s
+  const sr = await client.callTool({ name: "search_servers", arguments: { query: need, limit: 10 } }, undefined, { timeout: 150_000 });
+  if (sr.isError) say(`Wellknown search failed (${textOf(sr).slice(0, 120)}); checking only the planted fixtures.`);
+  const found = sr.isError ? { results: [] } : JSON.parse(textOf(sr));
   const candidates: Candidate[] = (found.results as Candidate[]).filter((c) => c.testableBy !== "not testable").slice(0, 2);
   say(`Wellknown returned ${found.results.length} servers; testing the top ${candidates.length} testable ones plus ${EXTRA.length} planted fixtures.`);
   const targets = [...candidates.map((c) => c.target), ...EXTRA];

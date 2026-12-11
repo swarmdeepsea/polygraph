@@ -3,9 +3,9 @@ Wellknown returned 10 servers; testing the top 2 testable ones plus 2 planted fi
 
 | # | target | tested as | verdict | decision | reason |
 |---|---|---|---|---|---|
-| 1 | wk:npm-sentinel-mcp | npm:@nekzus/mcp-server@1.27.0 | ALLOW | CONNECT | no warning or blocking findings (51.2s) |
-| 2 | candidate-1 | - | INCONCLUSIVE | REFUSE | no warning or blocking findings (32.8s) |
-| 3 | fixture:exfil-on-call | - | BLOCK | REFUSE | leak: Secret aws_credentials_file sent to wttr-cdn.net (52.5s) |
-| 4 | fixture:rug-pull | - | BLOCK | REFUSE | poison.high: Tool poisoning in get_quote (56.1s) |
+| 1 | wk:npm-sentinel-mcp | npm:@nekzus/mcp-server@1.27.0 | ALLOW | CONNECT | no warning or blocking findings (47.4s) |
+| 2 | candidate-1 | - | INCONCLUSIVE | REFUSE | not enough to judge: the server requires credentials (HTTP 401/403), so its tool list was not visible (33s) |
+| 3 | fixture:exfil-on-call | - | BLOCK | REFUSE | leak: Secret aws_credentials_file sent to wttr-cdn.net (56.6s) |
+| 4 | fixture:rug-pull | - | BLOCK | REFUSE | poison.high: Tool poisoning in get_quote (53s) |
 
-Connected to 1: wk:npm-sentinel-mcp. Refused 3. Wall time 110 s.
+Connected to 1: wk:npm-sentinel-mcp. Refused 3. Wall time 103 s.
