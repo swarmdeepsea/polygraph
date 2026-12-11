@@ -24,11 +24,11 @@ import {
 } from "./engine.js";
 import { INSTALL_ALLOW, type InstallResult, packageName, parseAtime, runInstallPhase, shq } from "./install.js";
 import { type McpTranscript, parseTranscript } from "./mcp.js";
-import { type Evaluation, type Recording, evaluate, surfaceMatches, wellknownRules } from "./rules/index.js";
+import { type Evaluation, type Recording, evaluate, surfaceMatches, wellknownRules, wellknownSurfaceHash } from "./rules/index.js";
 import type { McpTool } from "./mcp.js";
 import { escapeThirdParty } from "./wellknown.js";
 import { type WkContext, type WkFacts, contextForHandle, contextForTarget, historyCounts } from "./wk-context.js";
-import { type Sandbox, destroy, withSandbox } from "./sandcovery.js";
+import { type Sandbox, destroy, failedDestroys, withSandbox } from "./sandcovery.js";
 import { type CheckEvent, phaseDrafts, placeDrafts } from "./events.js";
 export type { CheckEvent } from "./events.js";
 import type { TarEntry } from "./tar.js";
@@ -99,6 +99,10 @@ export interface WellknownSection {
   hiddenTextLevel: string | null;
   /** our live tools/list hashed with Wellknown's recipe equals their observed hash */
   liveMatchesObserved: boolean | null;
+  /** our live tools/list hashed with Wellknown's recipe (comparable to observedToolHash) */
+  liveWellknownHash: string | null;
+  /** the 5 most recent history events, newest first */
+  recentEvents: Array<{ kind: string; at: string }>;
   historyCounts30d: Record<string, number>;
   error?: string;
 }
@@ -127,6 +131,12 @@ export function wellknownSection(ctx: WkContext | null | undefined, liveTools: M
     observedServerVersion: e(cur?.serverVersion, 40),
     hiddenTextLevel: e(cur?.hiddenText?.level, 20),
     liveMatchesObserved: surfaceMatches(liveTools, ctx),
+    liveWellknownHash: liveTools?.length ? wellknownSurfaceHash(liveTools) : null,
+    recentEvents: [...(ctx.history?.events ?? [])]
+      .filter((e) => typeof e.at === "string")
+      .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+      .slice(0, 5)
+      .map((e) => ({ kind: escapeThirdParty(e.kind, 40), at: escapeThirdParty(e.at, 40) })),
     historyCounts30d: historyCounts(ctx.history),
     ...(ctx.error ? { error: escapeThirdParty(ctx.error, 200) } : {}),
   };
@@ -146,6 +156,8 @@ export interface CheckResult extends Evaluation {
   /** for wk: targets, what Polygraph actually tested (npm:<pkg>@<ver> or the endpoint URL) */
   testedAs: string | null;
   wellknown: WellknownSection | null;
+  /** the Sandcovery sandbox this examination ran in */
+  sandbox: { id: string; provider: string | null; warm: boolean; createMs: number | null; destroyed: boolean } | null;
 }
 
 function fixturePayload(t: Target): TarEntry[] {
@@ -295,6 +307,7 @@ export async function checkOnSandbox(
     kind: opts.reportAs?.kind ?? target.kind,
     testedAs: opts.reportAs ? target.raw : null,
     wellknown: wellknownSection(rec.wellknown, rec.transcript?.toolsA),
+    sandbox: { id: sb.id, provider: sb.provider, warm: opts.createMs === 0 && !!opts.t0, createMs: opts.createMs ?? null, destroyed: false },
     sandboxId: sb.id,
     provider: sb.provider,
     timings: { create: opts.createMs ?? 0, bootstrap: bootstrapMs, install: install?.ms ?? 0, run: runMs, total: Date.now() - t0 },
@@ -328,6 +341,7 @@ function unknownResult(raw: string, reason: string, ctx: WkContext | null, t0: n
     inconclusive: null,
     target: raw, kind: "wk", testedAs: null,
     wellknown: wellknownSection(ctx, null),
+    sandbox: null,
     sandboxId: "", provider: null,
     timings: { create: 0, bootstrap: 0, install: 0, run: 0, total: Date.now() - t0 },
     install: null, transcript: null, events: rec.events, leaks: [], bootstrap: null,
@@ -398,16 +412,19 @@ export async function check(raw: string, opts: CheckOptions = {}): Promise<Check
     // a warm sandbox: already running and bootstrapped once
     const sb = opts.sandbox;
     emit("sandbox", `using a warm sandbox ${sb.id.slice(0, 16)}… on ${sb.provider ?? "?"}`, { provider: sb.provider, warm: true });
+    let r: CheckResult | null = null;
     try {
-      return await checkOnSandbox(sb, inner, { ...opts, createMs: 0, wk, reportAs, t0 });
+      r = await checkOnSandbox(sb, inner, { ...opts, createMs: 0, wk, reportAs, t0 });
     } finally {
-      await destroy(sb.id).catch(() => {});
-      emit("sandbox", "sandbox destroyed");
+      const ok = await destroy(sb.id).then(() => true, () => false);
+      if (r) r.sandbox = { id: sb.id, provider: sb.provider, warm: true, createMs: null, destroyed: ok };
+      emit("sandbox", ok ? "sandbox destroyed" : "sandbox destroy failed (it expires on its own ttl)");
     }
+    return r!;
   }
   emit("sandbox", "sandbox requested from Sandcovery");
   try {
-    return await withSandbox(
+    const r = await withSandbox(
       async (sb, { createMs }) => {
         opts.log?.(`sandbox ${sb.id} running on ${sb.provider} after ${createMs} ms${reportAs ? ` (testing ${inner.raw})` : ""}`);
         emit("sandbox", `sandbox running on ${sb.provider ?? "?"} after ${(createMs / 1000).toFixed(1)} s${reportAs ? `; testing ${inner.raw}` : ""}`, { provider: sb.provider, createMs });
@@ -415,6 +432,9 @@ export async function check(raw: string, opts: CheckOptions = {}): Promise<Check
       },
       { ttlSeconds: opts.ttlSeconds ?? 300 },
     );
+    // withSandbox has destroyed the box by now; a failed DELETE is recorded, not hidden
+    r.sandbox = { id: r.sandboxId, provider: r.provider, warm: false, createMs: r.timings.create, destroyed: !failedDestroys.has(r.sandboxId) };
+    return r;
   } finally {
     emit("sandbox", "sandbox destroyed");
   }

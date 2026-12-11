@@ -267,6 +267,7 @@
     $("subject-wk").textContent = target.startsWith("fixture:") ? "not indexed (planted server)" : "looking up";
     $("subject-surface").textContent = "not observed yet";
     $("subject-elapsed").textContent = "0.0 s";
+    $("subject-sandbox").textContent = mode === "live" ? "requesting" : "from the recorded run";
     const rn = $("run-note");
     if (note) {
       rn.hidden = false;
@@ -303,6 +304,8 @@
       $("subject-wk").textContent = d.handle ? `${d.handle}: ${d.status || "unknown"}${d.claimVerified ? ", owner verified" : ""}` : "not indexed by Wellknown";
     }
     if (e.stage === "verdict") stamp(d.verdict);
+    if (e.stage === "sandbox" && d.provider) $("subject-sandbox").textContent = d.warm ? `${d.provider}, warm` : `${d.provider}, cold, ready in ${((d.createMs || 0) / 1000).toFixed(1)} s`;
+    if (e.stage === "sandbox" && /destroyed/.test(e.msg)) current.destroyedSeen = true;
   }
 
   function stamp(verdict) {
@@ -338,10 +341,39 @@
       el("span", { class: "secret" }, `secret: ${ev.canary || leak.canary} (bait from ${leak ? leak.location : "?"})`));
   }
 
+  const shortId = (id) => (id && id.length > 14 ? `${id.slice(0, 10)}…${id.slice(-4)}` : id || "?");
+
+  /** Which sponsor services did what in this examination. */
+  function sponsorBlock(r) {
+    const sb = r.sandbox || (r.sandboxId ? { id: r.sandboxId, provider: r.provider, warm: !!r.warm || r.timings.create === 0, createMs: r.timings.create || null, destroyed: !!(current && current.destroyedSeen) } : null);
+    const out = [];
+    if (sb) {
+      const how = sb.warm ? "warm (created and bootstrapped before the click)" : `cold, create to ready ${((sb.createMs || 0) / 1000).toFixed(1)} s`;
+      out.push(el("p", { class: "sp-line" }, el("span", { class: "sp-name" }, "Sandcovery"), `sandbox ${shortId(sb.id)} on ${sb.provider || "?"}, ${how}, destroyed: ${sb.destroyed ? "yes" : "not confirmed"}`));
+      $("subject-sandbox").textContent = `${shortId(sb.id)}, ${sb.provider || "?"}, ${sb.warm ? "warm" : "cold"}`;
+    }
+    const w = r.wellknown;
+    if (w && w.handle) {
+      const ours = w.liveWellknownHash;
+      const theirs = w.observedToolHash;
+      const verdict = ours && theirs ? (ours === theirs ? "MATCH" : "DRIFT") : "NOT COMPARABLE";
+      const panel = el("div", { class: "sp-wk" },
+        el("p", { class: "sp-line" }, el("span", { class: "sp-name" }, "Wellknown"), `${w.handle}, status ${w.status || "unknown"}${w.claimVerified ? ", owner verified" : ""}`),
+        el("p", { class: "sp-hash" }, `observed surface ${theirs ? theirs.slice(0, 10) : "none"} vs ours ${ours ? ours.slice(0, 10) : "none"}  `, el("strong", { class: `sp-${verdict === "MATCH" ? "match" : verdict === "DRIFT" ? "drift" : "na"}` }, verdict), w.observedLastSeenAt ? `  last observed ${w.observedLastSeenAt.slice(0, 10)}` : ""),
+      );
+      if ((w.recentEvents || []).length) panel.append(el("ul", { class: "sp-events" }, ...w.recentEvents.map((e) => el("li", {}, `${e.at.slice(0, 10)}  ${e.kind}`))));
+      out.push(panel);
+    } else {
+      out.push(el("p", { class: "sp-line sp-small" }, el("span", { class: "sp-name" }, "Wellknown"), r.target.startsWith("fixture:") ? "not indexed by Wellknown (planted server)" : "not indexed by Wellknown"));
+    }
+    return out;
+  }
+
   function renderReport(r) {
     $("report").hidden = false;
     const [stampText, cls] = STAMP[r.verdict] || STAMP.INCONCLUSIVE;
     $("verdict-line").replaceChildren(el("span", { class: `v-${cls}` }, r.verdict), `  ${stampText.toLowerCase()}  ·  ${r.target}${r.testedAs ? `  (tested as ${r.testedAs})` : ""}  ·  ${current && current.mode !== "live" ? "recorded run took " : ""}${(r.timings.total / 1000).toFixed(1)} s`);
+    $("sponsors").replaceChildren(...sponsorBlock(r));
     const box = $("findings");
     box.replaceChildren();
     if (r.inconclusive) box.append(el("div", { class: "finding info" }, el("h3", {}, el("span", { class: "sev" }, "INCONCLUSIVE"), "Not enough to judge"), el("p", {}, r.inconclusive)));
@@ -369,7 +401,12 @@
     );
     $("limits").replaceChildren(...r.limits.map((l) => el("li", {}, l)));
     const w = r.wellknown;
-    if (w) {
+    if (w && w.liveWellknownHash && w.observedToolHash) {
+      $("subject-wk").textContent = `${w.handle}: ${w.status || "unknown"}${w.claimVerified ? ", owner verified" : ""}`;
+      $("subject-surface").textContent = w.liveWellknownHash === w.observedToolHash
+        ? `MATCH with Wellknown's observation of ${(w.observedLastSeenAt || "").slice(0, 10)}`
+        : `DRIFT from Wellknown's observation of ${(w.observedLastSeenAt || "").slice(0, 10)}`;
+    } else if (w) {
       $("subject-wk").textContent = w.handle ? `${w.handle}: ${w.status || "unknown"}${w.claimVerified ? ", owner verified" : ""}` : "not indexed by Wellknown";
       $("subject-surface").textContent = w.liveMatchesObserved === true
         ? `matches Wellknown observation of ${(w.observedLastSeenAt || "").slice(0, 10)}`

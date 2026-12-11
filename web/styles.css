@@ -212,3 +212,11 @@ a.plainlink { color: var(--ink); text-decoration: none; }
 /* grid items must be allowed to shrink below their code blocks' width (mobile overflow) */
 .snips > .snip, .cov-grid > div, .exam > * { min-width: 0; }
 .snip code, .finding code { overflow-wrap: anywhere; }
+
+/* sponsor services in each report */
+.sponsors { border: 1px solid var(--ink); background: #FBF8F1; padding: 10px 14px; margin: 0 0 20px; font-size: 13px; }
+.sp-line { margin: 0 0 4px; } .sp-small { color: var(--ink-soft); }
+.sp-name { display: inline-block; min-width: 104px; font: 700 12px var(--narrow); letter-spacing: 0.12em; text-transform: uppercase; }
+.sp-hash { margin: 0 0 4px 104px; } .sp-match { color: var(--green); } .sp-drift { color: var(--amber); } .sp-na { color: var(--ink-soft); }
+.sp-events { list-style: none; margin: 4px 0 0 104px; padding: 0; color: var(--ink-soft); }
+@media (max-width: 760px) { .sp-hash, .sp-events { margin-left: 0; } .sp-name { display: block; } }

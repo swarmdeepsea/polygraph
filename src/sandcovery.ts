@@ -39,6 +39,8 @@ export class SandcoveryError extends Error {
 }
 
 const liveIds = new Set<string>();
+/** Sandbox ids whose DELETE failed (reported in results instead of claiming they were destroyed). */
+export const failedDestroys = new Set<string>();
 let pending = 0;
 export function liveCount(): number {
   return liveIds.size + pending;
@@ -193,6 +195,7 @@ export async function withSandbox<T>(
     try {
       await destroy(created.id);
     } catch (e) {
+      failedDestroys.add(created.id);
       console.error(`warning: failed to destroy ${created.id}: ${(e as Error).message}`);
     }
   }
