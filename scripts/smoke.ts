@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { type EngineResult, runInSandbox } from "../src/engine.js";
 import { listSandboxes } from "../src/sandcovery.js";
-import { verdict, type VerdictResult } from "../src/verdict.js";
+import { type Evaluation, evaluate } from "../src/rules/index.js";
 
 process.loadEnvFile(".env");
 
@@ -14,11 +14,20 @@ const say = (s = "") => {
 };
 const sec = (ms: number) => (ms / 1000).toFixed(1) + "s";
 
-async function runFixture(name: string): Promise<{ result: EngineResult; v: VerdictResult } | { error: string }> {
+async function runFixture(name: string): Promise<{ result: EngineResult; v: Evaluation } | { error: string }> {
   say(`=== ${name}.sh`);
   try {
     const result = await runInSandbox({ command: `sh /opt/polygraph/fixtures/${name}.sh`, log: (m) => say(`  . ${m}`) });
-    const v = verdict(result);
+    const v = evaluate({
+      target: name,
+      kind: "command",
+      phases: ["run"],
+      allowHosts: { run: result.allowHosts },
+      transcript: null,
+      events: { ...result.events, fs: [] },
+      leaks: result.leaks,
+      signals: { network: true, dns: true, atime: false, strace: result.straceAvailable, fsHook: false },
+    });
     const t = result.timings;
     say(`  sandbox ${result.sandboxId} provider=${result.provider} strace=${result.straceAvailable ? "ready" : "pending"}`);
     say(`  timings: create ${sec(t.create)} + bootstrap ${sec(t.bootstrap)} + run ${sec(t.run)} = engine ${sec(t.create + t.bootstrap + t.run)} (wall ${sec(t.total)})`);

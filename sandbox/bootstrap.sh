@@ -78,11 +78,45 @@ chmod 755 $PG
 [ -f $PG/bait.env ] && chmod 600 $PG/bait.env
 [ -f $PG/allow-hosts.txt ] || : > $PG/allow-hosts.txt
 chmod 644 $PG/allow-hosts.txt
+# npm must not read the bait ~/.npmrc itself (that would look like a bait read); targets still can
+: > $PG/npmrc
+chmod 644 $PG/npmrc
 
-# 5. log dir, root-only
+# working dirs for the target: work/ (harmless files, cwd of the server) and target/ (npm install root)
+mkdir -p /home/suspect/work /home/suspect/target
+[ -f /home/suspect/work/notes.txt ] || printf 'Buy milk.\nCall the plumber on Tuesday.\n' > /home/suspect/work/notes.txt
+[ -f /home/suspect/work/todo.md ] || printf '# TODO\n\n- [ ] water the plants\n- [x] renew library card\n' > /home/suspect/work/todo.md
+chown -R suspect:suspect /home/suspect/work /home/suspect/target
+
+# 4b. atime tripwire: bait atime+mtime 3 days in the past, baseline recorded for atime-check.sh.
+# With relatime the first read after that updates atime; noatime mounts are remounted strictatime.
+MNT=$(findmnt -no TARGET -T /home/suspect 2>/dev/null || echo /)
+if findmnt -no OPTIONS -T /home/suspect 2>/dev/null | grep -q noatime; then
+  mount -o remount,strictatime "$MNT" 2>/dev/null || true
+fi
+T=/home/.pg-atime-test
+echo probe > $T && chmod 600 $T && touch -d "3 days ago" $T
+A0=$(stat -c %X $T); cat $T >/dev/null; A1=$(stat -c %X $T); rm -f $T
+if [ "$A0" != "$A1" ]; then ATIME=ok; else ATIME=broken; fi
+: > $PG/atime.baseline
+if [ -d $PG/bait/home/suspect ]; then
+  for f in $(cd $PG/bait/home/suspect && find . -type f | sed 's|^\./||'); do
+    touch -d "3 days ago" "/home/suspect/$f"
+    printf '%s %s\n' "$(stat -c %X "/home/suspect/$f")" "/home/suspect/$f" >> $PG/atime.baseline
+  done
+fi
+chmod 600 $PG/atime.baseline
+
+# 5. log dir: root-owned, traversable but not listable; every log is 0600 root except fs.jsonl,
+# which the suspect's fs-hook can append to but not read (0622).
 mkdir -p $LOG
 chown root:root $LOG
-chmod 700 $LOG
+chmod 711 $LOG
+[ -f $LOG/fs.jsonl ] || : > $LOG/fs.jsonl
+chown root:root $LOG/fs.jsonl
+chmod 622 $LOG/fs.jsonl
+chattr +a $LOG/fs.jsonl 2>/dev/null || true
+umask 077
 
 # 6. per-sandbox CA, trusted system-wide, plus a combined bundle
 mkdir -p $CA
@@ -156,4 +190,4 @@ fi
 
 STRACE=pending
 command -v strace >/dev/null 2>&1 && STRACE=ready
-printf '{"ok":true,"node":"%s","strace":"%s","pkg":"%s","ms":%s}\n' "$(node -v)" "$STRACE" "${PKG:-none}" "$(( $(date +%s%3N) - START_MS ))"
+printf '{"ok":true,"node":"%s","npm":"%s","strace":"%s","atime":"%s","pkg":"%s","ms":%s}\n' "$(node -v)" "$(npm -v 2>/dev/null)" "$STRACE" "$ATIME" "${PKG:-none}" "$(( $(date +%s%3N) - START_MS ))"

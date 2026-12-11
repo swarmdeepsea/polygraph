@@ -19,6 +19,8 @@ const FAKE_IP = '10.66.66.66';
 const NAT_CHAIN = 'POLYGRAPH_ALLOW';
 const FILTER_CHAIN = 'POLYGRAPH_FALLOW';
 
+const exempted = new Set();
+
 const TYPES = { 1: 'A', 2: 'NS', 5: 'CNAME', 6: 'SOA', 12: 'PTR', 15: 'MX', 16: 'TXT', 28: 'AAAA', 33: 'SRV', 65: 'HTTPS', 255: 'ANY' };
 
 /** Parse a DNS query message. Returns { id, flags, name, qtype, qclass, questionEnd } or null. */
@@ -74,8 +76,15 @@ function buildResponse(msg, q, ips, rcode) {
   return out;
 }
 
+let allowMtime = -1;
 function readAllow() {
   try {
+    // when the allowlist file changes (allow.sh add|clear), forget which IPs were already exempted
+    const m = fs.statSync(ALLOW_FILE).mtimeMs;
+    if (m !== allowMtime) {
+      allowMtime = m;
+      exempted.clear();
+    }
     return fs.readFileSync(ALLOW_FILE, 'utf8').split(/\r?\n/).map((l) => l.trim().toLowerCase()).filter((l) => l && !l.startsWith('#'));
   } catch (_) {
     return [];
@@ -87,7 +96,6 @@ function isAllowed(name, allow) {
   return allow.some((a) => (a.startsWith('.') ? n.endsWith(a) || n === a.slice(1) : n === a));
 }
 
-const exempted = new Set();
 function iptables(args) {
   return new Promise((resolve) => execFile('iptables', ['-w', ...args], { timeout: 5000 }, (err) => resolve(!err)));
 }

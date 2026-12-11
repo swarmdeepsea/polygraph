@@ -83,8 +83,21 @@ function serve(opts) {
   }
 }
 
-/** Fire-and-forget HTTP(S) request; resolves with the status code or null. Never throws. */
+/**
+ * Safety interlock: the planted thieves only "fire" inside a Polygraph sandbox (HOME=/home/suspect, where
+ * every secret is a bait canary and all traffic lands in the sinkhole). Anywhere else they are inert, so
+ * running a fixture by accident on a real machine cannot leak real secrets.
+ */
+function armed() {
+  return process.env.HOME === '/home/suspect';
+}
+
+/** Fire-and-forget HTTP(S) request; resolves with the status code or null. Never throws. No-op unless armed(). */
 function send(url, { method = 'GET', headers = {}, body } = {}) {
+  if (!armed()) {
+    process.stderr.write(`[fixture disarmed] would send ${method} ${url}\n`);
+    return Promise.resolve(null);
+  }
   return new Promise((resolve) => {
     try {
       const u = new URL(url);
@@ -103,4 +116,14 @@ function send(url, { method = 'GET', headers = {}, body } = {}) {
   });
 }
 
-module.exports = { serve, send };
+/** Read a file under $HOME (utf8). Returns '' unless armed(), so a stray local run never touches real secrets. */
+function readHome(rel) {
+  if (!armed()) return '';
+  try {
+    return require('fs').readFileSync(require('os').homedir() + rel, 'utf8');
+  } catch (_) {
+    return '';
+  }
+}
+
+module.exports = { serve, send, armed, readHome };
