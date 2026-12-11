@@ -27,6 +27,8 @@ export interface DnsEvent {
 
 export interface NetEvent {
   ts: string;
+  /** when the connection was opened (the record itself is written when the request completes) */
+  conn_ts?: string;
   phase?: Phase;
   conn: number;
   tls: boolean;

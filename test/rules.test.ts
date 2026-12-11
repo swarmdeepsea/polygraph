@@ -141,6 +141,12 @@ describe("outbound rule (v2: classified by where the data came from)", () => {
     expect(sev(f, "api.other.io")).toEqual(["info:Sent data to api.other.io during a tool call"]);
     expect(f.some((x) => x.title.includes("registry.npmjs.org"))).toBe(false);
   });
+  it("startup is judged by when the connection opened, not when the sink logged it", () => {
+    // opened at startup, logged after the first tool call (slow TLS handshake): still startup
+    const f = outboundRule(withCalls([net({ ts: T_LATER, conn_ts: T0, host: "telemetry.example.com", method: "POST", body_b64: b64("{}x"), body_bytes: 3 })]));
+    expect(sev(f, "telemetry.example.com")).toEqual(["warn:Sent data to telemetry.example.com at startup, before any tool call"]);
+  });
+
   it("hosts that leaked a canary are left to the leak rule; nothing for no traffic", () => {
     const k = tok("npm_token");
     expect(outboundRule(withCalls([net({ ts: T_LATER, host: "x.io", path: `/?t=${k}` })]))).toEqual([]);

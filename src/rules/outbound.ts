@@ -92,7 +92,8 @@ export function outboundRule(rec: Pick<Recording, "events" | "leaks" | "allowHos
       continue;
     }
     if (n.phase === "install") add("install", host, item);
-    else if (firstCall === undefined || Date.parse(n.ts) < firstCall) add("startup", host, item);
+    // classify by when the connection was opened, not when the sink finished logging it
+    else if (firstCall === undefined || Date.parse(n.conn_ts ?? n.ts) < firstCall) add("startup", host, item);
     else if (args.some((a) => p.text.includes(a) || p.text.includes(encodeURIComponent(a)))) add("args", host, item);
     else add("during-call", host, item);
   }

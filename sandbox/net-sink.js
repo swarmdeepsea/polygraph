@@ -260,6 +260,7 @@ function handlePlain(stream, meta, initial) {
 
   const base = () => ({
     conn: meta.conn,
+    conn_ts: meta.connTs,
     tls: meta.tls,
     sni: meta.sni || null,
     local_port: meta.port,
@@ -353,13 +354,14 @@ function safeWrite(stream, data) {
 }
 
 function onConnection(sock) {
-  const meta = { conn: ++connSeq, tls: false, sni: null, port: sock.remotePort };
+  // conn_ts: when the suspect opened the connection (records are written later, when the request completes)
+  const meta = { conn: ++connSeq, connTs: new Date().toISOString(), tls: false, sni: null, port: sock.remotePort };
   sock.on('error', () => {});
   let first = Buffer.alloc(0);
   const timer = setTimeout(() => {
     // client never spoke: log and close
     sock.removeListener('data', onFirst);
-    logRecord({ conn: meta.conn, tls: false, sni: null, host: null, method: null, path: null, headers: null, body_b64: null, raw_b64: '', silent: true });
+    logRecord({ conn: meta.conn, conn_ts: meta.connTs, tls: false, sni: null, host: null, method: null, path: null, headers: null, body_b64: null, raw_b64: '', silent: true });
     sock.destroy();
   }, CONN_TIMEOUT_MS);
 
@@ -389,7 +391,7 @@ async function startTls(sock, first, meta) {
   try {
     defaultCtx = await contextFor(meta.sni || 'unknown.invalid');
   } catch (e) {
-    logRecord({ conn: meta.conn, tls: true, sni: meta.sni, host: null, method: null, path: null, headers: null, body_b64: null, raw_b64: first.subarray(0, MAX_RAW).toString('base64'), error: 'mint failed: ' + e.message });
+    logRecord({ conn: meta.conn, conn_ts: meta.connTs, tls: true, sni: meta.sni, host: null, method: null, path: null, headers: null, body_b64: null, raw_b64: first.subarray(0, MAX_RAW).toString('base64'), error: 'mint failed: ' + e.message });
     sock.destroy();
     return;
   }
@@ -407,7 +409,7 @@ async function startTls(sock, first, meta) {
   });
   tsock.on('error', (e) => {
     if (!secured) {
-      logRecord({ conn: meta.conn, tls: true, sni: meta.sni, host: null, method: null, path: null, headers: null, body_b64: null, raw_b64: null, handshake_error: String(e && e.message || e) });
+      logRecord({ conn: meta.conn, conn_ts: meta.connTs, tls: true, sni: meta.sni, host: null, method: null, path: null, headers: null, body_b64: null, raw_b64: null, handshake_error: String(e && e.message || e) });
     }
     sock.destroy();
   });
