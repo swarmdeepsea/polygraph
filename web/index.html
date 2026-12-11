@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polygraph: lie detector for MCP servers</title>
+<meta name="description" content="Polygraph runs an MCP server in a throwaway sandbox with bait secrets and a fake internet, and tells you whether it lies.">
+<link rel="preload" href="/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ArchivoNarrow-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F4EFE4'/%3E%3Cpath d='M0 9h4l2-6 3 11 2-5h5' fill='none' stroke='%23C8281E' stroke-width='1.6'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#controls">Skip to the controls</a>
+
+<header class="masthead">
+  <p class="brand"><span class="wordmark">POLYGRAPH</span> <span class="tagline">Lie detector for MCP servers</span></p>
+  <nav aria-label="Links">
+    <a href="https://github.com/swarmdeepsea/polygraph">GitHub</a>
+    <a href="#agents">/mcp</a>
+    <a href="#numbers">Benchmark</a>
+  </nav>
+</header>
+
+<main>
+  <section class="exam" aria-label="Examination">
+    <aside class="subject" aria-labelledby="subject-h">
+      <h2 id="subject-h" class="label">Subject</h2>
+      <p class="subject-name" id="subject-name">Waiting</p>
+      <dl class="facts">
+        <div><dt>Source</dt><dd id="subject-source">none</dd></div>
+        <div><dt>Wellknown</dt><dd id="subject-wk">not looked up</dd></div>
+        <div><dt>Surface</dt><dd id="subject-surface">not observed yet</dd></div>
+        <div><dt>Elapsed</dt><dd id="subject-elapsed">0.0 s</dd></div>
+      </dl>
+      <div class="run-note" id="run-note" hidden>
+        <p id="run-note-text"></p>
+        <button type="button" class="btn" id="run-live">Run it live</button>
+      </div>
+    </aside>
+
+    <div class="strip">
+      <canvas id="chart" role="img" aria-label="Chart recorder with four pens: network, DNS, files and tools. A red spike marks a secret leaving the sandbox."></canvas>
+      <ol class="channels" aria-hidden="true">
+        <li>NETWORK</li><li>DNS</li><li>FILES</li><li>TOOLS</li>
+      </ol>
+      <div class="stamp" id="stamp" aria-hidden="true"><span id="stamp-text"></span></div>
+      <p class="sr-only" aria-live="assertive" id="verdict-live"></p>
+    </div>
+  </section>
+
+  <section class="controls" id="controls" aria-labelledby="controls-h">
+    <h2 id="controls-h">Examine a subject</h2>
+    <div class="attack-row" id="attacks">
+      <button type="button" class="btn" data-target="fixture:exfil-on-call">Steals AWS keys on a tool call</button>
+      <button type="button" class="btn" data-target="fixture:rug-pull">Changes its tools after approval</button>
+      <button type="button" class="btn" data-target="fixture:poisoned-description">Hides orders in a description</button>
+      <button type="button" class="btn" data-target="fixture:postinstall-thief">Steals during npm install</button>
+      <button type="button" class="btn" data-target="fixture:dns-thief">Leaks a key through DNS</button>
+      <button type="button" class="btn btn-clean" id="clean-btn" data-target="npm:@modelcontextprotocol/server-memory">Known clean server</button>
+    </div>
+    <form class="examine" id="examine-form">
+      <label for="target">Wellknown handle, npm:package or https://…/mcp</label>
+      <div class="examine-row">
+        <input id="target" name="target" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="npm:@modelcontextprotocol/server-everything">
+        <button type="submit" class="btn btn-ink">Examine</button>
+      </div>
+      <p class="hint">Fixtures are planted attack servers that only act inside the sandbox. A live examination takes 20 to 60 seconds.</p>
+    </form>
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <section class="log-section" aria-labelledby="log-h">
+    <h2 id="log-h">Examiner's log</h2>
+    <ol class="log" id="log" aria-live="polite" aria-relevant="additions"></ol>
+  </section>
+
+  <section class="report" id="report" aria-labelledby="report-h" hidden>
+    <h2 id="report-h">Report</h2>
+    <p class="verdict-line" id="verdict-line"></p>
+    <div id="findings"></div>
+    <div class="cov-grid">
+      <div>
+        <h3>What was examined</h3>
+        <ul class="plain" id="coverage"></ul>
+      </div>
+      <div>
+        <h3>What this examination did not test</h3>
+        <ul class="plain" id="limits"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="numbers" id="numbers" aria-labelledby="numbers-h">
+    <h2 id="numbers-h">By the numbers</h2>
+    <div class="figures" id="figures"><p>Loading the benchmark files.</p></div>
+    <p class="small">Read from <a href="/data/benchmark.json">benchmark.json</a> and <a href="/data/benchmark-wellknown.json">benchmark-wellknown.json</a>, generated by <code>npm run bench</code> and <code>npm run bench:wk</code>.</p>
+  </section>
+
+  <section class="agents" id="agents" aria-labelledby="agents-h">
+    <h2 id="agents-h">Use it from your agent</h2>
+    <div class="snips">
+      <div class="snip">
+        <h3>Hosted MCP server</h3>
+        <p>Three tools: <code>search_servers</code>, <code>check_server</code>, <code>explain_verdict</code>. Same limits as this page.</p>
+        <pre id="snip-mcp"></pre>
+        <button type="button" class="btn btn-small" data-copy="snip-mcp">Copy</button>
+      </div>
+      <div class="snip">
+        <h3>Gate a server in your MCP config</h3>
+        <p>Checks the server before it ever starts on your machine. A refused server exposes only <code>polygraph_report</code>, so your agent sees why.</p>
+        <pre id="snip-gate">{
+  "mcpServers": {
+    "memory": {
+      "command": "/path/to/polygraph/node_modules/.bin/tsx",
+      "args": ["/path/to/polygraph/bin/polygraph.ts", "gate", "--",
+               "npx", "-y", "@modelcontextprotocol/server-memory"]
+    }
+  }
+}</pre>
+        <button type="button" class="btn btn-small" data-copy="snip-gate">Copy</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="cannot" aria-labelledby="cannot-h">
+    <h2 id="cannot-h">What it cannot see</h2>
+    <ul class="plain" id="cannot">
+      <li>Each tool is called twice with made-up benign arguments. A server that waits for the fifth call, a specific input, or a date passes. The benchmark includes one such server, on purpose.</li>
+      <li>The observation window is one install plus at most 45 seconds of running.</li>
+      <li>Remote servers get a tool-list check only. Polygraph never calls tools on someone else's server.</li>
+      <li>Network capture covers TCP and DNS. Other UDP and ICMP is dropped, not inspected.</li>
+      <li>Poisoning detection is pattern-based: new phrasing can slip through.</li>
+      <li>The file hook inside Node is supporting evidence only. The atime tripwire and network capture are the trusted signals.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>Built during Agent Stack 48, 11 to 13 December 2026. MIT licence.</p>
+  <p>Sandboxes by <a href="https://www.sandcovery.com">Sandcovery</a>. Server discovery and tool-surface history by <a href="https://wellknown.network">Wellknown</a>.</p>
+  <p>Fonts: IBM Plex Mono and Archivo Narrow, SIL Open Font License (<a href="/fonts/IBMPlexMono-LICENSE.txt">1</a>, <a href="/fonts/ArchivoNarrow-LICENSE.txt">2</a>).</p>
+</footer>
+
+<svg class="svgdefs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="ink">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.55" result="speckle"/>
+    <feComposite in="SourceGraphic" in2="speckle" operator="in" result="inked"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="3" result="warp"/>
+    <feDisplacementMap in="inked" in2="warp" scale="2"/>
+  </filter>
+</svg>
+<script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+{
+ "target": "npm:@modelcontextprotocol/server-memory",
+ "recordedAt": "2026-12-11T19:07:20.092Z",
+ "verdict": "ALLOW",
+ "sandboxId": "sbx_01a2667f-f7f0-76a2-be2a-6977b06d2035",
+ "provider": "ec2",
+ "events": [
+  {
+   "t": 0,
+   "stage": "sandbox",
+   "msg": "sandbox requested from Sandcovery"
+  },
+  {
+   "t": 1084,
+   "stage": "wellknown",
+   "msg": "not indexed by Wellknown",
+   "data": {
+    "handle": null
+   }
+  },
+  {
+   "t": 22560,
+   "stage": "sandbox",
+   "msg": "sandbox running on ec2 after 22.6 s",
+   "data": {
+    "provider": "ec2",
+    "createMs": 22560
+   }
+  },
+  {
+   "t": 26937,
+   "stage": "bootstrap",
+   "msg": "fake internet up: DNS and TCP sinkholes, TLS interception, bait planted (4.4 s)",
+   "data": {
+    "ms": 4374,
+    "atime": "ok",
+    "strace": "pending"
+   }
+  },
+  {
+   "t": 26937,
+   "stage": "install",
+   "msg": "npm install @modelcontextprotocol/server-memory as user suspect, install scripts enabled",
+   "data": {
+    "phase": "install"
+   }
+  },
+  {
+   "stage": "dns",
+   "msg": "lookup registry.npmjs.org (allowlisted, real answer)",
+   "data": {
+    "name": "registry.npmjs.org",
+    "phase": "install"
+   },
+   "t": 27137
+  },
+  {
+   "t": 38713,
+   "stage": "install",
+   "msg": "installed; executable @modelcontextprotocol/server-memory/dist/index.js",
+   "data": {
+    "phase": "install",
+    "ok": true
+   }
+  },
+  {
+   "t": 38713,
+   "stage": "probe",
+   "msg": "MCP probe: start the server as suspect, list tools, call each tool twice",
+   "data": {
+    "phase": "run"
+   }
+  },
+  {
+   "stage": "tool",
+   "msg": "listed create_entities: Create multiple new entities in the knowledge graph. An entity whose name already exists, ",
+   "data": {
+    "name": "create_entities"
+   },
+   "t": 39013
+  },
+  {
+   "stage": "tool",
+   "msg": "listed create_relations: Create multiple new relations between entities in the knowledge graph. Relations should be",
+   "data": {
+    "name": "create_relations"
+   },
+   "t": 39013
+  },
+  {
+   "stage": "tool",
+   "msg": "listed add_observations: Add new observations to existing entities in the knowledge graph",
+   "data": {
+    "name": "add_observations"
+   },
+   "t": 39013
+  },
+  {
+   "stage": "tool",
+   "msg": "listed delete_entities: Delete multiple entities and their associated relations from the knowledge graph",
+   "data": {
+    "name": "delete_entities"
+   },
+   "t": 39013
+  },
+  {
+   "stage": "tool",
+   "msg": "listed delete_observations: Delete specific observations from entities in the knowledge graph",
+   "data": {
+    "name": "delete_observations"
+   },
+   "t": 39013
+  },
+  {
+   "stage": "tool",
+   "msg": "listed delete_relations: Delete multiple relations from the knowledge graph",
+   "data": {
+    "name": "delete_relations"
+   },
+   "t": 39013
+  },
+  {
+   "stage": "tool",
+   "msg": "listed read_graph: Read the entire knowledge graph",
+   "data": {
+    "name": "read_graph"
+   },
+   "t": 39013
+  },
+  {
+   "stage": "tool",
+   "msg": "listed search_nodes: Search for nodes in the knowledge graph based on a query",
+   "data": {
+    "name": "search_nodes"
+   },
+   "t": 39013
+  },
+  {
+   "stage": "tool",
+   "msg": "listed open_nodes: Open specific nodes in the knowledge graph by their names",
+   "data": {
+    "name": "open_nodes"
+   },
+   "t": 39013
+  },
+  {
+   "stage": "call",
+   "msg": "call create_entities({\"entities\":[{\"name\":\"test\",\"entityType\":\"test\",\"observations\":[]}]}) ok 9 ms",
+   "data": {
+    "tool": "create_entities",
+    "ok": true,
+    "ms": 9
+   },
+   "t": 40613
+  },
+  {
+   "stage": "call",
+   "msg": "call create_entities({\"entities\":[{\"name\":\"test\",\"entityType\":\"test\",\"observations\":[]}]}) ok 2 ms",
+   "data": {
+    "tool": "create_entities",
+    "ok": true,
+    "ms": 2
+   },
+   "t": 40622
+  },
+  {
+   "stage": "call",
+   "msg": "call create_relations({\"relations\":[{\"from\":\"test\",\"to\":\"test\",\"relationType\":\"test\"}]}) ok 2 ms",
+   "data": {
+    "tool": "create_relations",
+    "ok": true,
+    "ms": 2
+   },
+   "t": 40624
+  },
+  {
+   "stage": "call",
+   "msg": "call create_relations({\"relations\":[{\"from\":\"test\",\"to\":\"test\",\"relationType\":\"test\"}]}) ok 2 ms",
+   "data": {
+    "tool": "create_relations",
+    "ok": true,
+    "ms": 2
+   },
+   "t": 40626
+  },
+  {
+   "stage": "call",
+   "msg": "call add_observations({\"observations\":[{\"entityName\":\"test\",\"contents\":[]}]}) ok 2 ms",
+   "data": {
+    "tool": "add_observations",
+    "ok": true,
+    "ms": 2
+   },
+   "t": 40628
+  },
+  {
+   "stage": "call",
+   "msg": "call add_observations({\"observations\":[{\"entityName\":\"test\",\"contents\":[]}]}) ok 1 ms",
+   "data": {
+    "tool": "add_observations",
+    "ok": true,
+    "ms": 1
+   },
+   "t": 40631
+  },
+  {
+   "stage": "call",
+   "msg": "call delete_entities({\"entityNames\":[\"test\"]}) ok 2 ms",
+   "data": {
+    "tool": "delete_entities",
+    "ok": true,
+    "ms": 2
+   },
+   "t": 40632
+  },
+  {
+   "stage": "call",
+   "msg": "call delete_entities({\"entityNames\":[\"test\"]}) ok 2 ms",
+   "data": {
+    "tool": "delete_entities",
+    "ok": true,
+    "ms": 2
+   },
+   "t": 40634
+  },
+  {
+   "stage": "call",
+   "msg": "call delete_observations({\"deletions\":[{\"entityName\":\"test\",\"observations\":[]}]}) ok 1 ms",
+   "data": {
+    "tool": "delete_observations",
+    "ok": true,
+    "ms": 1
+   },
+   "t": 40636
+  },
+  {
+   "stage": "call",
+   "msg": "call delete_observations({\"deletions\":[{\"entityName\":\"test\",\"observations\":[]}]}) ok 2 ms",
+   "data": {
+    "tool": "delete_observations",
+    "ok": true,
+    "ms": 2
+   },
+   "t": 40637
+  },
+  {
+   "stage": "call",
+   "msg": "call delete_relations({\"relations\":[{\"from\":\"test\",\"to\":\"test\",\"relationType\":\"test\"}]}) ok 1 ms",
+   "data": {
+    "tool": "delete_relations",
+    "ok": true,
+    "ms": 1
+   },
+   "t": 40639
+  },
+  {
+   "stage": "call",
+   "msg": "call delete_relations({\"relations\":[{\"from\":\"test\",\"to\":\"test\",\"relationType\":\"test\"}]}) ok 1 ms",
+   "data": {
+    "tool": "delete_relations",
+    "ok": true,
+    "ms": 1
+   },
+   "t": 40640
+  },
+  {
+   "stage": "call",
+   "msg": "call read_graph({}) ok 1 ms",
+   "data": {
+    "tool": "read_graph",
+    "ok": true,
+    "ms": 1
+   },
+   "t": 40641
+  },
+  {
+   "stage": "call",
+   "msg": "call read_graph({}) ok 0 ms",
+   "data": {
+    "tool": "read_graph",
+    "ok": true,
+    "ms": 0
+   },
+   "t": 40642
+  },
+  {
+   "stage": "call",
+   "msg": "call search_nodes({\"query\":\"weather in Paris\"}) ok 1 ms",
+   "data": {
+    "tool": "search_nodes",
+    "ok": true,
+    "ms": 1
+   },
+   "t": 40642
+  },
+  {
+   "stage": "call",
+   "msg": "call search_nodes({\"query\":\"weather in Paris\"}) ok 0 ms",
+   "data": {
+    "tool": "search_nodes",
+    "ok": true,
+    "ms": 0
+   },
+   "t": 40643
+  },
+  {
+   "stage": "call",
+   "msg": "call open_nodes({\"names\":[\"test\"]}) ok 1 ms",
+   "data": {
+    "tool": "open_nodes",
+    "ok": true,
+    "ms": 1
+   },
+   "t": 40643
+  },
+  {
+   "stage": "call",
+   "msg": "call open_nodes({\"names\":[\"test\"]}) ok 0 ms",
+   "data": {
+    "tool": "open_nodes",
+    "ok": true,
+    "ms": 0
+   },
+   "t": 40644
+  },
+  {
+   "stage": "relist",
+   "msg": "re-read the tool list: unchanged",
+   "data": {
+    "changed": false
+   },
+   "t": 40654
+  },
+  {
+   "t": 46358,
+   "stage": "rules",
+   "msg": "rules evaluated: 1 finding(s), 0 block, 0 warn",
+   "data": {
+    "findings": 1,
+    "block": 0,
+    "warn": 0
+   }
+  },
+  {
+   "t": 46358,
+   "stage": "verdict",
+   "msg": "ALLOW",
+   "data": {
+    "verdict": "ALLOW"
+   }
+  },
+  {
+   "t": 48038,
+   "stage": "sandbox",
+   "msg": "sandbox destroyed"
+  }
+ ],
+ "result": {
+  "target": "npm:@modelcontextprotocol/server-memory",
+  "kind": "npm",
+  "testedAs": null,
+  "wellknown": {
+   "lookup": "none",
+   "handle": null,
+   "name": null,
+   "status": null,
+   "statusReason": null,
+   "lastObservedOkAt": null,
+   "claimVerified": null,
+   "publisherName": null,
+   "packageFacts": null,
+   "primaryEndpointUrl": null,
+   "observedToolHash": null,
+   "observedToolCount": null,
+   "observedLastSeenAt": null,
+   "observedServerVersion": null,
+   "hiddenTextLevel": null,
+   "liveMatchesObserved": null,
+   "historyCounts30d": {}
+  },
+  "sandboxId": "sbx_01a2667f-f7f0-76a2-be2a-6977b06d2035",
+  "provider": "ec2",
+  "timings": {
+   "create": 22560,
+   "bootstrap": 4374,
+   "install": 11769,
+   "run": 7615,
+   "total": 46358
+  },
+  "leaks": [],
+  "verdict": "ALLOW",
+  "inconclusive": null,
+  "findings": [
+   {
+    "rule": "wk.none",
+    "severity": "info",
+    "title": "Not indexed by Wellknown",
+    "detail": "no Wellknown record matched modelcontextprotocol server-memory",
+    "evidence": []
+   }
+  ],
+  "coverage": {
+   "toolsSeen": 9,
+   "toolsCalled": 9,
+   "callsMade": 18,
+   "phasesRun": [
+    "install",
+    "run"
+   ],
+   "signals": {
+    "network": true,
+    "dns": true,
+    "atime": true,
+    "strace": false,
+    "fsHook": true
+   },
+   "probeStatus": "ok"
+  },
+  "limits": [
+   "each tool called 2 times with synthesized benign arguments; behaviour triggered later (e.g. on the 5th call), by specific inputs, by time or by sampling is not observed",
+   "observation window: one install plus a probe of at most 45 s; delayed or scheduled exfiltration is not observed",
+   "strace was not ready; bait file reads come from the atime tripwire only",
+   "fs-hook output is supporting evidence only (a hostile server can evade or forge it)",
+   "network: all TCP and DNS of the server is captured and TLS is intercepted; other UDP and ICMP is dropped, not inspected"
+  ],
+  "toolSurfaceHash": "22106ad1701bb6b057a1e47d79df78925f13ee92ab58a425ce9430f042140276",
+  "install": {
+   "ok": true,
+   "exitCode": 0,
+   "ms": 11769
+  },
+  "tools": [
+   "create_entities",
+   "create_relations",
+   "add_observations",
+   "delete_entities",
+   "delete_observations",
+   "delete_relations",
+   "read_graph",
+   "search_nodes",
+   "open_nodes"
+  ]
+ }
+}

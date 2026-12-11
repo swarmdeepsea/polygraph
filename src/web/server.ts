@@ -186,7 +186,7 @@ let lastWarmStart = 0;
 let warmUsedSinceLastStart = true;
 
 function startWarm(limiter: Limiter, log: (m: string) => void) {
-  if (warm || !process.env.SANDCOVERY_API_KEY) return;
+  if (warm || !process.env.SANDCOVERY_API_KEY || process.env.POLYGRAPH_WARM === "0") return;
   if (Date.now() - lastWarmStart < LIMITS.rewarmMs && !warmUsedSinceLastStart) return;
   if (liveCount() >= 3 || !limiter.takeSandbox()) return;
   lastWarmStart = Date.now();

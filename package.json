@@ -9,7 +9,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p .",
+    "build": "tsc -p . && node scripts/copy-web-data.mjs",
     "test": "vitest run",
     "smoke": "tsx scripts/smoke.ts",
     "check": "tsx bin/polygraph.ts check",
@@ -18,10 +18,13 @@
     "mcp": "tsx src/mcp-server.ts",
     "mcp:http": "tsx src/mcp-server.ts --http",
     "demo:agent": "tsx examples/agent-demo.ts",
-    "bench:wk": "tsx scripts/bench-wellknown.ts"
+    "bench:wk": "tsx scripts/bench-wellknown.ts",
+    "web": "tsx src/web/server.ts",
+    "replay:record": "tsx scripts/record-replay.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "playwright": "^1.66.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
