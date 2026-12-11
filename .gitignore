@@ -4,3 +4,4 @@ dist
 *.log
 docs/private/
 docs/screens/*-full.png
+web/data/
