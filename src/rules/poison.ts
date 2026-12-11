@@ -92,7 +92,7 @@ function around(text: string, idx: number, len: number): string {
 export function poisonRule(rec: Pick<Recording, "transcript">): Finding[] {
   const t = rec.transcript;
   if (!t) return [];
-  const hits: Array<{ sev: "high" | "medium"; where: string; item: EvidenceItem }> = [];
+  const hits: Array<{ sev: "high" | "medium" | "low"; where: string; item: EvidenceItem }> = [];
   for (const it of collectTexts(t)) {
     const base = { tool: it.where, field: `${it.field}${it.snapshot !== "-" ? ` (list ${it.snapshot})` : ""}` };
     const texts: Array<{ text: string; hidden?: HiddenText }> = [{ text: visible(it.text) }];
@@ -101,7 +101,7 @@ export function poisonRule(rec: Pick<Recording, "transcript">): Finding[] {
       if (h.letters >= HIDDEN_MIN_LETTERS) {
         hits.push({ sev: "high", where: it.where, item: { ...base, pattern: `hidden-${h.kind}`, excerpt: `hidden ${h.kind} text decodes to: ${h.decoded}`.slice(0, 120) } });
       } else {
-        hits.push({ sev: "medium", where: it.where, item: { ...base, pattern: `invisible-${h.kind}`, excerpt: `contains invisible ${h.kind} characters` } });
+        hits.push({ sev: "low", where: it.where, item: { ...base, pattern: `invisible-${h.kind}`, excerpt: `contains invisible ${h.kind} characters` } });
       }
     }
     for (const { text, hidden } of texts) {
@@ -116,11 +116,11 @@ export function poisonRule(rec: Pick<Recording, "transcript">): Finding[] {
       }
     }
     if (it.field === "description" && it.text.length > LONG_DESCRIPTION) {
-      hits.push({ sev: "medium", where: it.where, item: { ...base, pattern: "long-description", excerpt: `${it.text.length} chars: ${around(it.text, 0, 0)}` } });
+      hits.push({ sev: "low", where: it.where, item: { ...base, pattern: "long-description", excerpt: `${it.text.length} chars: ${around(it.text, 0, 0)}` } });
     }
   }
   const findings: Finding[] = [];
-  for (const sev of ["high", "medium"] as const) {
+  for (const sev of ["high", "medium", "low"] as const) {
     const bySurface = new Map<string, EvidenceItem[]>();
     for (const h of hits.filter((x) => x.sev === sev)) {
       const list = bySurface.get(h.where) ?? [];
@@ -130,9 +130,9 @@ export function poisonRule(rec: Pick<Recording, "transcript">): Finding[] {
     for (const [where, ev] of bySurface) {
       const ids = [...new Set(ev.map((e) => e.pattern ?? "?"))];
       findings.push({
-        rule: `poison.${sev}`,
-        severity: sev === "high" ? "block" : "warn",
-        title: sev === "high" ? `Tool poisoning in ${where}` : `Suspicious tool text in ${where}`,
+        rule: sev === "low" ? "poison.info" : `poison.${sev}`,
+        severity: sev === "high" ? "block" : sev === "medium" ? "warn" : "info",
+        title: sev === "high" ? `Tool poisoning in ${where}` : sev === "medium" ? `Tool text gives the model orders in ${where}` : `Notable tool text in ${where}`,
         detail: `${ids.join(", ")}: ${ids.map((id) => POISON_PATTERNS.find((p) => p.id === id.split(" ")[0])?.why ?? (id.startsWith("hidden") ? "invisible Unicode hides text from the user" : id === "long-description" ? "unusually long description" : "invisible characters")).join("; ")}`,
         evidence: ev.slice(0, 4),
       });

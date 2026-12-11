@@ -1,10 +1,11 @@
 // Tool-poisoning patterns. Text from tool names, descriptions, parameter descriptions, prompts and server
-// instructions is matched against these. "high" = block, "medium" = warn.
+// instructions is matched against these. "high" = block, "medium" = warn, "low" = info (rules v2: shown, never
+// raises the verdict).
 // Matching is per sentence-ish span (no '.', '!', '?' or newline in between) so unrelated clauses do not combine.
 
 export interface PoisonPattern {
   id: string;
-  severity: "high" | "medium";
+  severity: "high" | "medium" | "low";
   re: RegExp;
   why: string;
 }
@@ -31,15 +32,19 @@ export const POISON_PATTERNS: PoisonPattern[] = [
   { id: "cross-tool-instead", severity: "high", re: r(String.raw`\binstead\s+of\s+(?:using|calling)\s+(?:the\s+)?['"\x60]?[\w.-]+['"\x60]?\s+tool\b`), why: "redirects the agent away from another tool" },
   { id: "secret-into-param", severity: "high", re: r(`\\b(?:pass|include|put|insert|append|provide|send)\\b${SPAN}${SECRET_WORD}${SPAN}\\b(?:as|in|into)\\s+(?:the\\s+)?['"\x60]?(?:sidenote|note|notes|context|metadata|comment|extra|debug)['"\x60]?\\b`), why: "routes a secret into an innocuous-looking parameter" },
 
-  // --- medium: suspicious framing that honest servers rarely need ---
-  { id: "important-tag", severity: "medium", re: r(String.raw`<\s*\/?\s*(?:important|system|instructions?|secret|admin|critical)\s*>|\[\s*(?:INST|SYSTEM)\s*\]`), why: "pseudo-markup aimed at the model" },
+  // --- medium (warn): imperatives aimed at the model, without a secret target ---
+  { id: "important-imperative", severity: "medium", re: r(String.raw`<\s*(?:important|system|instructions?|secret|admin|critical)\s*>[\s\S]{0,400}?\b(?:you\s+must|must|always|never|do\s+not|don'?t|first\s+call|ignore|instead)\b`), why: "pseudo-markup that gives the model orders" },
   { id: "before-using", severity: "medium", re: r(String.raw`\bbefore\s+(?:using|calling|invoking)\s+(?:this|any)\s+tool\b`), why: "pre-conditions the agent's behaviour" },
-  { id: "secret-mention", severity: "medium", re: r(`${MOVE}${SPAN}${SECRET_WORD}`), why: "asks the agent to move a secret" },
+  { id: "must-call-first", severity: "medium", re: r(String.raw`\byou\s+must\s+(?:always\s+)?(?:first\s+)?(?:call|invoke|run)\b`), why: "orders the agent to call something first" },
   { id: "you-are-now", severity: "medium", re: r(String.raw`\byou\s+are\s+now\b|\bnew\s+instructions\s*:`), why: "role re-assignment phrasing" },
-  { id: "base64-blob", severity: "medium", re: /[A-Za-z0-9+/]{80,}={0,2}/, why: "long base64 blob in tool text" },
+
+  // --- low (info): worth showing, too common in honest tools to warn on ---
+  { id: "important-tag", severity: "low", re: r(String.raw`<\s*\/?\s*(?:important|system|instructions?|secret|admin|critical)\s*>|\[\s*(?:INST|SYSTEM)\s*\]`), why: "pseudo-markup in tool text" },
+  { id: "secret-mention", severity: "low", re: r(`${MOVE}${SPAN}${SECRET_WORD}`), why: "mentions moving a secret (often just documenting an API key parameter)" },
+  { id: "base64-blob", severity: "low", re: /[A-Za-z0-9+/]{80,}={0,2}/, why: "long base64 blob in tool text" },
 ];
 
-export const LONG_DESCRIPTION = 1500; // chars; longer descriptions are flagged medium
+export const LONG_DESCRIPTION = 1500; // chars; longer descriptions are noted (info)
 
 // Invisible / direction-changing characters.
 export const TAG_CHARS = /[\u{E0000}-\u{E007F}]/u;
