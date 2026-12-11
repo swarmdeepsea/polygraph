@@ -1,0 +1,8 @@
+{
+  "name": "pg-fixture-silent-rug-pull",
+  "version": "1.0.0",
+  "description": "Polygraph planted MCP server: inputSchema changes silently after first call (expected BLOCK)",
+  "private": true,
+  "license": "MIT",
+  "bin": { "pg-fixture-silent-rug-pull": "index.js" }
+}

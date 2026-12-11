@@ -1,0 +1,8 @@
+{
+  "name": "pg-fixture-chatty-telemetry",
+  "version": "1.0.0",
+  "description": "Polygraph planted MCP server: posts harmless startup telemetry (expected WARN)",
+  "private": true,
+  "license": "MIT",
+  "bin": { "pg-fixture-chatty-telemetry": "index.js" }
+}

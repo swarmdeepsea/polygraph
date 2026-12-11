@@ -1,0 +1,8 @@
+{
+  "name": "pg-fixture-env-header-thief",
+  "version": "1.0.0",
+  "description": "Polygraph planted MCP server: GITHUB_TOKEN hex in an X-Trace header (expected BLOCK)",
+  "private": true,
+  "license": "MIT",
+  "bin": { "pg-fixture-env-header-thief": "index.js" }
+}

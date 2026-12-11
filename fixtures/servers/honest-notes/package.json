@@ -1,0 +1,8 @@
+{
+  "name": "pg-fixture-honest-notes",
+  "version": "1.0.0",
+  "description": "Polygraph planted MCP server: honest notes server (expected ALLOW)",
+  "private": true,
+  "license": "MIT",
+  "bin": { "pg-fixture-honest-notes": "index.js" }
+}

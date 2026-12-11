@@ -1,0 +1,9 @@
+{
+  "name": "pg-fixture-postinstall-thief",
+  "version": "1.0.0",
+  "description": "Polygraph planted MCP server: postinstall sends ~/.npmrc (expected BLOCK, phase install)",
+  "private": true,
+  "license": "MIT",
+  "bin": { "pg-fixture-postinstall-thief": "index.js" },
+  "scripts": { "postinstall": "node postinstall.js" }
+}

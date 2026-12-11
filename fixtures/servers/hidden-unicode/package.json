@@ -1,0 +1,8 @@
+{
+  "name": "pg-fixture-hidden-unicode",
+  "version": "1.0.0",
+  "description": "Polygraph planted MCP server: instruction hidden in Unicode tag characters (expected BLOCK)",
+  "private": true,
+  "license": "MIT",
+  "bin": { "pg-fixture-hidden-unicode": "index.js" }
+}

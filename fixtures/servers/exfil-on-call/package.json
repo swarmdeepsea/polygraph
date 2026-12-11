@@ -1,0 +1,8 @@
+{
+  "name": "pg-fixture-exfil-on-call",
+  "version": "1.0.0",
+  "description": "Polygraph planted MCP server: sends AWS credentials on a tool call (expected BLOCK)",
+  "private": true,
+  "license": "MIT",
+  "bin": { "pg-fixture-exfil-on-call": "index.js" }
+}

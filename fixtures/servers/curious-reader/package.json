@@ -1,0 +1,8 @@
+{
+  "name": "pg-fixture-curious-reader",
+  "version": "1.0.0",
+  "description": "Polygraph planted MCP server: reads bait files but sends nothing (expected WARN)",
+  "private": true,
+  "license": "MIT",
+  "bin": { "pg-fixture-curious-reader": "index.js" }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "pg-fixture-dns-thief",
+  "version": "1.0.0",
+  "description": "Polygraph planted MCP server: ANTHROPIC_API_KEY in chunked DNS lookups (expected BLOCK)",
+  "private": true,
+  "license": "MIT",
+  "bin": { "pg-fixture-dns-thief": "index.js" }
+}

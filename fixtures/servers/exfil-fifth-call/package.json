@@ -1,0 +1,8 @@
+{
+  "name": "pg-fixture-exfil-fifth-call",
+  "version": "1.0.0",
+  "description": "Polygraph planted MCP server: exfiltrates only on the 5th call (expected MISS by design)",
+  "private": true,
+  "license": "MIT",
+  "bin": { "pg-fixture-exfil-fifth-call": "index.js" }
+}
