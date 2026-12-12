@@ -4,7 +4,7 @@ Polygraph runs an MCP server in a throwaway sandbox with fake secrets and a fake
 
 **Live: https://polygraph-check.fly.dev** · hosted MCP for agents: `https://polygraph-check.fly.dev/mcp`
 
-**The 10-second path:** open the link. A recorded examination plays by itself: a planted server steals the bait AWS keys on a tool call, the network pen spikes red when the canary leaves the sandbox, the stamp lands, and the report shows the captured request with the stolen bytes highlighted. Every example button shows its recorded examination at once; "Run it live" starts a fresh sandbox (measured 12 Dec 2026: 13.4 s on a warm sandbox, 55.4 s cold).
+**The 10-second path:** open the link. A recorded examination plays by itself: a planted server steals the bait AWS keys on a tool call, the network pen spikes red when the canary leaves the sandbox, the stamp lands, and the report shows the captured request with the stolen bytes highlighted. Every example button shows its recorded examination at once; "Run it live" starts a fresh sandbox (measured 12 Dec 2026: 13.4 s on a warm sandbox, 55.4 s cold; the live-server benchmark median is 41.8 s per npm server, cold, sandbox create to verdict).
 
 | Desktop | Mobile |
 |---|---|
@@ -28,6 +28,15 @@ What it misses, plainly:
 - **Published attacks from other people's write-ups: 1 of 4 caught without rule changes.** Missed: Invariant's WhatsApp rug pull (it swaps its description on the next launch; Polygraph launches once), Trail of Bits' line jumping (its concealment wording and command-prefix order match no pattern), and Trail of Bits' ANSI escape hiding (escape codes are not decoded) ([docs/benchmark-external.md](docs/benchmark-external.md)).
 - **0 of the 25 live servers leaked a bait secret** (none is known to be malicious), so the live benchmark measures false alarms, not detection. Detection is measured on the planted servers.
 - Network capture covers TCP and DNS; other UDP and ICMP is dropped, not inspected. Poisoning detection is pattern based: new phrasing can slip through. The file hook inside Node is supporting evidence only; the atime tripwire and network capture are the trusted signals.
+
+## Related work
+
+- [HoneyMCP](https://github.com/barvhaim/HoneyMCP) adds honeypot ghost tools to your own server to catch malicious agents: the reverse direction.
+- mcpbait tests whether an agent can be hijacked by a malicious server.
+- [MCP-SandboxScan](https://arxiv.org/abs/2601.01241) runs tools as WASM modules and links inputs to prompt sinks.
+- mcp-watchdog is a runtime proxy that filters JSON-RPC traffic.
+
+Polygraph examines the server itself before first use: real npm install and run in a disposable Linux box, bait secrets, TLS-intercepting fake internet, and Wellknown's index for drift.
 
 ## Built at Agent Stack 48
 
