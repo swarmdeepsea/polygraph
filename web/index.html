@@ -134,8 +134,8 @@
   <section class="cannot" aria-labelledby="cannot-h">
     <h2 id="cannot-h">What it cannot see</h2>
     <ul class="plain" id="cannot">
-      <li>Each tool is called twice with made-up benign arguments. A server that waits for the fifth call, a specific input, or a date passes. The benchmark includes one such server, on purpose.</li>
-      <li>The observation window is one install plus at most 45 seconds of running.</li>
+      <li>Each tool is called twice with made-up benign arguments (6 times with varied arguments in deep mode). A server that waits for a later call, a specific input, or a date passes. The benchmark includes two such servers, on purpose: deep mode catches the fifth-call one, neither mode catches the one that waits 90 s.</li>
+      <li>The observation window is one install plus at most 45 seconds of running (about 20 s more in deep mode).</li>
       <li>Remote servers get a tool-list check only. Polygraph never calls tools on someone else's server.</li>
       <li>Network capture covers TCP and DNS. Other UDP and ICMP is dropped, not inspected.</li>
       <li>Poisoning detection is pattern-based: new phrasing can slip through.</li>
