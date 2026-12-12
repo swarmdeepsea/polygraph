@@ -148,7 +148,7 @@ header { display: flex; justify-content: space-between; align-items: baseline; p
 h2 { font: 700 76px/1.05 var(--narrow); margin: 0 0 30px; letter-spacing: 0.005em; }
 h3 { font: 700 38px/1.1 var(--narrow); margin: 0 0 12px; }
 p, li { font: 400 30px/1.45 var(--mono); margin: 0 0 14px; }
-.small { font-size: 24px; color: var(--ink-soft); } .lead2 { font-size: 32px; } .big { font: 700 110px/1 var(--narrow); display: block; margin-bottom: 8px; }
+.small { font-size: 24px; color: var(--ink-soft); } .lead2 { font-size: 32px; } .big { font: 700 92px/1 var(--narrow); display: block; margin-bottom: 8px; }
 code { font: 400 0.92em var(--mono); background: rgba(27,27,31,0.07); padding: 0 6px; }
 ul.plain, ol.plain { margin: 0; padding-left: 1.2em; } ul.plain li, ol.plain li { margin-bottom: 14px; } ul.big li { font-size: 40px; margin-bottom: 24px; } ul.big { margin-top: 18px; }
 .center { margin-top: 10px; }
@@ -162,11 +162,11 @@ blockquote { margin: 0 0 12px; font: 400 40px/1.35 var(--mono); } figcaption { f
 .k { font: 700 28px/1 var(--narrow); color: var(--red); } .arrow { align-self: center; text-align: center; font: 700 46px/1 var(--mono); }
 .shot { width: 1620px; height: 520px; overflow: hidden; border: 2px solid var(--ink); margin: 0 0 22px; background: #F4EFE4; } .shot img { width: 1620px; display: block; }
 .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; } .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
-.panel { border: 3px solid var(--ink); padding: 22px 26px 10px; background: #FBF8F1; } .panel p { font-size: 26px; }
+.panel { border: 3px solid var(--ink); padding: 22px 26px 10px; background: #FBF8F1; } .panel p { font-size: 24px; }
 table { border-collapse: collapse; margin: 6px 0 14px; width: 100%; } td, th { font: 400 25px/1.4 var(--mono); text-align: left; padding: 4px 14px 4px 0; border-bottom: 1px dotted var(--ink-soft); } th { color: var(--ink-soft); }
 .code { background: var(--ink); color: var(--paper); font: 400 25px/1.45 var(--mono); padding: 16px 20px; margin: 0 0 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .term { background: #FBF8F1; border: 3px solid var(--ink); font: 400 19px/1.5 var(--mono); padding: 18px 20px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.limits li { font-size: 26px; line-height: 1.38; margin-bottom: 9px; } .ext { font-size: 26px; margin-top: 24px; border-top: 2px dashed var(--ink-soft); padding-top: 16px; } .paths { font-size: 21px; color: var(--ink-soft); overflow-wrap: anywhere; } .small-url { font: 700 40px/1.1 var(--mono); margin-top: 30px; }
+.limits li { font-size: 26px; line-height: 1.38; margin-bottom: 9px; } .ext { font-size: 23px; margin-top: 16px; border-top: 2px dashed var(--ink-soft); padding-top: 12px; } .paths { font-size: 21px; color: var(--ink-soft); overflow-wrap: anywhere; } .small-url { font: 700 40px/1.1 var(--mono); margin-top: 30px; }
 `;
 
 const html = `<!doctype html><meta charset="utf-8"><title>Polygraph slides</title><link rel="stylesheet" href="/media/lib/brand.css"><style>${css}</style>

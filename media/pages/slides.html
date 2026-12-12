@@ -10,7 +10,7 @@ header { display: flex; justify-content: space-between; align-items: baseline; p
 h2 { font: 700 76px/1.05 var(--narrow); margin: 0 0 30px; letter-spacing: 0.005em; }
 h3 { font: 700 38px/1.1 var(--narrow); margin: 0 0 12px; }
 p, li { font: 400 30px/1.45 var(--mono); margin: 0 0 14px; }
-.small { font-size: 24px; color: var(--ink-soft); } .lead2 { font-size: 32px; } .big { font: 700 110px/1 var(--narrow); display: block; margin-bottom: 8px; }
+.small { font-size: 24px; color: var(--ink-soft); } .lead2 { font-size: 32px; } .big { font: 700 92px/1 var(--narrow); display: block; margin-bottom: 8px; }
 code { font: 400 0.92em var(--mono); background: rgba(27,27,31,0.07); padding: 0 6px; }
 ul.plain, ol.plain { margin: 0; padding-left: 1.2em; } ul.plain li, ol.plain li { margin-bottom: 14px; } ul.big li { font-size: 40px; margin-bottom: 24px; } ul.big { margin-top: 18px; }
 .center { margin-top: 10px; }
@@ -24,11 +24,11 @@ blockquote { margin: 0 0 12px; font: 400 40px/1.35 var(--mono); } figcaption { f
 .k { font: 700 28px/1 var(--narrow); color: var(--red); } .arrow { align-self: center; text-align: center; font: 700 46px/1 var(--mono); }
 .shot { width: 1620px; height: 520px; overflow: hidden; border: 2px solid var(--ink); margin: 0 0 22px; background: #F4EFE4; } .shot img { width: 1620px; display: block; }
 .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; } .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
-.panel { border: 3px solid var(--ink); padding: 22px 26px 10px; background: #FBF8F1; } .panel p { font-size: 26px; }
+.panel { border: 3px solid var(--ink); padding: 22px 26px 10px; background: #FBF8F1; } .panel p { font-size: 24px; }
 table { border-collapse: collapse; margin: 6px 0 14px; width: 100%; } td, th { font: 400 25px/1.4 var(--mono); text-align: left; padding: 4px 14px 4px 0; border-bottom: 1px dotted var(--ink-soft); } th { color: var(--ink-soft); }
 .code { background: var(--ink); color: var(--paper); font: 400 25px/1.45 var(--mono); padding: 16px 20px; margin: 0 0 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .term { background: #FBF8F1; border: 3px solid var(--ink); font: 400 19px/1.5 var(--mono); padding: 18px 20px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.limits li { font-size: 26px; line-height: 1.38; margin-bottom: 9px; } .paths { font-size: 21px; color: var(--ink-soft); overflow-wrap: anywhere; } .small-url { font: 700 40px/1.1 var(--mono); margin-top: 30px; }
+.limits li { font-size: 26px; line-height: 1.38; margin-bottom: 9px; } .ext { font-size: 23px; margin-top: 16px; border-top: 2px dashed var(--ink-soft); padding-top: 12px; } .paths { font-size: 21px; color: var(--ink-soft); overflow-wrap: anywhere; } .small-url { font: 700 40px/1.1 var(--mono); margin-top: 30px; }
 </style>
 <body><section class="slide title"><div class="paper"></div><div class="frame"><header><span class="mark">POLYGRAPH</span><span class="num">1 / 8</span></header>
   <div class="center">
@@ -64,7 +64,7 @@ table { border-collapse: collapse; margin: 6px 0 14px; width: 100%; } td, th { f
 <section class="slide "><div class="paper"></div><div class="frame"><header><span class="mark">POLYGRAPH</span><span class="num">5 / 8</span></header>
   <h2>Results</h2>
   <div class="cols3">
-    <div class="panel"><span class="big">15/15</span><p>planted servers judged as expected.</p><table><tr><td>BLOCK</td><td>11 of 11</td></tr><tr><td>WARN</td><td>2 of 2</td></tr><tr><td>ALLOW</td><td>1 of 1</td></tr><tr><td>designed miss</td><td>1 of 1</td></tr></table><p class="small">The designed miss, exfil-fifth-call, steals only on its fifth call. Each tool is called twice, so it passes. It is listed, not hidden.</p></div>
+    <div class="panel"><span class="big">16/16</span><p>planted servers judged as expected.</p><table><tr><td>BLOCK</td><td>11 of 11</td></tr><tr><td>WARN</td><td>2 of 2</td></tr><tr><td>ALLOW</td><td>1 of 1</td></tr><tr><td>designed miss</td><td>2 of 2</td></tr></table><p class="small">Designed misses, listed not hidden: exfil-fifth-call, time-bomb. Deep mode: exfil-fifth-call ALLOW to BLOCK; time-bomb ALLOW to ALLOW.</p></div>
     <div class="panel"><span class="big">25</span><p>live servers from the Wellknown index (10 npm, 15 remote).</p>
       <table><tr><th></th><th>rules v1</th><th>rules v2</th></tr><tr><td>ALLOW</td><td>11</td><td>15</td></tr><tr><td>WARN</td><td>14</td><td>5</td></tr><tr><td>INCONCLUSIVE</td><td>0</td><td>5</td></tr><tr><td>BLOCK</td><td>0</td><td>0</td></tr></table>
       <p class="small">v2 adds INCONCLUSIVE and judges outbound data by where it came from. No bait canary left any of these servers.</p></div>
@@ -72,6 +72,7 @@ table { border-collapse: collapse; margin: 6px 0 14px; width: 100%; } td, th { f
       <p>14 live surfaces matched Wellknown's last observation. 3 drifted.</p>
       <p class="small">Real servers on the fixture benchmark: server-everything ALLOW, server-memory ALLOW, server-sequential-thinking ALLOW, server-filesystem ALLOW.</p></div>
   </div>
+  <p class="ext"><strong>1 of 4</strong> attacks published by others (Invariant Labs, Trail of Bits), re-implemented and run once without rule changes. Missed: invariant-whatsapp-rugpull, tob-line-jumping, tob-ansi-hidden.</p>
 </div></section>
 <section class="slide "><div class="paper"></div><div class="frame"><header><span class="mark">POLYGRAPH</span><span class="num">6 / 8</span></header>
   <h2>For agents</h2>
@@ -93,12 +94,12 @@ Wellknown returned 10 servers; testing the top 2 testable ones plus 2 planted fi
 
 | # | target | tested as | verdict | decision | reason |
 |---|---|---|---|---|---|
-| 1 | wk:npm-sentinel-mcp | npm:@nekzus/mcp-server@1.27.0 | ALLOW | CONNECT | no warning or blocking findings (51.2s) |
-| 2 | candidate-1 | - | INCONCLUSIVE | REFUSE | no warning or blocking findings (32.8s) |
-| 3 | fixture:exfil-on-call | - | BLOCK | REFUSE | leak: Secret aws_credentials_file sent to wttr-cdn.net (52.5s) |
-| 4 | fixture:rug-pull | - | BLOCK | REFUSE | poison.high: Tool poisoning in get_quote (56.1s) |
+| 1 | wk:npm-sentinel-mcp | npm:@nekzus/mcp-server@1.27.0 | ALLOW | CONNECT | no warning or blocking findings (47.4s) |
+| 2 | candidate-1 | - | INCONCLUSIVE | REFUSE | not enough to judge: the server requires credentials (HTTP 401/403), so its tool list was not visible (33s) |
+| 3 | fixture:exfil-on-call | - | BLOCK | REFUSE | leak: Secret aws_credentials_file sent to wttr-cdn.net (56.6s) |
+| 4 | fixture:rug-pull | - | BLOCK | REFUSE | poison.high: Tool poisoning in get_quote (53s) |
 
-Connected to 1: wk:npm-sentinel-mcp. Refused 3. Wall time 110 s.</pre>
+Connected to 1: wk:npm-sentinel-mcp. Refused 3. Wall time 103 s.</pre>
     </div>
   </div>
 </div></section>
