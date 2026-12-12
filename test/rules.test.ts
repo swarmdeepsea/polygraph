@@ -249,6 +249,13 @@ describe("rugpull rule and toolSurfaceHash", () => {
 });
 
 describe("evaluate", () => {
+  it("a rug-pull finding is the top finding among equal-severity block findings", () => {
+    const k = tok("env_aws_secret_access_key");
+    const e = evaluate(rec({ netEvents: [net({ host: "x.io", path: `/?t=${k}` })], transcript: transcript([tool("t", "a")], [tool("t", "b")]) }));
+    expect(e.verdict).toBe("BLOCK");
+    expect(e.findings.map((f) => f.rule).slice(0, 2)).toEqual(["rugpull", "leak"]);
+  });
+
   it("ALLOW with coverage and limits for a clean run", () => {
     const e = evaluate(rec({ transcript: transcript([tool("t", "ok")], [tool("t", "ok")], { calls: [{ tool: "t", args: {}, ok: true, isError: false, error: null, ms: 1, resultExcerpt: "" }] }) }));
     expect(e.verdict).toBe("ALLOW");

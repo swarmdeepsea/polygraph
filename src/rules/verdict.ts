@@ -57,6 +57,11 @@ export function probeRule(rec: Pick<Recording, "transcript" | "kind" | "installF
 
 const ORDER = { block: 0, warn: 1, info: 2 } as const;
 
+/** Display order: by severity; among equal severity a rug-pull finding comes first, so it is the headline. */
+export function compareFindings(a: Finding, b: Finding): number {
+  return ORDER[a.severity] - ORDER[b.severity] || Number(b.rule === "rugpull") - Number(a.rule === "rugpull");
+}
+
 export function coverageOf(rec: Recording): Coverage {
   const t = rec.transcript;
   return {
@@ -91,7 +96,7 @@ export function limitsOf(rec: Recording): string[] {
 
 export function evaluate(rec: Recording): Evaluation {
   const local = [...leakRule(rec), ...poisonRule(rec), ...rugpullRule(rec), ...baitReadRule(rec), ...outboundRule(rec), ...probeRule(rec)];
-  const findings = [...local, ...wellknownRules(rec, local)].sort((a, b) => ORDER[a.severity] - ORDER[b.severity]);
+  const findings = [...local, ...wellknownRules(rec, local)].sort(compareFindings);
   const inconclusive = inconclusiveReason(rec);
   const verdict: Verdict = findings.some((f) => f.severity === "block")
     ? "BLOCK"
