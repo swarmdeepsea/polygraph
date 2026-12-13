@@ -12,7 +12,7 @@
   --red: #C8281E;
   --blue: #1F3FA6;
   --green: #1E6B3A;
-  --amber: #B7791F;
+  --amber: #8A5600;
   --grey: #5E5B55;
   --mono: "Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --narrow: "Archivo Narrow", "Arial Narrow", "Helvetica Neue Condensed", "Roboto Condensed", sans-serif-condensed, sans-serif;
@@ -50,7 +50,7 @@ h3 { font-size: 18px; font-weight: 600; }
   border-bottom: 3px double var(--ink);
 }
 .brand { margin: 0; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-.wordmark { font-family: var(--narrow); font-weight: 700; font-size: 30px; letter-spacing: 0.18em; }
+.wordmark { font-family: var(--narrow); font-weight: 700; font-size: 30px; letter-spacing: 0.18em; line-height: 1.55; margin: 0; }
 .tagline { font-size: 14px; color: var(--ink-soft); }
 .masthead nav { display: flex; gap: 18px; font-size: 14px; }
 
@@ -196,6 +196,8 @@ main > section.intro { padding: 18px 0 0; border-bottom: 0; }
   .figure .n { font-size: 32px; }
   .examine-row { flex-direction: column; }
   .log li { grid-template-columns: 48px 1fr; gap: 6px; }
+  .stamp { padding: 0 10px 16px 0; }
+  .stamp span { font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
