@@ -488,6 +488,9 @@
         fetch("/data/benchmark-external.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
       const fixtures = b.rows.filter((r) => r.target.startsWith("fixture:"));
+      const fixSecs = fixtures.map((r) => r.seconds).sort((a, b2) => a - b2);
+      const mid = fixSecs.length >> 1;
+      const fixMedian = fixSecs.length % 2 ? fixSecs[mid] : (fixSecs[mid - 1] + fixSecs[mid]) / 2;
       const ok = fixtures.filter((r) => r.status === "pass" || r.status === "expected miss").length;
       const misses = fixtures.filter((r) => r.status === "expected miss").map((r) => r.target.replace("fixture:", ""));
       const s = w.summary;
@@ -502,7 +505,7 @@
         fig(`${s.hashRecipe.reproduced}/${s.hashRecipe.reproduced + s.hashRecipe.failed}`, `Wellknown tool-surface hashes reproduced exactly from Wellknown's own published tool lists.`),
         fig(`${tested} examined`, `${v("ALLOW")} allowed, ${v("WARN")} warned, ${v("INCONCLUSIVE")} inconclusive, ${v("BLOCK")} blocked. ${ex.executed} were executed in a sandbox, ${ex.listOnly} were remote list-only reads, ${ex.couldNotStart} could not start.`),
         fig(`${s.wellknownSurface.matched}`, `live tool surfaces that hash exactly to Wellknown's last observation (${s.wellknownSurface.drifted} drifted).`),
-        fig(`${s.medianSeconds.npm} s`, `median per examination across the ${s.tested.npm} live npm servers, cold sandboxes (sandbox create to verdict). Fixture run median ${Number(b.median).toFixed(1)} s.`),
+        fig(`${s.medianSeconds.npm} s`, `median per examination across the ${s.tested.npm} live npm servers, cold sandboxes (sandbox create to verdict). Planted-server median ${fixMedian.toFixed(1)} s (${fixtures.length} fixtures, sandbox create to verdict).`),
       );
     } catch (e) {
       $("figures").replaceChildren(el("p", {}, "The benchmark files could not be loaded."));
