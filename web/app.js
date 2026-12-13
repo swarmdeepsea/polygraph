@@ -155,6 +155,62 @@
       ctx.beginPath(); ctx.moveTo(x + (flip ? -1 : 1), y); ctx.lineTo(x + (flip ? -8 : 8), Math.max(8, y - 10)); ctx.stroke();
     }
 
+    // run view: put a note near its spike where it crosses neither the lane's trace, another note, the
+    // channel name nor the stamp zone (limit). Scores every position: overlap first, then distance, then height.
+    const chanLabels = Array.from(strip.querySelectorAll(".channels li"));
+    function placeNote(x, ch, label, limit, boxes, tops, bots) {
+      ctx.font = `italic ${W < 600 ? 11 : 12}px 'Plex Mono', ui-monospace, monospace`;
+      const lines = label.split("\n");
+      const w = Math.max(...lines.map((l) => ctx.measureText(l).width));
+      const h = lines.length * 14;
+      const laneTop = band() * ch;
+      const slope = 0.05; // the note is written at a slight upward angle
+      const chan = chanLabels[ch];
+      const chanRight = chan ? chan.offsetLeft + chan.offsetWidth + 6 : 110;
+      const chanBottom = laneTop + (chan ? chan.offsetTop - strip.querySelector(".channels").offsetTop - laneTop + chan.offsetHeight + 4 : 28);
+      const cost = (tx, ty) => {
+        let n = 0;
+        for (let c = Math.floor(tx - 2); c <= Math.ceil(tx + w + 2); c++) {
+          const rise = (c - tx) * slope;
+          const top = ty - 11 - rise, bottom = ty + h - 10 - rise;
+          if (c >= 0 && c < tops.length && bottom > tops[c] && top < bots[c]) n++;
+        }
+        if (tx < chanRight && ty - 11 - (chanRight - tx) * slope < chanBottom) n += 500;
+        for (const b of boxes) if (b.ch === ch && tx < b.x + b.w + 6 && b.x < tx + w + 6 && ty - 11 < b.y + b.h - 10 && b.y - 11 < ty + h - 10) n += 1000;
+        return n;
+      };
+      const minX = 6, maxX = limit - w;
+      const tyLow = Math.max(laneTop + 13 + w * slope, noteY(ch) - 6);
+      const tyHigh = laneTop + 13 + w * slope; // the tilted first line stays inside the lane
+      const txs = new Set();
+      for (const c of [x + 14, x - 14 - w]) if (c >= minX && c <= maxX) txs.add(Math.round(c));
+      for (let c = minX; c <= maxX; c += 6) txs.add(c);
+      let best = null;
+      for (let ty = tyLow; ty >= tyHigh - 0.01; ty -= 2) {
+        for (const tx of txs) {
+          const gap = tx >= x ? tx - x : x - (tx + w); // distance from the spike to the note's near edge
+          const score = cost(tx, ty) * 1000 + Math.abs(gap - 14) + (tyLow - ty) * 0.5;
+          if (!best || score < best.score) best = { tx, ty, score };
+        }
+      }
+      const { tx, ty } = best;
+      boxes.push({ ch, x: tx, y: ty, w, h });
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate(-slope);
+      ctx.fillStyle = COLORS.red;
+      lines.forEach((l, i) => ctx.fillText(l, 0, i * 14));
+      ctx.restore();
+      // a leader from the spike to the note's near edge (none when the note sits over the spike)
+      if (tx > x || tx + w < x) {
+        const right = tx > x;
+        const ex = right ? tx - 3 : tx + w + 3;
+        const ey = ty - 4 - (right ? 0 : w * slope);
+        ctx.strokeStyle = COLORS.red; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x + (right ? 2 : -2), ey + 6); ctx.lineTo(ex, ey); ctx.stroke();
+      }
+    }
+
     function frame() {
       requestAnimationFrame(frame);
       if (view) return; // the run view redraws only when it changes
@@ -257,12 +313,20 @@
       const imps = v.marks.map((m) => ({ t0: xOf(m.t) / speed, ch: m.ch, amp: m.amp * band(), red: m.red }));
       const upX = xOf(Math.min(v.upTo, v.span));
       ctx.lineJoin = "round";
+      // per lane and pixel column, the vertical extent of the drawn trace (notes keep clear of it)
+      const cols = Math.ceil(W) + 2;
+      const tops = [0, 1, 2, 3].map(() => new Float32Array(cols).fill(Infinity));
+      const bots = [0, 1, 2, 3].map(() => new Float32Array(cols).fill(-Infinity));
       for (let ch = 0; ch < 4; ch++) {
         const b = base(ch);
         let prev = null;
         for (let x = left; x <= upX + 0.01; x += 1) {
           const s = shape(imps, ch, x / speed);
           const y = clampY(ch, b + noise(x * 0.055 + ch * 17) * 1.6 + noise(x * 0.225 + ch * 5) * 0.6 + s.v);
+          const lo = prev ? Math.min(prev.y, y) : y, hi = prev ? Math.max(prev.y, y) : y;
+          const c = Math.round(x);
+          tops[ch][c] = Math.min(tops[ch][c], lo - 2);
+          bots[ch][c] = Math.max(bots[ch][c], hi + 2);
           if (prev) {
             ctx.strokeStyle = s.red || prev.red ? COLORS.red : COLORS.blue;
             ctx.lineWidth = s.red || prev.red ? 2.2 : 1.6;
@@ -284,7 +348,7 @@
         const key = `${m.ch}|${m.label}`;
         if (seen.has(key)) continue; // the same secret seen twice on one pen gets one note
         seen.add(key);
-        drawNote(xOf(m.t), noteY(m.ch), m.label, right - 8, boxes, m.ch);
+        placeNote(xOf(m.t), m.ch, m.label, right - 8, boxes, tops[m.ch], bots[m.ch]);
       }
     }
 
@@ -431,7 +495,7 @@
     if (e.stage === "relist" && d.changed) return { ch: 3, amp: 0.52, red: true, label: "tools changed\nafter use" };
     if (hit) {
       const where = d.host || d.name || "";
-      const max = window.innerWidth < 600 ? 22 : 30;
+      const max = window.innerWidth < 600 ? 16 : 30;
       return { ch, amp: 0.52, red: true, label: `${where.length > max ? where.slice(0, max - 1) + "…" : where}\n${d.canary}` };
     }
     const amp = e.stage === "net" ? 0.85 : e.stage === "dns" ? 0.55 : e.stage === "file" ? 0.9 : 0.5;
@@ -754,7 +818,10 @@
     return t;
   }
 
-  // example buttons: show the recorded examination at once; a live run stays one click away
+  // the target list, including which examples have a recording
+  const targetsReady = fetch("/api/targets").then((r) => r.json()).then((t) => {
+    for (const r of t.replays || []) { replayNames.add(r.name); replayIndex[r.name] = r; }
+  });
   const replayFor = (target) => Object.values(replayIndex).find((r) => r.target === target);
   /** Mark the example button whose subject is on show; null clears them all (a typed subject). */
   function setActive(target) {
@@ -764,11 +831,16 @@
       x.setAttribute("aria-pressed", on ? "true" : "false");
     });
   }
-  document.querySelectorAll("#attacks .btn").forEach((b) => b.addEventListener("click", () => {
+  // example buttons only ever show a recording; a click before the target list arrives waits for it.
+  // Live runs start from "Run it live" and Examine only.
+  document.querySelectorAll("#attacks .btn").forEach((b) => b.addEventListener("click", async () => {
     setActive(b.dataset.target);
+    const seq = ++loadSeq;
+    try { await targetsReady; } catch { if (seq === loadSeq) setStatus("The recorded examinations could not be loaded."); return; }
+    if (seq !== loadSeq) return;
     const rep = replayFor(b.dataset.target);
     if (rep) showReplay(rep.name, false);
-    else runLive(b.dataset.target);
+    else setStatus("No recorded examination for this example yet; use \"Run it live\" to examine it.");
   }));
   $("run-live").addEventListener("click", (e) => runLive(e.currentTarget.dataset.target));
   $("replay").addEventListener("click", (e) => showReplay(e.currentTarget.dataset.name, true));
@@ -792,8 +864,7 @@
   setActive(null);
   loadReplay("exfil-on-call").catch(() => {}); // start fetching the first examination with the target list
   const firstSeq = loadSeq;
-  fetch("/api/targets").then((r) => r.json()).then((t) => {
-    for (const r of t.replays || []) { replayNames.add(r.name); replayIndex[r.name] = r; }
+  targetsReady.then(() => {
     // the first examination is shown only if the visitor has not already started one
     if (replayIndex["exfil-on-call"] && loadSeq === firstSeq) {
       setActive(replayIndex["exfil-on-call"].target);
