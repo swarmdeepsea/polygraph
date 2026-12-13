@@ -1,8 +1,10 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { describe, expect, it } from "vitest";
 import { makeBait } from "../src/bait.js";
 import { type NetEvent, extractLeaks } from "../src/engine.js";
 import { phaseDrafts, placeDrafts } from "../src/events.js";
-import { LIMITS, Limiter, replayTimeline, validatePublicTarget } from "../src/web/server.js";
+import { LIMITS, Limiter, createApp, replayTimeline, validatePublicTarget } from "../src/web/server.js";
 
 const bait = makeBait("web-test");
 const tok = (n: string) => bait.canaries.find((c) => c.name === n)!.token;
@@ -71,5 +73,28 @@ describe("web guardrails", () => {
     expect(validatePublicTarget("x".repeat(201))).toMatch(/200 characters/);
     expect(validatePublicTarget(42)).toMatch(/Give a target/);
     expect(validatePublicTarget("fixture:../../etc")).toMatch(/unknown fixture/);
+  });
+});
+
+describe("HEAD requests", () => {
+  it("answer like GET on pages and static files, with no body", async () => {
+    process.env.POLYGRAPH_WARM = "0";
+    const { handler } = createApp({ log: () => {} });
+    const srv = createServer(handler);
+    await new Promise<void>((r) => srv.listen(0, "127.0.0.1", () => r()));
+    const base = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
+    try {
+      for (const path of ["/", "/app.js", "/healthz", "/llms.txt"]) {
+        const [get, head] = await Promise.all([fetch(base + path), fetch(base + path, { method: "HEAD" })]);
+        expect(head.status, path).toBe(200);
+        expect(head.status).toBe(get.status);
+        expect(head.headers.get("content-type")).toBe(get.headers.get("content-type"));
+        expect(head.headers.get("content-security-policy")).toBe(get.headers.get("content-security-policy"));
+        expect(await head.text()).toBe("");
+      }
+      expect((await fetch(base + "/nope.html", { method: "HEAD" })).status).toBe(404);
+    } finally {
+      srv.close();
+    }
   });
 });

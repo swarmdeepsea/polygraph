@@ -406,12 +406,14 @@ export function createApp(opts: { log?: (m: string) => void } = {}) {
     const url = new URL(req.url ?? "/", "http://x");
     const p = url.pathname;
     const origin = `${req.headers["x-forwarded-proto"] === "https" || req.headers["fly-forwarded-port"] ? "https" : "http"}://${req.headers.host ?? "localhost"}`;
+    // HEAD answers like GET on the read-only routes; Node drops the body for HEAD responses.
+    const isGet = req.method === "GET" || req.method === "HEAD";
     try {
-      if (req.method === "GET" && p === "/healthz") return send(res, 200, { ok: true, version: VERSION, running: limiter.running, sandboxesToday: limiter.sandboxesToday, warm: !!warm });
-      if (req.method === "GET" && p === "/.well-known/agent-card.json") return send(res, 200, agentCard(origin));
-      if (req.method === "GET" && p === "/llms.txt") return send(res, 200, llmsTxt(origin), "text/plain; charset=utf-8");
+      if (isGet && p === "/healthz") return send(res, 200, { ok: true, version: VERSION, running: limiter.running, sandboxesToday: limiter.sandboxesToday, warm: !!warm });
+      if (isGet && p === "/.well-known/agent-card.json") return send(res, 200, agentCard(origin));
+      if (isGet && p === "/llms.txt") return send(res, 200, llmsTxt(origin), "text/plain; charset=utf-8");
 
-      if (req.method === "GET" && p === "/api/targets") {
+      if (isGet && p === "/api/targets") {
         return send(res, 200, {
           fixtures: fixtureList(),
           servers: cleanServers(),
@@ -493,7 +495,7 @@ export function createApp(opts: { log?: (m: string) => void } = {}) {
 
       if (p === "/mcp") {
         // a browser opening the endpoint gets a page that explains it; JSON-RPC clients are unaffected
-        if (req.method === "GET" && String(req.headers.accept ?? "").includes("text/html")) return send(res, 200, mcpPage(origin), "text/html; charset=utf-8");
+        if (isGet && String(req.headers.accept ?? "").includes("text/html")) return send(res, 200, mcpPage(origin), "text/html; charset=utf-8");
         if (req.method !== "POST") return send(res, 405, { error: "POST JSON-RPC to /mcp (Streamable HTTP, stateless)." });
         const raw = await readBody(req, 64 * 1024);
         if (raw === null) return send(res, 413, { error: "Request too large." });
@@ -529,8 +531,8 @@ export function createApp(opts: { log?: (m: string) => void } = {}) {
         return;
       }
 
-      if (req.method === "GET" && !p.startsWith("/api/")) {
-        if (p === "/" || p === "/index.html") startWarm(limiter, log);
+      if (isGet && !p.startsWith("/api/")) {
+        if (req.method === "GET" && (p === "/" || p === "/index.html")) startWarm(limiter, log);
         if (serveStatic(req, res, p)) return;
       }
       return send(res, 404, { error: "Not found." });
