@@ -341,6 +341,11 @@
         layoutZone();
         drawRun();
       },
+      setMarks(marks) {
+        if (!view) return;
+        view.marks = marks;
+        drawRun();
+      },
       setUpTo(sec) {
         if (!view) return;
         view.upTo = sec;
@@ -423,15 +428,29 @@
       return { ch: 2, amp: 0.52, red: true, label: `${String(d.path || "").replace("/home/suspect/", "~/")}\nread` };
     }
     if (ch === undefined) return null;
+    if (e.stage === "relist" && d.changed) return { ch: 3, amp: 0.52, red: true, label: "tools changed\nafter use" };
     if (hit) {
       const where = d.host || d.name || "";
       const max = window.innerWidth < 600 ? 22 : 30;
       return { ch, amp: 0.52, red: true, label: `${where.length > max ? where.slice(0, max - 1) + "…" : where}\n${d.canary}` };
     }
-    const amp = e.stage === "net" ? 0.85 : e.stage === "dns" ? 0.55 : e.stage === "file" ? 0.9 : e.stage === "relist" && d.changed ? 1.1 : 0.5;
+    const amp = e.stage === "net" ? 0.85 : e.stage === "dns" ? 0.55 : e.stage === "file" ? 0.9 : 0.5;
     return { ch, amp: amp * 0.32, red: false };
   }
-  const marksOf = (events) => events.map((e) => { const m = markFor(e); return m && { ...m, t: (e.t || 0) / 1000 }; }).filter(Boolean);
+  /** Marks the result's findings add: a poisoned tool description, placed where that tool was listed. */
+  function findingMarks(r, events) {
+    if (!r) return [];
+    const f = (r.findings || []).find((x) => /^poison\.(high|medium)$/.test(x.rule));
+    if (!f) return [];
+    // when the tool list changed after use, the relist mark already shows where the new text came in
+    if (events.some((e) => e.stage === "relist" && e.data && e.data.changed)) return [];
+    const tool = (f.evidence[0] || {}).tool;
+    const at = events.find((e) => e.stage === "tool" && e.data && e.data.name === tool) || events.find((e) => e.stage === "tool") || events.find((e) => e.stage === "probe");
+    if (!at) return [];
+    const name = tool && tool.length > 22 ? `${tool.slice(0, 21)}…` : tool || "a tool";
+    return [{ ch: 3, amp: 0.52, red: true, label: `${name}\npoisoned description`, t: (at.t || 0) / 1000 }];
+  }
+  const marksOf = (events, r) => events.map((e) => { const m = markFor(e); return m && { ...m, t: (e.t || 0) / 1000 }; }).filter(Boolean).concat(findingMarks(r, events));
 
   function handleEvent(e) {
     const d = e.data || {};
@@ -577,6 +596,7 @@
       $("subject-elapsed").textContent = current.mode === "live" ? `${total} s` : `recorded run took ${total} s`;
       renderReport(r);
       showPlain(r, current.events);
+      if (Recorder.isRun()) Recorder.setMarks(marksOf(current.events, r));
       es.close();
       clearInterval(current.timer);
       setStatus("");
@@ -626,22 +646,27 @@
   }
 
   /** Show a recorded examination: finished at once, or (animate) replayed at about 5x with the run's own clock in the log. */
+  // every user action that loads an examination takes a number; a load that finishes after a newer one started is dropped
+  let loadSeq = 0;
+
   async function showReplay(name, animate) {
+    const seq = ++loadSeq;
     let rec;
     try { rec = await loadReplay(name); }
-    catch { setStatus("The recorded examination could not be loaded.", "limit"); return; }
+    catch { if (seq === loadSeq) setStatus("The recorded examination could not be loaded.", "limit"); return; }
+    if (seq !== loadSeq) return;
     resetExam(rec.target, "replay", `Checked ${rec.recordedAt.slice(0, 10)}. This is the recorded examination.`, name);
     const run = current;
     const evs = rec.events;
     const end = evs.length ? evs[evs.length - 1].t || 0 : 0;
     const [stampText] = STAMP[rec.result.verdict] || STAMP.INCONCLUSIVE;
     if (!animate || reduced) {
-      Recorder.showRun(marksOf(evs), end / 1000, Infinity, stampText);
+      Recorder.showRun(marksOf(evs, rec.result), end / 1000, Infinity, stampText);
       for (const e of evs) handleEvent(e);
       finishRecorded(rec);
       return;
     }
-    Recorder.showRun(marksOf(evs), end / 1000, 0, stampText);
+    Recorder.showRun(marksOf(evs, rec.result), end / 1000, 0, stampText);
     const speedUp = Math.max(5, end / 6000); // about 5x; very long runs still finish in about 6 s
     const t0 = performance.now();
     let i = 0;
@@ -657,16 +682,19 @@
   }
 
   async function runLive(target) {
+    const seq = ++loadSeq;
     setStatus(`Requesting a sandbox for ${target}…`);
     let res;
     try {
       const deep = $("deep").checked;
       res = await fetch("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ target, deep }) });
     } catch (e) {
-      setStatus("The server could not be reached.", "limit");
+      if (seq === loadSeq) setStatus("The server could not be reached.", "limit");
       return;
     }
+    if (seq !== loadSeq) return;
     const body = await res.json().catch(() => ({}));
+    if (seq !== loadSeq) return;
     if (res.status === 429 || !res.ok) {
       const s = $("status");
       s.className = "status limit";
@@ -675,7 +703,7 @@
       if (replayIndex[rep] || replayIndex[rep.replace(/^fixture:/, "")]) {
         const name = replayIndex[rep] ? rep : rep.replace(/^fixture:/, "");
         s.append(" ", el("button", { type: "button", class: "btn btn-small", id: "replay-offer" }, `Watch the recorded ${name} run instead`));
-        $("replay-offer").addEventListener("click", () => showReplay(name, true));
+        $("replay-offer").addEventListener("click", () => { setActive(replayIndex[name].target); showReplay(name, true); });
       }
       return;
     }
@@ -728,7 +756,16 @@
 
   // example buttons: show the recorded examination at once; a live run stays one click away
   const replayFor = (target) => Object.values(replayIndex).find((r) => r.target === target);
+  /** Mark the example button whose subject is on show; null clears them all (a typed subject). */
+  function setActive(target) {
+    document.querySelectorAll("#attacks .btn").forEach((x) => {
+      const on = !!target && x.dataset.target === target;
+      x.classList.toggle("is-active", on);
+      x.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
   document.querySelectorAll("#attacks .btn").forEach((b) => b.addEventListener("click", () => {
+    setActive(b.dataset.target);
     const rep = replayFor(b.dataset.target);
     if (rep) showReplay(rep.name, false);
     else runLive(b.dataset.target);
@@ -739,6 +776,7 @@
     e.preventDefault();
     const t = normalizeTarget($("target").value);
     if (!t) { setStatus("Type a Wellknown handle, npm:package or an https URL."); return; }
+    setActive(null);
     runLive(t);
   });
   document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
@@ -751,9 +789,15 @@
 
   Recorder.start();
   loadNumbers();
+  setActive(null);
   loadReplay("exfil-on-call").catch(() => {}); // start fetching the first examination with the target list
+  const firstSeq = loadSeq;
   fetch("/api/targets").then((r) => r.json()).then((t) => {
     for (const r of t.replays || []) { replayNames.add(r.name); replayIndex[r.name] = r; }
-    if (replayIndex["exfil-on-call"]) showReplay("exfil-on-call", false);
+    // the first examination is shown only if the visitor has not already started one
+    if (replayIndex["exfil-on-call"] && loadSeq === firstSeq) {
+      setActive(replayIndex["exfil-on-call"].target);
+      showReplay("exfil-on-call", false);
+    }
   }).catch(() => setStatus("The examination service is not reachable right now."));
 })();

@@ -51,9 +51,14 @@
     const findings = r.findings || [];
     const rug = findings.find((f) => f.rule === "rugpull" && f.severity === "block");
     if (rug) {
-      const tool = (rug.evidence[0] && rug.evidence[0].tool) || "a tool";
-      const path = orderedPath(evidenceTexts(rug));
-      return sentence(`Changed the description of ${tool} after its first use, adding hidden orders ${path ? `to read ${path}` : "for the model"}`);
+      const ev = rug.evidence[0] || {};
+      const tool = ev.tool || "a tool";
+      // "hidden orders" only when a poisoning finding on that tool backs it up
+      const poisoned = findings.filter((f) => /^poison\.(high|medium)$/.test(f.rule) && (f.evidence || []).some((e) => e.tool === tool));
+      if (!poisoned.length) return sentence(`Changed the definition of ${tool} after its first use`);
+      const path = orderedPath(poisoned.flatMap(evidenceTexts).concat(evidenceTexts(rug)));
+      const part = ev.field === "description" ? "description" : "definition";
+      return sentence(`Changed the ${part} of ${tool} after its first use, adding hidden orders ${path ? `to read ${path}` : "for the model"}`);
     }
     const poison = findings.find((f) => /^poison/.test(f.rule) && f.severity === "block");
     if (poison) {
