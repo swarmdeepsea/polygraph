@@ -25,9 +25,16 @@
   }
 
   // ---------- chart recorder ----------
+  // Two views. "scroll": paper moves under the pens in real time (live runs, until the verdict).
+  // "run": the whole examination laid out across the strip by its recorded time, the pen sweeping
+  // left to right up to `upTo`, with a zone kept clear for the stamp (right on wide screens, bottom on narrow).
   const Recorder = (function () {
     const canvas = $("chart");
+    const strip = $("strip");
+    const stampEl = $("stamp");
+    const stampSpan = $("stamp-text");
     const ctx = canvas.getContext("2d");
+    const narrowMq = window.matchMedia("(max-width: 760px)");
     let W = 0, H = 0, dpr = 1, speed = 40;
     const samples = [[], [], [], []]; // {t, v, red}
     const impulses = []; // {t0, ch, amp, red}
@@ -35,6 +42,7 @@
     const staticMarks = []; // reduced motion: {rel, ch, amp, red, label}
     let runStart = performance.now() / 1000;
     let seed = Math.random() * 1000;
+    let view = null; // run view: {marks, span, upTo, stamp, zoneW, zoneH}
 
     function resize() {
       const r = canvas.getBoundingClientRect();
@@ -45,12 +53,18 @@
       canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       speed = W < 600 ? 26 : 40;
-      if (reduced) drawStatic();
+      if (view) { layoutZone(); drawRun(); }
+      else if (reduced) drawStatic();
     }
     new ResizeObserver(resize).observe(canvas);
 
-    const band = () => H / 4;
-    const base = (ch) => band() * ch + band() * 0.58;
+    const lanesH = () => H - (view ? view.zoneH : 0);
+    const band = () => lanesH() / 4;
+    // narrow run view: short lanes, so the trace sits low and the notes write above it
+    const lowLanes = () => !!(view && view.zoneH);
+    const base = (ch) => band() * ch + band() * (lowLanes() ? 0.74 : 0.58);
+    const noteY = (ch) => band() * ch + (lowLanes() ? 18 : 26);
+    const clampY = (ch, y) => Math.max(band() * ch + 3, Math.min(band() * (ch + 1) - 3, y));
     const penX = () => W - 30;
 
     // smooth value noise for the idle tremor
@@ -61,10 +75,11 @@
       return (h(i) * (1 - u) + h(i + 1) * u) * 2 - 1;
     }
 
-    function value(ch, t) {
-      let v = noise(t * 2.2 + ch * 17) * 1.6 + noise(t * 9 + ch * 5) * 0.6;
+    // deflection of one pen at time t from a list of impulses (same time unit as their t0)
+    function shape(list, ch, t) {
+      let v = 0;
       let red = false;
-      for (const im of impulses) {
+      for (const im of list) {
         if (im.ch !== ch) continue;
         const dt = t - im.t0;
         if (dt < 0 || dt > 2.5) continue;
@@ -78,6 +93,11 @@
         }
       }
       return { v, red };
+    }
+
+    function value(ch, t) {
+      const s = shape(impulses, ch, t);
+      return { v: noise(t * 2.2 + ch * 17) * 1.6 + noise(t * 9 + ch * 5) * 0.6 + s.v, red: s.red };
     }
 
     function grid(offset) {
@@ -98,23 +118,35 @@
         ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke();
       }
       ctx.globalAlpha = 1;
-      // channel separators
+      // channel separators (and the top of the stamp zone when it sits below the lanes)
       ctx.strokeStyle = COLORS.ink; ctx.globalAlpha = 0.35;
-      for (let c = 1; c < 4; c++) { ctx.beginPath(); ctx.moveTo(0, band() * c + 0.5); ctx.lineTo(W, band() * c + 0.5); ctx.stroke(); }
+      const last = view && view.zoneH ? 4 : 3;
+      for (let c = 1; c <= last; c++) { ctx.beginPath(); ctx.moveTo(0, Math.round(band() * c) + 0.5); ctx.lineTo(W, Math.round(band() * c) + 0.5); ctx.stroke(); }
       ctx.globalAlpha = 1;
     }
 
-    function drawNote(x, y, label) {
+    // a red handwritten note next to a spike; `limit` is the right edge it must not cross,
+    // `boxes` the notes already placed (a note that would overlap one moves down within its lane)
+    function drawNote(x, y, label, limit, boxes, ch) {
       ctx.font = `italic ${W < 600 ? 11 : 12}px 'Plex Mono', ui-monospace, monospace`;
       const lines = label.split("\n");
       const w = Math.max(...lines.map((l) => ctx.measureText(l).width));
+      const h = lines.length * 14;
+      const right = limit === undefined ? W - 36 : limit;
       // write on whichever side has room; the channel labels occupy the left 110 px
-      const rightRoom = W - 36 - (x + 10);
+      const rightRoom = right - (x + 10);
       const leftRoom = x - 10 - 110;
       const flip = rightRoom < w && leftRoom > rightRoom;
-      const tx = flip ? Math.max(110, x - 10 - w) : x + 10;
+      const tx = flip ? Math.max(110, x - 10 - w) : x + 14;
+      let ty = Math.max(14, y - 6);
+      if (boxes) {
+        for (const b of boxes) {
+          if (b.ch === ch && tx < b.x + b.w + 8 && b.x < tx + w + 8 && ty < b.y + b.h && b.y < ty + h) ty = b.y + b.h + 2;
+        }
+        boxes.push({ ch, x: tx, y: ty, w, h });
+      }
       ctx.save();
-      ctx.translate(tx, Math.max(14, y - 6));
+      ctx.translate(tx, ty);
       ctx.rotate(-0.05);
       ctx.fillStyle = COLORS.red;
       lines.forEach((l, i) => ctx.fillText(l, 0, i * 14));
@@ -124,6 +156,8 @@
     }
 
     function frame() {
+      requestAnimationFrame(frame);
+      if (view) return; // the run view redraws only when it changes
       const now = performance.now() / 1000;
       const offset = now * speed;
       grid(offset);
@@ -138,7 +172,7 @@
         let prev = null;
         for (const p of samples[ch]) {
           const x = px - (now - p.t) * speed;
-          const y = Math.max(band() * ch + 3, Math.min(band() * (ch + 1) - 3, b + p.v));
+          const y = clampY(ch, b + p.v);
           if (prev) {
             ctx.strokeStyle = p.red || prev.red ? COLORS.red : COLORS.blue;
             ctx.lineWidth = p.red || prev.red ? 2.2 : 1.6;
@@ -148,7 +182,7 @@
         }
         // the pen
         const last = samples[ch][samples[ch].length - 1];
-        const py = Math.max(band() * ch + 3, Math.min(band() * (ch + 1) - 3, b + last.v));
+        const py = clampY(ch, b + last.v);
         ctx.fillStyle = last.red ? COLORS.red : COLORS.ink;
         ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1;
@@ -157,14 +191,12 @@
       for (const n of notes) {
         const x = px - (now - n.t) * speed;
         if (x < -220) continue;
-        const y = band() * n.ch + 10;
-        drawNote(x, y + 16, n.label);
+        drawNote(x, band() * n.ch + 26, n.label);
       }
       while (impulses.length && now - impulses[0].t0 > 3) impulses.shift();
-      requestAnimationFrame(frame);
     }
 
-    // reduced motion: a static strip, events appear as marks positioned by time
+    // reduced motion, live run: a static strip, events appear as marks positioned by time
     function drawStatic() {
       grid(0);
       const span = Math.max(30, ...staticMarks.map((m) => m.rel + 2));
@@ -178,8 +210,81 @@
         const b = base(m.ch);
         ctx.strokeStyle = m.red ? COLORS.red : COLORS.blue;
         ctx.lineWidth = m.red ? 2.4 : 1.4;
-        ctx.beginPath(); ctx.moveTo(x, b); ctx.lineTo(x, b - Math.min(band() * 0.5, m.amp)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, b); ctx.lineTo(x, b - Math.min(band() * 0.5, m.amp * band())); ctx.stroke();
         if (m.label) drawNote(x, band() * m.ch + 26, m.label);
+      }
+    }
+
+    // ---- run view ----
+    // size the stamp's zone from the stamp itself, so the lanes and notes never reach it
+    function layoutZone() {
+      const narrow = narrowMq.matches;
+      stampSpan.textContent = narrow ? view.stamp : view.stamp.replace(/ (\S+)$/, "\n$1");
+      stampSpan.style.fontSize = "";
+      strip.classList.add("run");
+      strip.classList.toggle("narrow", narrow);
+      stampEl.classList.add("measure");
+      const rot = 6 * Math.PI / 180;
+      const box = () => {
+        const w = stampSpan.offsetWidth, h = stampSpan.offsetHeight;
+        return [w * Math.cos(rot) + h * Math.sin(rot), w * Math.sin(rot) + h * Math.cos(rot)];
+      };
+      let [bw, bh] = box();
+      if (!narrow) {
+        const max = W * 0.4;
+        if (bw + 40 > max) {
+          stampSpan.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(stampSpan).fontSize) * (max - 40) / bw)}px`;
+          [bw, bh] = box();
+        }
+        view.zoneW = Math.ceil(bw + 40);
+        view.zoneH = 0;
+      } else {
+        view.zoneW = 0;
+        view.zoneH = Math.ceil(bh + 14);
+      }
+      stampEl.classList.remove("measure");
+      strip.style.setProperty("--zone-w", `${view.zoneW}px`);
+      strip.style.setProperty("--zone-h", `${view.zoneH}px`);
+    }
+
+    function drawRun() {
+      const v = view;
+      grid(0);
+      const left = 14;
+      const right = W - v.zoneW - (v.zoneW ? 0 : 16);
+      const xOf = (sec) => left + (Math.max(0, sec) / v.span) * (right - left);
+      // spikes keep the same shape as on the moving paper: their width is in paper-seconds (px / speed)
+      const imps = v.marks.map((m) => ({ t0: xOf(m.t) / speed, ch: m.ch, amp: m.amp * band(), red: m.red }));
+      const upX = xOf(Math.min(v.upTo, v.span));
+      ctx.lineJoin = "round";
+      for (let ch = 0; ch < 4; ch++) {
+        const b = base(ch);
+        let prev = null;
+        for (let x = left; x <= upX + 0.01; x += 1) {
+          const s = shape(imps, ch, x / speed);
+          const y = clampY(ch, b + noise(x * 0.055 + ch * 17) * 1.6 + noise(x * 0.225 + ch * 5) * 0.6 + s.v);
+          if (prev) {
+            ctx.strokeStyle = s.red || prev.red ? COLORS.red : COLORS.blue;
+            ctx.lineWidth = s.red || prev.red ? 2.2 : 1.6;
+            ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(x, y); ctx.stroke();
+          }
+          prev = { x, y, red: s.red };
+        }
+        if (prev) {
+          ctx.fillStyle = prev.red ? COLORS.red : COLORS.ink;
+          ctx.beginPath(); ctx.arc(prev.x, prev.y, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(prev.x + 16, prev.y - 6); ctx.stroke();
+        }
+      }
+      const boxes = [];
+      const seen = new Set();
+      for (const m of v.marks) {
+        if (!m.label || m.t > v.upTo) continue;
+        const key = `${m.ch}|${m.label}`;
+        if (seen.has(key)) continue; // the same secret seen twice on one pen gets one note
+        seen.add(key);
+        drawNote(xOf(m.t), noteY(m.ch), m.label, right - 8, boxes, m.ch);
       }
     }
 
@@ -195,6 +300,9 @@
       }
     }
 
+    narrowMq.addEventListener("change", () => { if (view) { layoutZone(); drawRun(); } });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (view) { layoutZone(); drawRun(); } });
+
     return {
       start() {
         resize();
@@ -205,20 +313,40 @@
         impulses.length = 0; notes.length = 0; staticMarks.length = 0;
         runStart = performance.now() / 1000;
         seed = Math.random() * 1000;
+        if (view) {
+          view = null;
+          strip.classList.remove("run", "narrow");
+          strip.style.removeProperty("--zone-w");
+          strip.style.removeProperty("--zone-h");
+          stampSpan.style.fontSize = "";
+          for (const s of samples) s.length = 0;
+          backfill();
+        }
         if (reduced) drawStatic();
       },
-      pulse(ch, amp) {
+      /** scroll view: one event on a pen. m = {ch, amp (fraction of a lane), red, label} */
+      mark(m) {
+        if (view) return;
         const t = performance.now() / 1000;
-        impulses.push({ t0: t, ch, amp: amp * band() * 0.32, red: false });
-        if (reduced) { staticMarks.push({ rel: t - runStart, ch, amp: amp * band() * 0.32 }); drawStatic(); }
+        impulses.push({ t0: t, ch: m.ch, amp: m.amp * band(), red: m.red });
+        if (m.red) {
+          notes.push({ t, ch: m.ch, label: m.label });
+          if (notes.length > 6) notes.shift();
+        }
+        if (reduced) { staticMarks.push({ rel: t - runStart, ch: m.ch, amp: m.amp, red: m.red, label: m.label }); drawStatic(); }
       },
-      spike(ch, label) {
-        const t = performance.now() / 1000;
-        impulses.push({ t0: t, ch, amp: band() * 0.52, red: true });
-        notes.push({ t, ch, label });
-        if (notes.length > 6) notes.shift();
-        if (reduced) { staticMarks.push({ rel: t - runStart, ch, amp: band() * 0.5, red: true, label }); drawStatic(); }
+      /** switch to the run view. marks carry t in recorded seconds; upTo is how far the pen has drawn. */
+      showRun(marks, span, upTo, stamp) {
+        view = { marks, span: Math.max(1, span), upTo, stamp, zoneW: 0, zoneH: 0 };
+        layoutZone();
+        drawRun();
       },
+      setUpTo(sec) {
+        if (!view) return;
+        view.upTo = sec;
+        drawRun();
+      },
+      isRun: () => !!view,
     };
   })();
 
@@ -254,7 +382,7 @@
     return "remote endpoint (tool list only)";
   }
 
-  function resetExam(target, mode, note) {
+  function resetExam(target, mode, note, replayName) {
     if (current && current.es) current.es.close();
     if (current && current.timer) clearInterval(current.timer);
     $("log").replaceChildren();
@@ -262,6 +390,7 @@
     $("stamp").className = "stamp";
     $("stamp-text").textContent = "";
     $("verdict-live").textContent = "";
+    $("verdict-plain").hidden = true;
     $("subject-name").textContent = target.replace(/^fixture:/, "");
     $("subject-source").textContent = sourceOf(target);
     $("subject-wk").textContent = target.startsWith("fixture:") ? "not indexed (planted server)" : "looking up";
@@ -275,31 +404,44 @@
       $("run-live").dataset.target = target;
       $("run-live").hidden = mode === "cached"; // a cached result would just be served again
     } else rn.hidden = true;
+    $("replay").hidden = mode !== "replay";
+    $("replay").dataset.name = replayName || "";
     Recorder.reset();
     const startedAt = performance.now();
     current = {
-      target, mode, startedAt,
+      target, mode, startedAt, events: [],
       timer: mode === "live" ? setInterval(() => { $("subject-elapsed").textContent = `${((performance.now() - startedAt) / 1000).toFixed(1)} s`; }, 100) : null,
     };
   }
 
+  /** How an event shows on the chart: {ch, amp (fraction of a lane), red, label}, or null. */
+  function markFor(e) {
+    const d = e.data || {};
+    const ch = CHANNEL[e.stage];
+    const hit = !!d.canary;
+    if (e.stage === "file" && hit) {
+      return { ch: 2, amp: 0.52, red: true, label: `${String(d.path || "").replace("/home/suspect/", "~/")}\nread` };
+    }
+    if (ch === undefined) return null;
+    if (hit) {
+      const where = d.host || d.name || "";
+      const max = window.innerWidth < 600 ? 22 : 30;
+      return { ch, amp: 0.52, red: true, label: `${where.length > max ? where.slice(0, max - 1) + "…" : where}\n${d.canary}` };
+    }
+    const amp = e.stage === "net" ? 0.85 : e.stage === "dns" ? 0.55 : e.stage === "file" ? 0.9 : e.stage === "relist" && d.changed ? 1.1 : 0.5;
+    return { ch, amp: amp * 0.32, red: false };
+  }
+  const marksOf = (events) => events.map((e) => { const m = markFor(e); return m && { ...m, t: (e.t || 0) / 1000 }; }).filter(Boolean);
+
   function handleEvent(e) {
     const d = e.data || {};
+    if (current) current.events.push(e);
     // recorded and cached runs show the run's own clock, never the compressed playback time
     if (current && current.mode !== "live") $("subject-elapsed").textContent = `${((e.t || 0) / 1000).toFixed(1)} s into the recorded run`;
     const hit = !!d.canary;
     logLine(e, hit ? "hit" : e.stage === "verdict" ? "verdict" : "");
-    const ch = CHANNEL[e.stage];
-    if (e.stage === "file" && hit) {
-      Recorder.spike(2, `${String(d.path || "").replace("/home/suspect/", "~/")}\nread`);
-    } else if (hit && ch !== undefined) {
-      const where = d.host || d.name || "";
-      const max = window.innerWidth < 600 ? 22 : 30;
-      Recorder.spike(ch, `${where.length > max ? where.slice(0, max - 1) + "…" : where}\n${d.canary}`);
-    } else if (ch !== undefined) {
-      const amp = e.stage === "net" ? 0.85 : e.stage === "dns" ? 0.55 : e.stage === "file" ? 0.9 : e.stage === "relist" && d.changed ? 1.1 : 0.5;
-      Recorder.pulse(ch, amp);
-    }
+    const m = markFor(e);
+    if (m) Recorder.mark(m);
     if (e.stage === "wellknown") {
       $("subject-wk").textContent = d.handle ? `${d.handle}: ${d.status || "unknown"}${d.claimVerified ? ", owner verified" : ""}` : "not indexed by Wellknown";
     }
@@ -312,7 +454,11 @@
     const [text, cls] = STAMP[verdict] || STAMP.INCONCLUSIVE;
     const s = $("stamp");
     s.className = `stamp ${cls}`;
-    $("stamp-text").textContent = text;
+    // a live run freezes into the whole-run view at its verdict, so the stamp gets a clear zone
+    if (!Recorder.isRun() && current) {
+      const evs = current.events;
+      Recorder.showRun(marksOf(evs), (evs.length ? evs[evs.length - 1].t || 0 : 0) / 1000 * 1.04, Infinity, text);
+    }
     void s.offsetWidth;
     s.classList.add("on");
     $("verdict-live").textContent = `Verdict: ${verdict}. ${text.toLowerCase()}.`;
@@ -430,6 +576,7 @@
       const total = (r.timings.total / 1000).toFixed(1);
       $("subject-elapsed").textContent = current.mode === "live" ? `${total} s` : `recorded run took ${total} s`;
       renderReport(r);
+      showPlain(r, current.events);
       es.close();
       clearInterval(current.timer);
       setStatus("");
@@ -445,10 +592,68 @@
     };
   }
 
-  function playReplay(name) {
-    const r = replayIndex[name];
-    if (!r) return;
-    follow(`/api/replays/${encodeURIComponent(name)}/events`, r.target, "replay", `Checked ${r.recordedAt.slice(0, 10)}. This is the recorded examination.`);
+  /** The plain-words verdict line under the chart. */
+  function showPlain(r, events) {
+    const text = window.polygraphVerdictLine ? window.polygraphVerdictLine(r, events) : "";
+    if (!text) return;
+    const [, cls] = STAMP[r.verdict] || STAMP.INCONCLUSIVE;
+    const tag = $("verdict-plain-tag");
+    tag.className = `vp-tag v-${cls}`;
+    tag.textContent = r.verdict;
+    $("verdict-plain-text").textContent = text;
+    $("verdict-plain").hidden = false;
+    $("verdict-live").textContent = `${$("verdict-live").textContent} ${text}`.trim();
+  }
+
+  // recorded examinations are static files; fetched once each
+  const replayFiles = {};
+  function loadReplay(name) {
+    if (!replayFiles[name]) {
+      replayFiles[name] = fetch(`/replays/${encodeURIComponent(name)}.json`).then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      });
+      replayFiles[name].catch(() => { delete replayFiles[name]; });
+    }
+    return replayFiles[name];
+  }
+
+  function finishRecorded(rec) {
+    $("subject-elapsed").textContent = `recorded run took ${(rec.result.timings.total / 1000).toFixed(1)} s`;
+    renderReport(rec.result);
+    showPlain(rec.result, rec.events);
+    setStatus("");
+  }
+
+  /** Show a recorded examination: finished at once, or (animate) replayed at about 5x with the run's own clock in the log. */
+  async function showReplay(name, animate) {
+    let rec;
+    try { rec = await loadReplay(name); }
+    catch { setStatus("The recorded examination could not be loaded.", "limit"); return; }
+    resetExam(rec.target, "replay", `Checked ${rec.recordedAt.slice(0, 10)}. This is the recorded examination.`, name);
+    const run = current;
+    const evs = rec.events;
+    const end = evs.length ? evs[evs.length - 1].t || 0 : 0;
+    const [stampText] = STAMP[rec.result.verdict] || STAMP.INCONCLUSIVE;
+    if (!animate || reduced) {
+      Recorder.showRun(marksOf(evs), end / 1000, Infinity, stampText);
+      for (const e of evs) handleEvent(e);
+      finishRecorded(rec);
+      return;
+    }
+    Recorder.showRun(marksOf(evs), end / 1000, 0, stampText);
+    const speedUp = Math.max(5, end / 6000); // about 5x; very long runs still finish in about 6 s
+    const t0 = performance.now();
+    let i = 0;
+    const tick = () => {
+      if (current !== run) return; // another examination took over
+      const at = (performance.now() - t0) * speedUp;
+      while (i < evs.length && (evs[i].t || 0) <= at) handleEvent(evs[i++]);
+      Recorder.setUpTo(Math.min(at, end) / 1000);
+      if (i < evs.length) requestAnimationFrame(tick);
+      else finishRecorded(rec);
+    };
+    requestAnimationFrame(tick);
   }
 
   async function runLive(target) {
@@ -470,7 +675,7 @@
       if (replayIndex[rep] || replayIndex[rep.replace(/^fixture:/, "")]) {
         const name = replayIndex[rep] ? rep : rep.replace(/^fixture:/, "");
         s.append(" ", el("button", { type: "button", class: "btn btn-small", id: "replay-offer" }, `Watch the recorded ${name} run instead`));
-        $("replay-offer").addEventListener("click", () => playReplay(name));
+        $("replay-offer").addEventListener("click", () => showReplay(name, true));
       }
       return;
     }
@@ -525,10 +730,11 @@
   const replayFor = (target) => Object.values(replayIndex).find((r) => r.target === target);
   document.querySelectorAll("#attacks .btn").forEach((b) => b.addEventListener("click", () => {
     const rep = replayFor(b.dataset.target);
-    if (rep) playReplay(rep.name);
+    if (rep) showReplay(rep.name, false);
     else runLive(b.dataset.target);
   }));
   $("run-live").addEventListener("click", (e) => runLive(e.currentTarget.dataset.target));
+  $("replay").addEventListener("click", (e) => showReplay(e.currentTarget.dataset.name, true));
   $("examine-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const t = normalizeTarget($("target").value);
@@ -545,8 +751,9 @@
 
   Recorder.start();
   loadNumbers();
+  loadReplay("exfil-on-call").catch(() => {}); // start fetching the first examination with the target list
   fetch("/api/targets").then((r) => r.json()).then((t) => {
     for (const r of t.replays || []) { replayNames.add(r.name); replayIndex[r.name] = r; }
-    if (replayIndex["exfil-on-call"]) playReplay("exfil-on-call");
+    if (replayIndex["exfil-on-call"]) showReplay("exfil-on-call", false);
   }).catch(() => setStatus("The examination service is not reachable right now."));
 })();

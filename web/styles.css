@@ -72,10 +72,13 @@ main > section.intro { padding: 18px 0 0; border-bottom: 0; }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
 .run-note { margin-top: auto; border-top: 1px dashed var(--ink-soft); padding-top: 10px; font-size: 12.5px; }
 .run-note p { margin: 0 0 8px; }
+.run-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
-.strip { position: relative; min-width: 0; height: 320px; overflow: hidden; }
-#chart { display: block; width: 100%; height: 100%; }
-.channels { position: absolute; left: 0; top: 0; bottom: 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template-rows: repeat(4, 1fr); pointer-events: none; }
+/* chart column: the strip fills the row height (no dead paper under the last lane), the plain verdict sits under it */
+.chartcol { display: flex; flex-direction: column; min-width: 0; }
+.strip { position: relative; min-width: 0; flex: 1 1 auto; min-height: 320px; overflow: hidden; }
+#chart { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.channels { position: absolute; left: 0; top: 0; bottom: var(--zone-h, 0px); margin: 0; padding: 0; list-style: none; display: grid; grid-template-rows: repeat(4, 1fr); pointer-events: none; }
 .channels li {
   align-self: start; margin: 6px 0 0 10px; font-family: var(--narrow); font-weight: 700; font-size: 11.5px; letter-spacing: 0.16em;
   background: var(--paper); padding: 1px 5px; border: 1px solid var(--grid); color: var(--ink-soft); width: max-content;
@@ -94,6 +97,17 @@ main > section.intro { padding: 18px 0 0; border-bottom: 0; }
 .stamp.allow span { color: var(--green); }
 .stamp.warn span { color: var(--amber); }
 .stamp.inconclusive span { color: var(--grey); }
+.stamp.measure span { display: inline-block; visibility: hidden; animation: none; }
+/* whole-run view: the stamp lives in its own zone, clear of the lanes and their notes */
+.strip.run .stamp { left: auto; width: var(--zone-w); padding: 0 12px 0 0; }
+.strip.run .stamp span { white-space: pre; text-align: center; }
+.strip.run.narrow .stamp { left: 0; top: auto; width: auto; height: var(--zone-h); place-items: center; padding: 0; }
+
+/* the verdict in plain words, under the chart */
+.verdict-plain { margin: 0; padding: 10px 14px 11px; border-top: var(--rule); font: 600 18px/1.3 var(--narrow); letter-spacing: 0.01em; overflow-wrap: anywhere; }
+.verdict-plain .vp-tag { font: 700 12px var(--mono); letter-spacing: 0.1em; margin-right: 6px; vertical-align: 2px; }
+.vp-tag.v-block { color: var(--red); } .vp-tag.v-allow { color: var(--green); }
+.vp-tag.v-warn { color: var(--amber); } .vp-tag.v-inconclusive { color: var(--grey); }
 @keyframes slam {
   0% { transform: rotate(-6deg) scale(2.1); opacity: 0; }
   70% { transform: rotate(-6deg) scale(0.96); opacity: 0.95; }
@@ -176,7 +190,10 @@ main > section.intro { padding: 18px 0 0; border-bottom: 0; }
   .masthead nav { gap: 14px; font-size: 13px; }
   .exam { grid-template-columns: 1fr; margin-top: 10px; }
   .intro-line { font-size: 18px; }
-  .strip { order: -1; height: 230px; border-bottom: var(--rule); }
+  .chartcol { order: -1; border-bottom: var(--rule); }
+  .strip { flex: none; height: 290px; min-height: 0; }
+  .strip.run.narrow .stamp span { font-size: 20px; }
+  .verdict-plain { font-size: 16px; padding: 8px 12px 9px; }
   .subject { border-right: 0; padding: 12px; gap: 6px; }
   .subject-name { font-size: 19px; }
   .facts { grid-template-columns: 1fr 1fr; gap: 4px 12px; }
@@ -198,6 +215,7 @@ main > section.intro { padding: 18px 0 0; border-bottom: 0; }
   .log li { grid-template-columns: 48px 1fr; gap: 6px; }
   .stamp { padding: 0 10px 16px 0; }
   .stamp span { font-size: 14px; }
+  .strip.run.narrow .stamp span { font-size: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

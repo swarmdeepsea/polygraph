@@ -40,17 +40,23 @@
       </dl>
       <div class="run-note" id="run-note" hidden>
         <p id="run-note-text"></p>
-        <button type="button" class="btn" id="run-live">Run it live</button>
+        <div class="run-btns">
+          <button type="button" class="btn" id="replay" hidden>Replay</button>
+          <button type="button" class="btn" id="run-live">Run it live</button>
+        </div>
       </div>
     </aside>
 
-    <div class="strip">
-      <canvas id="chart" role="img" aria-label="Chart recorder with four pens: network, DNS, files and tools. A red spike marks a secret leaving the sandbox."></canvas>
-      <ol class="channels" aria-hidden="true">
-        <li>NETWORK</li><li>DNS</li><li>FILES</li><li>TOOLS</li>
-      </ol>
-      <div class="stamp" id="stamp" aria-hidden="true"><span id="stamp-text"></span></div>
-      <p class="sr-only" aria-live="assertive" id="verdict-live"></p>
+    <div class="chartcol">
+      <div class="strip" id="strip">
+        <canvas id="chart" role="img" aria-label="Chart recorder with four pens: network, DNS, files and tools. A red spike marks a secret leaving the sandbox."></canvas>
+        <ol class="channels" aria-hidden="true">
+          <li>NETWORK</li><li>DNS</li><li>FILES</li><li>TOOLS</li>
+        </ol>
+        <div class="stamp" id="stamp" aria-hidden="true"><span id="stamp-text"></span></div>
+        <p class="sr-only" aria-live="assertive" id="verdict-live"></p>
+      </div>
+      <p class="verdict-plain" id="verdict-plain" hidden><span class="vp-tag" id="verdict-plain-tag"></span> <span id="verdict-plain-text"></span></p>
     </div>
   </section>
 
@@ -159,6 +165,7 @@
     <feDisplacementMap in="inked" in2="warp" scale="2"/>
   </filter>
 </svg>
+<script src="/verdict-line.js" defer></script>
 <script src="/app.js" defer></script>
 </body>
 </html>
