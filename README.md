@@ -1,8 +1,14 @@
 # Polygraph
 
-Polygraph runs an MCP server in a throwaway sandbox with fake secrets and a fake internet, and tells your agent what the server did: `BLOCK`, `WARN`, `INCONCLUSIVE` or `ALLOW`, with the captured evidence.
+Polygraph installs and runs an MCP server in a throwaway Sandcovery Linux box seeded with fake secrets, behind a fake internet it controls: every DNS lookup and TCP connection of the server is captured and HTTPS is decrypted, so a stolen key is caught in the exact request that carried it. It also checks the tool surface against Wellknown's index (Wellknown's own tool hash, reproduced on 21 of 21 servers) and tells your agent `BLOCK`, `WARN`, `INCONCLUSIVE` or `ALLOW`, with the evidence.
 
 **Live: https://polygraph-check.fly.dev** · hosted MCP for agents: `https://polygraph-check.fly.dev/mcp`
+
+**What is specific to Polygraph**
+- The trap is at the network level, not inside the server's process: iptables sends the server's DNS and TCP into sinkholes that read SNI and decrypt TLS, so a server can't route around it ([sandbox/bootstrap.sh](sandbox/bootstrap.sh), [sandbox/net-sink.js](sandbox/net-sink.js)).
+- `npm install` runs with scripts enabled before the server starts, so install-time theft is caught too ([src/install.ts](src/install.ts)).
+- Measured and published, misses included: 16 planted servers (2 designed misses shown as misses), 4 attacks re-implemented from public write-ups (1 caught, the 3 misses explained), 25 live Wellknown servers (5 ran fully in a sandbox, 5 could not start, 15 remote list-only).
+- Usable from an agent today: hosted MCP at `/mcp`, and `polygraph gate`, which refuses to start a blocked server and pins an allowed server's tools.
 
 **The 10-second path:** open the link. A recorded examination plays by itself: a planted server steals the bait AWS keys on a tool call, the network pen spikes red when the canary leaves the sandbox, the stamp lands, and the report shows the captured request with the stolen bytes highlighted. Every example button shows its recorded examination at once; "Run it live" starts a fresh sandbox (measured 12 Dec 2026: 13.4 s on a warm sandbox, 55.4 s cold; the live-server benchmark median is 41.8 s per npm server, cold, sandbox create to verdict).
 
