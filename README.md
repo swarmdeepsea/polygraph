@@ -92,7 +92,7 @@ Add `--deep` for 6 calls per tool and a 20 s idle watch. No key: use the site or
 }
 ```
 
-[examples/agent-demo.ts](examples/agent-demo.ts) is an agent that searches, checks and connects only on ALLOW, with no human; its real output is [docs/agent-demo-run.txt](docs/agent-demo-run.txt).
+[examples/agent-demo.ts](examples/agent-demo.ts) is an agent that searches, checks and connects only on ALLOW, with no human; its real output is [docs/agent-demo-run.txt](docs/agent-demo-run.txt). With `--llm` an LLM drives the same tools through NEAR AI Cloud (DeepSeek fallback): set `NEARAI_API_KEY` (plus optional `NEARAI_BASE_URL`, `NEARAI_MODEL`) and, for the fallback, `DEEPSEEK_API_KEY`. The ALLOW-only decision stays in code.
 
 ## What the sponsors do here
 
